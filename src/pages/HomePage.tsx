@@ -132,8 +132,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 Health.
               </h1>
 
-              <div className="text-sm sm:text-base font-semibold text-[#031B4E]/80">
-                {DOCTOR_PROFILE.credentials} • Physician, Intensivist & Director, Infinity Clinics, Nagpur
+              <div>
+                <div className="font-display text-xl sm:text-2xl font-bold text-[#031B4E]">
+                  {DOCTOR_PROFILE.name}
+                </div>
+                <div className="text-sm sm:text-base font-semibold text-[#0097B3] mt-0.5">
+                  {DOCTOR_PROFILE.credentials} • Physician, Intensivist &amp; Director, Infinity Clinics, Nagpur
+                </div>
               </div>
 
               <p className="text-sm sm:text-base text-[#566593] leading-relaxed">
