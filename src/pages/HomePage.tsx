@@ -1,0 +1,893 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Phone,
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  MapPin,
+  Clock,
+  PlayCircle,
+  BookOpen,
+  Star,
+  HeartPulse,
+  Stethoscope,
+  Activity,
+  ShieldCheck,
+  Calendar,
+} from 'lucide-react';
+import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import {
+  SERVICE_PILLARS,
+  TREATMENTS_LIST,
+  TreatmentCategory,
+} from '../data/servicesAndTreatments';
+import {
+  PATIENT_REVIEWS,
+  CARDIOLOGY_FAQS,
+  ARTICLES_AND_POSTS,
+  PHOTO_GALLERY_ITEMS,
+  VIDEO_GALLERY_ITEMS,
+} from '../data/communityContent';
+import { Heart3DViewer } from '../components/Heart3DViewer';
+import { CardiacProcedureDiagram } from '../components/HeartCareVisuals';
+import { assetUrl } from '../utils/asset';
+import { EcgWaveform } from '../components/EcgWaveform';
+
+interface HomePageProps {
+  onOpenAppointment: (preselectedService?: string) => void;
+}
+
+const TREATMENT_CATEGORIES: ('All' | TreatmentCategory)[] = [
+  'All',
+  'Interventional Procedure',
+  'Diagnostic Test',
+  'Cardiac Condition',
+  'Symptom Care',
+  'Preventive & Paediatric',
+];
+
+export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
+  const [selectedCategory, setSelectedCategory] = useState<'All' | TreatmentCategory>('All');
+  const [openFaqId, setOpenFaqId] = useState<string>(CARDIOLOGY_FAQS[0].id);
+
+  const filteredTreatments =
+    selectedCategory === 'All'
+      ? TREATMENTS_LIST
+      : TREATMENTS_LIST.filter((t) => t.category === selectedCategory);
+
+  return (
+    <div className="bg-white text-[#031B4E]">
+      {/* 1. CLINICMASTER SIGNATURE HERO WITH FLOATING CARDS */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#ECF5FB]/85 via-white to-[#ECF5FB]/50 py-12 lg:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Composite Visual (Doctor + Floating Heart Card + Floating Open Hours Widget) */}
+            <div className="lg:col-span-6 relative sm:px-8 lg:px-4">
+              <div className="relative max-w-md mx-auto lg:mx-0 lg:ml-10">
+                <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#ECF5FB] aspect-[4/4.35]">
+                  <img
+                    src={DOCTOR_PROFILE.photoPath}
+                    alt="Dr. Mahendra M. Maske — Best Cardiologist in Nagpur"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+
+                {/* Floating Left Mini 3D Heart Badge with Vertical Strip */}
+                <a
+                  href="#heart-3d"
+                  className="hidden sm:flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#E1EBF1] items-stretch gap-2 animate-float group"
+                >
+                  <div
+                    className="bg-[#031B4E] text-white text-[10px] font-bold uppercase tracking-widest px-2 py-3 rounded-xl flex items-center justify-center"
+                    style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                  >
+                    3D Heart Explorer
+                  </div>
+                  <div className="w-24 rounded-xl overflow-hidden relative bg-[#0A0F1C]">
+                    <img
+                      src={assetUrl('images/heart-3d-render.jpg')}
+                      alt="3D Heart Preview"
+                      className="w-full h-28 object-cover group-hover:scale-105 transition-transform"
+                    />
+                    <div className="absolute inset-x-1.5 bottom-1.5 bg-[#031B4E]/80 backdrop-blur-xs text-white text-[9px] font-semibold px-2 py-1 rounded-full text-center">
+                      Interactive 360°
+                    </div>
+                  </div>
+                </a>
+
+                {/* Floating Open Hours Cyan Card (ClinicMaster Style) */}
+                <div className="mt-4 sm:mt-0 sm:absolute sm:-right-8 sm:-bottom-6 w-full sm:w-64 rounded-3xl bg-[#00B0D0] text-white p-5 shadow-xl shadow-[#00B0D0]/25 relative">
+                  <div className="hidden sm:flex w-13 h-13 rounded-full bg-[#031B4E] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
+                    <Clock className="w-6 h-6 text-white" />
+                  </div>
+                  <h2 className="font-display text-base font-bold mb-2.5">Infinity Clinics OPD</h2>
+                  <ul className="space-y-1.5 text-xs">
+                    <li className="flex justify-between border-b border-white/20 pb-1">
+                      <span>Mon – Fri</span>
+                      <strong className="font-semibold">OPD & Echo</strong>
+                    </li>
+                    <li className="flex justify-between border-b border-white/20 pb-1">
+                      <span>Saturday</span>
+                      <strong className="font-semibold">OPD & TMT</strong>
+                    </li>
+                    <li className="flex justify-between pt-0.5">
+                      <span>Emergency</span>
+                      <strong className="font-semibold">24×7 Guidance</strong>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Narrative & Signature CTAs */}
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E1EBF1] shadow-xs text-xs font-semibold text-[#031B4E]">
+                <HeartPulse className="w-4 h-4 text-[#E11D48]" />
+                <span>Best Cardiologist in Nagpur • Interventional Cardiologist</span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#031B4E] leading-[1.15]">
+                Best Cardiologist in{' '}
+                <span className="text-[#00B0D0]">Nagpur</span> — Dr. Mahendra M. Maske
+              </h1>
+
+              <div className="text-sm sm:text-base font-semibold text-[#031B4E]/80">
+                {DOCTOR_PROFILE.credentials} • Physician, Intensivist & Director, Infinity Clinics, Nagpur
+              </div>
+
+              <p className="text-sm sm:text-base text-[#566593] leading-relaxed">
+                {DOCTOR_PROFILE.intro}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenAppointment()}
+                  className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold shadow-lg shadow-[#00B0D0]/30 transition-all cursor-pointer group"
+                >
+                  <span>Book Appointment</span>
+                  <span className="w-9 h-9 rounded-full bg-white text-[#031B4E] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </button>
+
+                <a
+                  href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-sm font-semibold shadow-md transition-colors tabular-nums"
+                >
+                  <Phone className="w-4 h-4 text-[#00B0D0]" />
+                  {DOCTOR_PROFILE.primaryPhone}
+                </a>
+              </div>
+
+              <div className="pt-4 border-t border-[#E1EBF1] flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap gap-2 text-xs text-[#566593]">
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
+                    MMC {DOCTOR_PROFILE.mmcRegNo}
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
+                    CSI Member
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
+                    EN / HI / MR / OR
+                  </span>
+                </div>
+                <div className="w-36">
+                  <EcgWaveform className="w-full h-6" strokeColor="#00B0D0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. DARK NAVY STATS BAND WITH AVATAR CLUSTER */}
+      <section className="bg-[#031B4E] text-white py-12 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-4 space-y-3">
+              <div className="flex -space-x-3">
+                {[
+                  assetUrl('images/dr-mahendra-maske.jpg'),
+                  assetUrl('images/cardiology-consult-patient.jpg'),
+                  assetUrl('images/clinic-consultation.jpg'),
+                  assetUrl('images/echo-diagnostics.jpg'),
+                ].map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt="Cardiology care highlight"
+                    className="w-12 h-12 rounded-full object-cover border-[3px] border-white"
+                  />
+                ))}
+              </div>
+              <h2 className="font-display text-xl font-semibold leading-snug">
+                Best Cardiologist in Nagpur for Adult & Paediatric Cardiac Care
+              </h2>
+            </div>
+
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
+              {DOCTOR_PROFILE.stats.map((stat) => (
+                <div key={stat.label} className="border-l border-white/15 pl-4">
+                  <div className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums">
+                    {stat.value}
+                  </div>
+                  <div className="text-xs font-semibold text-[#00B0D0] mt-1">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. INTERACTIVE 3D HEART STUDIO */}
+      <section id="heart-3d" className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+                Interactive 3D Cardiac Anatomy
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+                Explore Heart Chambers, Arteries & Valves in 3D
+              </h2>
+            </div>
+            <p className="text-sm text-[#566593] max-w-md">
+              Rotate the 3D beating heart and select any numbered marker to see Dr. Mahendra
+              Maske’s diagnostic and interventional protocols.
+            </p>
+          </div>
+          <Heart3DViewer />
+        </div>
+      </section>
+
+      {/* 4. SERVICES SHOWCASE ON SOFT ICE-BLUE (#ECF5FB) */}
+      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+                Our Cardiology Services
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+                Start Feeling Your Best — Services at Infinity Clinics
+              </h2>
+            </div>
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#031B4E] hover:text-[#00B0D0]"
+            >
+              All Services <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICE_PILLARS.map((pillar, i) => (
+              <div
+                key={pillar.id}
+                className="group bg-white hover:bg-[#031B4E] rounded-3xl p-7 border border-[#E1EBF1] hover:border-[#031B4E] shadow-sm transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="w-11 h-11 rounded-2xl bg-[#ECF5FB] group-hover:bg-[#00B0D0] text-[#031B4E] group-hover:text-white flex items-center justify-center font-display font-bold text-sm transition-colors">
+                      0{i + 1}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#0097B3] group-hover:text-[#7CE8FC]">
+                      {pillar.subtitle}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#031B4E] group-hover:text-white transition-colors">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-xs text-[#566593] group-hover:text-white/75 mt-2 leading-relaxed transition-colors">
+                    {pillar.description}
+                  </p>
+                  <ul className="mt-5 space-y-2 border-t border-[#E1EBF1] group-hover:border-white/15 pt-4">
+                    {pillar.items.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs text-[#031B4E]/85 group-hover:text-white/90"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#00B0D0] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenAppointment(pillar.title)}
+                  className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-[#00B0D0] group-hover:text-white cursor-pointer"
+                >
+                  Book Consultation <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. WHY CHOOSE DR. MAHENDRA MASKE — ORBITAL RINGS SECTION */}
+      <section className="py-16 lg:py-24 bg-[#031B4E] text-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+          {/* Left Portrait with Concentric Spinning Orbital Rings */}
+          <div className="lg:col-span-5 relative flex items-center justify-center py-6">
+            <div className="relative w-72 h-72 sm:w-88 sm:h-88">
+              {/* Orbital Ring 1 */}
+              <div className="absolute left-1/2 top-1/2 w-[108%] h-[108%] rounded-full border-2 border-dashed border-white/15 animate-orbit pointer-events-none">
+                <span className="w-3 h-3 rounded-full bg-[#00B0D0] absolute -top-1.5 left-1/2 -translate-x-1/2" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E11D48] absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
+              </div>
+              {/* Orbital Ring 2 */}
+              <div className="absolute left-1/2 top-1/2 w-[88%] h-[88%] rounded-full border border-white/15 animate-orbit-slow pointer-events-none">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#00B0D0] absolute top-1/2 -right-1 -translate-y-1/2" />
+              </div>
+
+              <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
+                <img
+                  src={assetUrl('images/cardiology-consult-patient.jpg')}
+                  alt="Dr. Mahendra Maske explaining cardiac diagnostic reports"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              {/* Floating Experience Pill */}
+              <div className="absolute -bottom-3 -left-2 sm:left-0 bg-white/95 backdrop-blur-md text-[#031B4E] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-float">
+                <span className="font-display text-3xl font-extrabold text-[#00B0D0] tabular-nums">
+                  15+
+                </span>
+                <span className="text-xs font-bold leading-tight">
+                  Years Clinical
+                  <br />
+                  Experience
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right 4-Pillar Reasons */}
+          <div className="lg:col-span-7 space-y-8">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+                Why Choose Us
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2">
+                Why Dr. Mahendra Maske Is Trusted as the Best Cardiologist in Nagpur
+              </h2>
+              <p className="text-sm text-white/75 mt-2 leading-relaxed max-w-2xl">
+                Combining academic cardiology training from GMC & Super Speciality Hospital,
+                Nagpur with complete outpatient diagnostic facilities at Infinity Clinics.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              {[
+                {
+                  icon: Stethoscope,
+                  title: 'More Experience',
+                  desc: 'MD Medicine + DM Cardiology + ex-Assistant Professor at GMC-SSH Nagpur with 500+ angioplasties & 100+ valvuloplasties.',
+                },
+                {
+                  icon: Activity,
+                  title: 'Diagnostics Under One Roof',
+                  desc: '12-Lead ECG, Adult/Paediatric/3D/TEE/Fetal Echo, TMT, X-ray, blood sugar & pharmacy at Infinity Clinics.',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: 'Evidence-Based Decisions',
+                  desc: 'CSI member with 7 peer-reviewed publications and honest guidance on medicines vs. stenting.',
+                },
+                {
+                  icon: HeartPulse,
+                  title: 'Adult & Paediatric Care',
+                  desc: 'From congenital device closures (ASD/VSD/PDA) and Fetal Echo to emergency heart attack interventions.',
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="p-5 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/15 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-[#00B0D0] text-white flex items-center justify-center mb-3">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-display font-bold text-base text-white">{item.title}</h3>
+                    <p className="text-xs text-white/75 mt-1.5 leading-relaxed">{item.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/about-doctor"
+                className="px-6 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold transition-colors"
+              >
+                Full Doctor Profile
+              </Link>
+              <Link
+                to="/certificates-awards"
+                className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors"
+              >
+                7 Publications & Conferences
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. HOW IT WORKS — 4-STEP RIPPLE TIMELINE + CLINIC SHOWCASE */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+                Patient Care Journey
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2">
+                How Care Works at Infinity Clinics
+              </h2>
+              <p className="text-sm text-[#566593] mt-2 leading-relaxed">
+                Streamlined outpatient cardiac assessment and interventional care coordination in
+                Omkar Nagar, Manewada Ring Road, Nagpur.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                {
+                  step: '01',
+                  title: 'Book an Appointment',
+                  sub: 'Schedule via phone, WhatsApp, or Eka Care',
+                },
+                {
+                  step: '02',
+                  title: 'Conduct Cardiac Checkup',
+                  sub: 'In-house ECG, 2D/3D Echo, TMT & blood tests',
+                },
+                {
+                  step: '03',
+                  title: 'Diagnosis & Treatment Plan',
+                  sub: 'Unhurried report explanation with Dr. Maske',
+                },
+                {
+                  step: '04',
+                  title: 'Procedure, Pharmacy & Follow-Up',
+                  sub: 'Cath-lab coordination & long-term recovery care',
+                },
+              ].map((s) => (
+                <div key={s.step} className="flex items-center gap-4 group">
+                  <div className="w-14 h-14 rounded-full bg-[#ECF5FB] text-[#00B0D0] group-hover:bg-[#00B0D0] group-hover:text-white flex items-center justify-center font-display font-bold text-base shrink-0 transition-all duration-300 shadow-xs">
+                    {s.step}
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-base text-[#031B4E]">{s.title}</h3>
+                    <p className="text-xs text-[#566593]">{s.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                to="/infinity-clinics"
+                className="px-5 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-xs font-semibold"
+              >
+                Explore Infinity Clinics
+              </Link>
+              <Link
+                to="/cardiac-care-center"
+                className="px-5 py-2.5 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] text-xs font-semibold"
+              >
+                Cath Lab Coordination
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 grid grid-cols-2 gap-4">
+            {[
+              {
+                img: assetUrl('images/clinic-consultation.jpg'),
+                title: 'Consultation OPD',
+                sub: 'Manewada Ring Road, Nagpur',
+              },
+              {
+                img: assetUrl('images/echo-diagnostics.jpg'),
+                title: 'Echocardiography Suite',
+                sub: 'Adult, Paediatric, 3D & Fetal Echo',
+              },
+              {
+                img: assetUrl('images/tmt-stress-lab.jpg'),
+                title: 'TMT Stress & ECG Lab',
+                sub: 'Exercise ischemia & rhythm testing',
+              },
+              {
+                img: assetUrl('images/cath-lab.jpg'),
+                title: 'Cath Lab Interventions',
+                sub: 'Angiography, Stenting & Pacemakers',
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="group card-modern rounded-3xl overflow-hidden bg-white"
+              >
+                <div className="overflow-hidden aspect-[4/3]">
+                  <img
+                    src={card.img}
+                    alt={card.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-4">
+                  <div className="font-display font-bold text-sm text-[#031B4E]">{card.title}</div>
+                  <div className="text-xs text-[#566593] mt-0.5">{card.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. PROCEDURES & TREATMENTS AT A GLANCE */}
+      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+                Clinical Directory
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+                Procedures & Treatments at a Glance
+              </h2>
+            </div>
+            <Link
+              to="/treatments"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0097B3] hover:text-[#031B4E]"
+            >
+              View All {TREATMENTS_LIST.length} Guides <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <CardiacProcedureDiagram variant="coronary" />
+            <CardiacProcedureDiagram variant="valve" />
+          </div>
+
+          <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-[#E1EBF1] mb-8">
+            {TREATMENT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  selectedCategory === cat
+                    ? 'bg-[#031B4E] text-white shadow-xs'
+                    : 'text-[#566593] hover:text-[#031B4E]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredTreatments.slice(0, 15).map((item) => (
+              <Link
+                key={item.slug}
+                to={`/treatments/${item.slug}`}
+                className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
+              >
+                <div>
+                  <span className="inline-block text-[11px] font-semibold text-[#0097B3] bg-[#ECF5FB] px-2.5 py-0.5 rounded-full">
+                    {item.category}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-[#031B4E] mt-2.5 group-hover:text-[#00B0D0] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#566593] mt-1.5 leading-relaxed line-clamp-2">
+                    {item.shortDesc}
+                  </p>
+                </div>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#031B4E] group-hover:text-[#00B0D0]">
+                  Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. REAL PATIENTS, REAL STORIES (TESTIMONIALS ON DEEP NAVY) */}
+      <section className="py-16 lg:py-22 bg-[#031B4E] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+                Patient Testimonials
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2">
+                Real Patients, Real Stories
+              </h2>
+            </div>
+            <Link
+              to="/patient-reviews"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00B0D0] hover:text-white"
+            >
+              Read All Google Reviews <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {PATIENT_REVIEWS.slice(0, 6).map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-white text-[#031B4E] rounded-3xl p-6 flex flex-col justify-between shadow-lg"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs mb-3">
+                    <span className="inline-flex items-center gap-1 text-amber-500 font-bold">
+                      {Array.from({ length: rev.rating }).map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                      ))}
+                    </span>
+                    <span className="text-[#566593] font-medium">Posted on Google</span>
+                  </div>
+                  <p className="text-sm text-[#566593] leading-relaxed">“{rev.comment}”</p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#E1EBF1] flex items-center justify-between text-xs">
+                  <span className="font-bold text-[#031B4E]">{rev.author}</span>
+                  <span className="text-[#566593]">{rev.date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. BLOG, CASE OF THE MONTH & NEWS */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+                Stay Informed
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+                Heart Health Blog, News & Case Studies
+              </h2>
+            </div>
+            <Link
+              to="/articles"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0097B3] hover:text-[#031B4E]"
+            >
+              All Articles <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {ARTICLES_AND_POSTS.slice(0, 3).map((post) => (
+              <Link
+                key={post.slug}
+                to={`/articles?post=${post.slug}`}
+                className="group card-modern rounded-3xl overflow-hidden flex flex-col justify-between hover:-translate-y-0.5"
+              >
+                <div>
+                  {post.image && (
+                    <div className="overflow-hidden aspect-[16/9] bg-[#ECF5FB]">
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#0097B3] mb-2">
+                      <span>{post.category}</span>
+                      <span className="text-[#566593] font-normal">{post.readTime}</span>
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#031B4E] group-hover:text-[#00B0D0] leading-snug transition-colors">
+                      {post.title}
+                    </h3>
+                    <p className="text-xs text-[#566593] mt-2 leading-relaxed">{post.excerpt}</p>
+                  </div>
+                </div>
+                <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#031B4E]">
+                  <BookOpen className="w-3.5 h-3.5 text-[#00B0D0]" /> Read Article
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. INFORMATIVE VIDEOS & PHOTO GALLERY */}
+      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10">
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+                  Patient Education
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#031B4E]">
+                  Informative Videos
+                </h2>
+              </div>
+              <Link to="/video-gallery" className="text-xs font-semibold text-[#0097B3] hover:underline">
+                View All →
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {VIDEO_GALLERY_ITEMS.slice(0, 3).map((vid) => (
+                <Link
+                  key={vid.id}
+                  to="/video-gallery"
+                  className="card-modern rounded-2xl flex items-start gap-4 p-4 hover:-translate-y-0.5"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#ECF5FB] text-[#00B0D0] flex items-center justify-center shrink-0">
+                    <PlayCircle className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold text-[#0097B3]">
+                      {vid.topic} • {vid.duration}
+                    </div>
+                    <h3 className="font-display text-sm sm:text-base font-bold text-[#031B4E] mt-0.5">
+                      {vid.title}
+                    </h3>
+                    <p className="text-xs text-[#566593] mt-1 line-clamp-2">{vid.summary}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+                  Inside Infinity Clinics
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#031B4E]">
+                  Photo Gallery
+                </h2>
+              </div>
+              <Link to="/photo-gallery" className="text-xs font-semibold text-[#0097B3] hover:underline">
+                View More →
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {PHOTO_GALLERY_ITEMS.slice(0, 4).map((photo) => (
+                <Link
+                  key={photo.id}
+                  to="/photo-gallery"
+                  className="group card-modern rounded-2xl overflow-hidden"
+                >
+                  {photo.image && (
+                    <div className="overflow-hidden aspect-[4/2.9] bg-white">
+                      <img
+                        src={photo.image}
+                        alt={photo.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  )}
+                  <div className="p-3.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#00B0D0]">
+                      {photo.tag}
+                    </div>
+                    <div className="text-xs font-bold text-[#031B4E] mt-0.5 line-clamp-1">
+                      {photo.title}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 11. FREQUENTLY ASKED QUESTIONS */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+              Patient Answers
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+              Frequently Asked Questions
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {CARDIOLOGY_FAQS.slice(0, 6).map((faq) => {
+              const isOpen = openFaqId === faq.id;
+              return (
+                <div
+                  key={faq.id}
+                  className="rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/45 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqId(isOpen ? '' : faq.id)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <span className="font-display text-sm sm:text-base font-bold text-[#031B4E]">
+                      {faq.question}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#00B0D0] shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 pt-1 text-sm text-[#566593] space-y-2.5 border-t border-[#E1EBF1] bg-white">
+                      {faq.answer.map((p, i) => (
+                        <p key={i} className="leading-relaxed">
+                          {p}
+                        </p>
+                      ))}
+                      {faq.bullets && (
+                        <ul className="space-y-1.5 pl-5 list-disc">
+                          {faq.bullets.map((b) => (
+                            <li key={b}>{b}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 text-center">
+            <Link
+              to="/faq"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-sm font-semibold text-[#031B4E]"
+            >
+              Read All FAQs <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 12. GET IN TOUCH / APPOINTMENT FOOTER BAND */}
+      <section className="py-14 bg-[#031B4E] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00B0D0]">
+              <MapPin className="w-3.5 h-3.5" /> Infinity Clinics, Manewada Ring Road, Nagpur
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold">
+              Ready to Schedule Your Heart Evaluation?
+            </h2>
+            <p className="text-sm text-white/75">
+              {DOCTOR_PROFILE.clinic.fullAddress} • {DOCTOR_PROFILE.primaryPhone} /{' '}
+              {DOCTOR_PROFILE.secondaryPhone}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenAppointment()}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer shadow-lg shadow-[#00B0D0]/25"
+            >
+              <Calendar className="w-4 h-4" /> Book Appointment
+            </button>
+            <Link
+              to="/contact"
+              className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold"
+            >
+              Contact & Directions
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

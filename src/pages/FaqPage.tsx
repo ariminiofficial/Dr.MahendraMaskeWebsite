@@ -1,0 +1,96 @@
+import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { CARDIOLOGY_FAQS, FaqItem } from '../data/communityContent';
+import { PageHeader } from '../components/PageHeader';
+
+const FAQ_CATS: ('All' | FaqItem['category'])[] = [
+  'All',
+  'General',
+  'Symptoms & Emergency',
+  'Prevention & Diet',
+  'Clinic & Diagnostics',
+];
+
+export const FaqPage: React.FC = () => {
+  const [cat, setCat] = useState<'All' | FaqItem['category']>('All');
+  const [openId, setOpenId] = useState<string>(CARDIOLOGY_FAQS[0].id);
+
+  const items = cat === 'All' ? CARDIOLOGY_FAQS : CARDIOLOGY_FAQS.filter((f) => f.category === cat);
+
+  return (
+    <div className="bg-white">
+      <PageHeader
+        eyebrow="Patient Questions Answered"
+        title="Frequently Asked Questions (FAQ)"
+        subtitle="Practical answers on chest pain, heart attack warning signs, coronary artery disease risk factors, heart-healthy nutrition, and diagnostics at Infinity Clinics."
+        breadcrumbLabel="FAQ"
+      />
+
+      <section className="py-14">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#ECF5FB]">
+            {FAQ_CATS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCat(c)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
+                  cat === c
+                    ? 'bg-white text-[#031B4E] shadow-xs'
+                    : 'text-[#566593] hover:text-[#031B4E]'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            {items.map((faq) => {
+              const isOpen = openId === faq.id;
+              return (
+                <div key={faq.id} className="card-modern rounded-2xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(isOpen ? '' : faq.id)}
+                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#00B0D0] block mb-0.5">
+                        {faq.category}
+                      </span>
+                      <span className="font-display text-base font-bold text-[#031B4E]">
+                        {faq.question}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#566593] shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 pt-1 text-sm text-[#566593] space-y-2.5 border-t border-slate-100">
+                      {faq.answer.map((p, i) => (
+                        <p key={i} className="leading-relaxed">
+                          {p}
+                        </p>
+                      ))}
+                      {faq.bullets && (
+                        <ul className="space-y-1.5 pl-5 list-disc">
+                          {faq.bullets.map((b) => (
+                            <li key={b}>{b}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

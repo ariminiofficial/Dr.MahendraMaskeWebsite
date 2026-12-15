@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'DM Sans', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Poppins', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --cm-primary: #00B0D0;
+    --cm-primary-dark: #0097B3;
+    --cm-secondary: #031B4E;
+    --cm-light: #ECF5FB;
+    --cm-body: #566593;
+    --cm-cardiac: #E11D48;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FFFFFF;
+    color: #031B4E;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-modern {
+  background: #FFFFFF;
+  border: 1px solid #E1EBF1;
+  box-shadow: 0 10px 30px -12px rgba(3, 27, 78, 0.08);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card-modern:hover {
+  border-color: rgba(0, 176, 208, 0.45);
+  box-shadow: 0 18px 40px -14px rgba(3, 27, 78, 0.14);
+}
+
+@keyframes float-badge {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float {
+  animation: float-badge 4.5s ease-in-out infinite;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.animate-orbit {
+  animation: orbit-spin 28s linear infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 42s linear infinite reverse;
+}
+
+@keyframes ecg-sweep {
+  0% {
+    stroke-dashoffset: 600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ecg-trace-animate {
+  stroke-dasharray: 600;
+  animation: ecg-sweep 4.2s linear infinite;
+}

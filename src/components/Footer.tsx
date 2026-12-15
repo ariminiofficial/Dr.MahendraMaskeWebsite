@@ -1,0 +1,187 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Phone, Mail, MapPin, ExternalLink, Clock } from 'lucide-react';
+import { DOCTOR_PROFILE } from '../data/doctorProfile';
+
+export const Footer: React.FC = () => {
+  return (
+    <footer className="bg-[#ECF5FB] text-[#031B4E] border-t border-[#E1EBF1]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#031B4E] text-[#00B0D0] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path
+                  d="M2 12h4l2.2-5.5L11.5 18l2.5-8 2 4h6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-[#031B4E] text-base">
+                Dr. Mahendra M. Maske
+              </h3>
+              <p className="text-xs text-[#0097B3] font-semibold">{DOCTOR_PROFILE.credentials}</p>
+            </div>
+          </div>
+          <p className="text-sm text-[#566593] leading-relaxed">
+            Best Cardiologist in Nagpur — Physician, Intensivist & Consultant Interventional Cardiologist. Director,
+            Infinity Clinics — Heart & Multispeciality Diagnostic Research Centre.
+          </p>
+          <div className="text-xs space-y-1 text-[#566593] border-t border-[#D3E3EE] pt-3">
+            <div>MMC Reg. No.: {DOCTOR_PROFILE.mmcRegNo}</div>
+            <div>{DOCTOR_PROFILE.csiMembership}</div>
+            <div>Languages: {DOCTOR_PROFILE.languages.join(', ')}</div>
+          </div>
+          <div className="flex items-center gap-2 pt-1">
+            <a
+              href={DOCTOR_PROFILE.social.ekaCare}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-white border border-[#D3E3EE] hover:bg-[#031B4E] hover:text-white text-[#031B4E] font-medium transition-colors"
+            >
+              Eka Care <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={DOCTOR_PROFILE.social.facebook}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-white border border-[#D3E3EE] hover:bg-[#031B4E] hover:text-white text-[#031B4E] font-medium transition-colors"
+            >
+              Facebook <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="font-display font-bold text-sm text-[#031B4E] mb-4">Quick Links</h4>
+          <ul className="space-y-2 text-sm text-[#566593]">
+            {[
+              { label: 'Home', to: '/' },
+              { label: 'Dr. Mahendra Maske', to: '/about-doctor' },
+              { label: 'Infinity Clinics', to: '/infinity-clinics' },
+              { label: 'Cardiac Care & Cath Lab', to: '/cardiac-care-center' },
+              { label: 'Certificates & Research', to: '/certificates-awards' },
+              { label: 'Services', to: '/services' },
+              { label: 'Treatments & Conditions', to: '/treatments' },
+              { label: 'Expertise', to: '/expertise' },
+              { label: 'Patient Testimonials', to: '/patient-reviews' },
+              { label: 'FAQ', to: '/faq' },
+              { label: 'Photo & Video Gallery', to: '/photo-gallery' },
+              { label: 'Articles, Blog & Cases', to: '/articles' },
+              { label: 'Contact Us', to: '/contact' },
+              { label: 'Privacy Policy', to: '/privacy-policy' },
+              { label: 'Terms & Conditions', to: '/terms-and-conditions' },
+              { label: 'Website Disclaimer', to: '/disclaimer' },
+            ].map((link) => (
+              <li key={link.to}>
+                <Link to={link.to} className="hover:text-[#00B0D0] transition-colors">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-4">
+          <h4 className="font-display font-bold text-sm text-[#031B4E]">
+            Infinity Clinics — Nagpur
+          </h4>
+          <div className="space-y-3 text-sm text-[#566593]">
+            <a
+              href={DOCTOR_PROFILE.clinic.googleMapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-start gap-2.5 hover:text-[#00B0D0] transition-colors"
+            >
+              <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
+              <span>{DOCTOR_PROFILE.clinic.fullAddress}</span>
+            </a>
+            <div className="flex items-center gap-2.5 tabular-nums">
+              <Phone className="w-4 h-4 text-[#00B0D0] shrink-0" />
+              <div className="flex flex-wrap gap-x-2">
+                <a href="tel:+918888797624" className="hover:text-[#00B0D0] font-medium text-[#031B4E]">
+                  +91 88887 97624
+                </a>
+                <span>/</span>
+                <a href="tel:+919823767986" className="hover:text-[#00B0D0] font-medium text-[#031B4E]">
+                  +91 98237 67986
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Mail className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
+              <div className="space-y-0.5 text-xs">
+                <a href="mailto:mahendramm22@gmail.com" className="block hover:text-[#00B0D0]">
+                  mahendramm22@gmail.com
+                </a>
+                <a href="mailto:mahen_22meanit@yahoo.com" className="block hover:text-[#00B0D0]">
+                  mahen_22meanit@yahoo.com
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Clock className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
+              <div className="text-xs space-y-1">
+                <div>Mon – Sat: OPD Consultation & Diagnostics</div>
+                <div>24×7 Urgent Cardiac Guidance & Referral</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="font-display font-bold text-sm text-[#031B4E] mb-4">
+            Cardiac Procedures
+          </h4>
+          <ul className="space-y-2 text-sm text-[#566593]">
+            {[
+              { label: 'Coronary Angiography', to: '/treatments/angiography' },
+              { label: 'Coronary Angioplasty & Stenting', to: '/treatments/angioplasty' },
+              { label: 'Heart Attack Emergency Care', to: '/treatments/heart-attack' },
+              { label: 'Pacemaker & ICD Implantation', to: '/treatments/pacemaker-implantation' },
+              { label: 'Balloon Valvuloplasty', to: '/treatments/balloon-valvuloplasty' },
+              { label: 'ASD, VSD & PDA Device Closure', to: '/treatments/device-closure' },
+              { label: '2D, 3D, TEE & Fetal Echo', to: '/treatments/echocardiogram' },
+              { label: 'TMT Stress Test & DSE', to: '/treatments/stress-testing' },
+              { label: 'Hypertension & Cholesterol', to: '/treatments/high-blood-pressure' },
+              { label: 'Paediatric Congenital Care', to: '/treatments/pediatric-congenital-heart-disease' },
+            ].map((item) => (
+              <li key={item.to}>
+                <Link to={item.to} className="hover:text-[#00B0D0] transition-colors">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-[#D3E3EE] bg-[#031B4E] text-white/75">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div>
+            Copyright © {new Date().getFullYear()} Dr. Mahendra M. Maske • Infinity Clinics, Nagpur.
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Link to="/privacy-policy" className="hover:text-[#00B0D0]">
+              Privacy Policy
+            </Link>
+            <span>•</span>
+            <Link to="/terms-and-conditions" className="hover:text-[#00B0D0]">
+              Terms &amp; Conditions
+            </Link>
+            <span>•</span>
+            <Link to="/disclaimer" className="hover:text-[#00B0D0]">
+              Medical Disclaimer
+            </Link>
+            <span>•</span>
+            <Link to="/contact" className="hover:text-[#00B0D0]">
+              Contact &amp; Location
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};

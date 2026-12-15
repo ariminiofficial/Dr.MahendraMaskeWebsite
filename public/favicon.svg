@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#062970" />
+      <stop offset="100%" stop-color="#031B4E" />
+    </linearGradient>
+    <linearGradient id="heartGrad" x1="16" y1="14" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF4D6D" />
+      <stop offset="100%" stop-color="#E11D48" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38E8FF" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#00B0D0" stop-opacity="0.35" />
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Navy Squircle Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGrad)" stroke="url(#ringGrad)" stroke-width="2" />
+
+  <!-- Subtle Cyan Radial Glow -->
+  <circle cx="32" cy="32" r="20" fill="#00B0D0" fill-opacity="0.12" />
+
+  <!-- Stylized Heart Silhouette -->
+  <path
+    d="M32 51.5C32 51.5 13 39.2 13 24.8C13 18.2 18.2 13.2 24.4 13.2C28.1 13.2 30.8 15 32 17.3C33.2 15 35.9 13.2 39.6 13.2C45.8 13.2 51 18.2 51 24.8C51 39.2 32 51.5 32 51.5Z"
+    fill="url(#heartGrad)"
+  />
+
+  <!-- Soft Heart Highlight -->
+  <path
+    d="M18.5 23.5C18.5 19.8 21.2 17.2 24.5 17.2"
+    stroke="#FFFFFF"
+    stroke-opacity="0.45"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+
+  <!-- Crisp ECG Heartbeat Waveform -->
+  <path
+    d="M8.5 33.5H19.5L24.5 21L30.5 44L36.5 24L40.5 33.5H54"
+    stroke="#031B4E"
+    stroke-opacity="0.45"
+    stroke-width="6.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M8.5 33.5H19.5L24.5 21L30.5 44L36.5 24L40.5 33.5H54"
+    stroke="#FFFFFF"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Glowing Cyan Pulse Node -->
+  <circle cx="54" cy="33.5" r="2.8" fill="#38E8FF" />
+</svg>
