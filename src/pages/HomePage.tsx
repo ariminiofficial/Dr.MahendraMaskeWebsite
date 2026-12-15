@@ -128,8 +128,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </div>
 
               <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#031B4E] leading-[1.15]">
-                Best Cardiologist in{' '}
-                <span className="text-[#00B0D0]">Nagpur</span> — Dr. Mahendra M. Maske
+                Dedicated to Your <span className="text-[#00B0D0]">Heart</span>, Committed to Your
+                Health.
               </h1>
 
               <div className="text-sm sm:text-base font-semibold text-[#031B4E]/80">
