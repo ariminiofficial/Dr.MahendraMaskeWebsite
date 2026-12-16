@@ -414,9 +414,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
 
               <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
                 <img
-                  src={assetUrl('images/cardiology-consult-patient.jpg')}
-                  alt="Dr. Mahendra Maske explaining cardiac diagnostic reports"
-                  className="w-full h-full object-cover"
+                  src={assetUrl('images/dr-mahendra-patient.jpg')}
+                  alt="Dr. Mahendra Maske consulting with a patient and explaining ECG reports"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
 
