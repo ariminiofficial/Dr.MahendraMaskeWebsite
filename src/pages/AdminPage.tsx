@@ -2,21 +2,17 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
-  Copy,
-  Download,
   ExternalLink,
   FileText,
   HelpCircle,
   Image as ImageIcon,
   KeyRound,
-  LayoutDashboard,
   Lock,
   LogOut,
   Megaphone,
   MessageSquarePlus,
   Phone,
   Plus,
-  RotateCcw,
   ShieldAlert,
   Star,
   Trash2,
@@ -31,22 +27,11 @@ import { PageHeader } from '../components/PageHeader';
 
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
-const SAVED_APPOINTMENTS_KEY = 'infinity_saved_appointments_v1';
 
-type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'publish';
-
-interface SavedAppointment {
-  id: string;
-  name: string;
-  service: string;
-  preferredDate: string;
-  timeSlot: string;
-  savedAt: string;
-}
+type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'password';
 
 export const AdminPage: React.FC = () => {
-  const { siteData, hasLocalOverrides, updateSiteData, replaceSiteData, resetSiteData } =
-    useSiteData();
+  const { siteData, hasLocalOverrides, updateSiteData } = useSiteData();
 
   const [storedPin, setStoredPin] = useState<string>(() => {
     try {
@@ -103,16 +88,6 @@ export const AdminPage: React.FC = () => {
   const [vidUrl, setVidUrl] = useState('');
   const [vidSummary, setVidSummary] = useState('');
   const [vidHighlights, setVidHighlights] = useState('');
-
-  // Device saved appointments
-  const [savedAppointments, setSavedAppointments] = useState<SavedAppointment[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(SAVED_APPOINTMENTS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const flashNotice = (msg: string) => {
     setStatusNotice(msg);
@@ -316,69 +291,13 @@ export const AdminPage: React.FC = () => {
     flashNotice('Video added to Video Gallery & Home preview.');
   };
 
-  const handleDownloadOverrides = () => {
-    const json = JSON.stringify(siteData, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'siteOverrides.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    flashNotice('Downloaded siteOverrides.json!');
-  };
-
-  const handleCopyOverrides = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(siteData, null, 2));
-      flashNotice('Copied siteOverrides.json to clipboard.');
-    } catch {
-      flashNotice('Clipboard unavailable—use Download siteOverrides.json instead.');
-    }
-  };
-
-  const handleImportOverrides = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result));
-        replaceSiteData(parsed);
-        flashNotice('Imported siteOverrides.json successfully!');
-      } catch {
-        flashNotice('Invalid JSON file. Please select a valid siteOverrides.json export.');
-      }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleExportAppointmentsCsv = () => {
-    if (savedAppointments.length === 0) return;
-    const header = 'ID,Patient Name,Service,Preferred Date,Slot,Saved At\n';
-    const rows = savedAppointments
-      .map((a) =>
-        [a.id, a.name, a.service, a.preferredDate, a.timeSlot, a.savedAt]
-          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
-          .join(',')
-      )
-      .join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'infinity-device-appointments.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   if (!unlocked) {
     return (
       <div className="bg-white">
         <PageHeader
           eyebrow="Zero-API / Zero-DB Clinic CMS"
           title="Clinic Admin Panel"
-          subtitle="Manage Infinity Clinics website content locally in your browser and export siteOverrides.json to publish updates globally on GitHub Pages."
+          subtitle="Manage Infinity Clinics website content, images, videos, reviews, and articles directly from your browser."
           breadcrumbLabel="Admin Panel"
         />
 
@@ -443,7 +362,7 @@ export const AdminPage: React.FC = () => {
       <PageHeader
         eyebrow="Zero-API / Zero-DB Clinic CMS"
         title="Clinic Admin Dashboard"
-        subtitle="Changes save automatically to this browser for instant live preview. Export siteOverrides.json in the Publish tab to deploy updates to all visitors."
+        subtitle="Changes save automatically to this browser for instant live updates across all pages."
         breadcrumbLabel="Admin Dashboard"
       />
 
@@ -482,13 +401,6 @@ export const AdminPage: React.FC = () => {
               </Link>
               <button
                 type="button"
-                onClick={handleDownloadOverrides}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5" /> Export JSON
-              </button>
-              <button
-                type="button"
                 onClick={handleLock}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E1EBF1] hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-[#566593] cursor-pointer"
               >
@@ -506,7 +418,7 @@ export const AdminPage: React.FC = () => {
               { id: 'reviews', label: `Reviews (${siteData.reviews.length})`, icon: Star },
               { id: 'articles', label: `Articles (${siteData.articles.length})`, icon: FileText },
               { id: 'faqs', label: `FAQs (${siteData.faqs.length})`, icon: HelpCircle },
-              { id: 'publish', label: 'Publish & Appointments', icon: LayoutDashboard },
+              { id: 'password', label: 'Change Password', icon: KeyRound },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -1414,148 +1326,40 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 6: PUBLISH TO GITHUB PAGES + DEVICE APPOINTMENTS + PASSCODE */}
-          {activeTab === 'publish' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-6 bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#031B4E]">
-                    Publish Changes Globally (Zero API / Zero DB)
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#566593] mt-1 leading-relaxed">
-                    Edits made in this Admin Panel are saved immediately to your browser&apos;s{' '}
-                    <code>localStorage</code> for instant preview. To make these edits live for{' '}
-                    <strong>all visitors on GitHub Pages</strong>:
-                  </p>
-                  <ol className="list-decimal pl-5 text-xs text-[#031B4E]/85 space-y-1 mt-2">
-                    <li>
-                      Click <strong>Download siteOverrides.json</strong> (or copy JSON).
-                    </li>
-                    <li>
-                      Replace <code>src/data/siteOverrides.json</code> in your repository (locally
-                      or directly via GitHub&apos;s web editor).
-                    </li>
-                    <li>
-                      Run <code>npm run deploy</code> to publish to GitHub Pages.
-                    </li>
-                  </ol>
-                </div>
-
-                <div className="flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleDownloadOverrides}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" /> Download siteOverrides.json
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyOverrides}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    <Copy className="w-4 h-4" /> Copy JSON
-                  </button>
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] text-xs font-semibold cursor-pointer">
-                    <Upload className="w-4 h-4" /> Import JSON
-                    <input
-                      type="file"
-                      accept=".json,application/json"
-                      onChange={handleImportOverrides}
-                      className="hidden"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetSiteData();
-                      flashNotice('Reset to bundled site defaults.');
-                    }}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold cursor-pointer"
-                  >
-                    <RotateCcw className="w-4 h-4" /> Reset Defaults
-                  </button>
-                </div>
-
-                <form onSubmit={handleUpdatePin} className="pt-4 border-t border-[#E1EBF1] space-y-2.5">
-                  <label className="block text-xs font-bold text-[#031B4E]">
-                    Change Local Admin Passcode (This Browser Only)
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="password"
-                      value={newPin}
-                      onChange={(e) => setNewPin(e.target.value)}
-                      placeholder="New passcode (min 4 chars)"
-                      className="flex-1 px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2 rounded-xl bg-[#031B4E] text-white text-xs font-semibold cursor-pointer"
-                    >
-                      Save PIN
-                    </button>
-                  </div>
-                </form>
+          {/* TAB 6: CHANGE PASSWORD ONLY */}
+          {activeTab === 'password' && (
+            <div className="max-w-lg bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+              <div>
+                <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
+                  <KeyRound className="w-5 h-5 text-[#00B0D0]" /> Change Admin Password
+                </h3>
+                <p className="text-xs text-[#566593] mt-1">
+                  Update the admin passcode stored on this browser.
+                </p>
               </div>
 
-              <div className="lg:col-span-6 bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-[#031B4E]">
-                      Appointment Requests on This Device ({savedAppointments.length})
-                    </h3>
-                    <p className="text-xs text-[#566593]">
-                      Requests submitted from this browser via the booking modal.
-                    </p>
-                  </div>
-                  {savedAppointments.length > 0 && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleExportAppointmentsCsv}
-                        className="px-3 py-1.5 rounded-full bg-[#ECF5FB] text-xs font-semibold text-[#031B4E] cursor-pointer"
-                      >
-                        CSV
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSavedAppointments([]);
-                          window.localStorage.removeItem(SAVED_APPOINTMENTS_KEY);
-                        }}
-                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
-                      >
-                        Clear
-                      </button>
-                    </div>
-                  )}
+              <form onSubmit={handleUpdatePin} className="space-y-3">
+                <label className="block text-xs font-bold text-[#031B4E]">
+                  New Admin Password
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    required
+                    minLength={4}
+                    type="password"
+                    value={newPin}
+                    onChange={(e) => setNewPin(e.target.value)}
+                    placeholder="Enter new password (min 4 chars)"
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Update Password
+                  </button>
                 </div>
-
-                {savedAppointments.length === 0 ? (
-                  <div className="p-6 rounded-2xl bg-[#ECF5FB]/50 text-center text-xs text-[#566593]">
-                    No local appointment requests recorded on this browser yet.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5 max-h-80 overflow-y-auto">
-                    {savedAppointments.map((a) => (
-                      <div
-                        key={a.id}
-                        className="p-3.5 rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/35 text-xs space-y-1"
-                      >
-                        <div className="font-bold text-[#031B4E] flex justify-between">
-                          <span>{a.name}</span>
-                          <span className="font-normal text-[#566593]">{a.savedAt}</span>
-                        </div>
-                        <div className="text-[#0097B3] font-semibold">{a.service}</div>
-                        <div className="text-[#566593]">
-                          {a.preferredDate} • {a.timeSlot}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              </form>
             </div>
           )}
         </div>
