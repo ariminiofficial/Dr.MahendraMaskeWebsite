@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileText,
   HelpCircle,
+  Image as ImageIcon,
   KeyRound,
   LayoutDashboard,
   Lock,
@@ -20,16 +21,19 @@ import {
   Star,
   Trash2,
   Upload,
+  Video,
 } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
-import { ArticlePost, FaqItem, ReviewItem } from '../data/communityContent';
+import { ArticlePost, FaqItem, GalleryItem, ReviewItem, VideoItem } from '../data/communityContent';
+import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { compressImageToDataUrl } from '../utils/media';
 import { PageHeader } from '../components/PageHeader';
 
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
 const SAVED_APPOINTMENTS_KEY = 'infinity_saved_appointments_v1';
 
-type AdminTab = 'hero' | 'contact' | 'reviews' | 'articles' | 'faqs' | 'publish';
+type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'publish';
 
 interface SavedAppointment {
   id: string;
@@ -83,6 +87,21 @@ export const AdminPage: React.FC = () => {
   const [faqCategory, setFaqCategory] = useState<FaqItem['category']>('General');
   const [faqQuestion, setFaqQuestion] = useState('');
   const [faqAnswer, setFaqAnswer] = useState('');
+
+  // Add Photo state
+  const [photoTitle, setPhotoTitle] = useState('');
+  const [photoCaption, setPhotoCaption] = useState('');
+  const [photoCategory, setPhotoCategory] = useState<GalleryItem['category']>('Clinic & Diagnostics');
+  const [photoTag, setPhotoTag] = useState('Clinic OPD');
+  const [photoUrl, setPhotoUrl] = useState('');
+
+  // Add Video state
+  const [vidTitle, setVidTitle] = useState('');
+  const [vidTopic, setVidTopic] = useState('Patient Education');
+  const [vidDuration, setVidDuration] = useState('04:00');
+  const [vidUrl, setVidUrl] = useState('');
+  const [vidSummary, setVidSummary] = useState('');
+  const [vidHighlights, setVidHighlights] = useState('');
 
   // Device saved appointments
   const [savedAppointments, setSavedAppointments] = useState<SavedAppointment[]>(() => {
@@ -202,6 +221,71 @@ export const AdminPage: React.FC = () => {
     setFaqQuestion('');
     setFaqAnswer('');
     flashNotice('FAQ added to local live preview.');
+  };
+
+  const handleDoctorPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      updateSiteData((prev) => ({ ...prev, doctorPhoto: dataUrl }));
+      flashNotice('Doctor portrait updated and compressed for browser storage.');
+    } catch {
+      flashNotice('Could not process that image file.');
+    }
+  };
+
+  const handleGalleryPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setPhotoUrl(dataUrl);
+      flashNotice('Image ready—click Add Photo to publish.');
+    } catch {
+      flashNotice('Could not process that image file.');
+    }
+  };
+
+  const handleAddPhoto = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!photoTitle.trim() || !photoUrl.trim()) return;
+    const item: GalleryItem = {
+      id: `gal-${Date.now()}`,
+      category: photoCategory,
+      title: photoTitle.trim(),
+      caption: photoCaption.trim() || 'Infinity Clinics, Manewada Ring Road, Nagpur.',
+      tag: photoTag.trim() || 'Clinic',
+      image: photoUrl.trim(),
+    };
+    updateSiteData((prev) => ({ ...prev, photos: [item, ...prev.photos] }));
+    setPhotoTitle('');
+    setPhotoCaption('');
+    setPhotoUrl('');
+    flashNotice('Photo added to Photo Gallery & Home preview.');
+  };
+
+  const handleAddVideo = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!vidTitle.trim() || !vidSummary.trim()) return;
+    const item: VideoItem = {
+      id: `vid-${Date.now()}`,
+      title: vidTitle.trim(),
+      topic: vidTopic.trim() || 'Patient Education',
+      duration: vidDuration.trim() || '04:00',
+      summary: vidSummary.trim(),
+      videoUrl: vidUrl.trim() || undefined,
+      highlights: vidHighlights
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    };
+    updateSiteData((prev) => ({ ...prev, videos: [item, ...prev.videos] }));
+    setVidTitle('');
+    setVidUrl('');
+    setVidSummary('');
+    setVidHighlights('');
+    flashNotice('Video added to Video Gallery & Home preview.');
   };
 
   const handleDownloadOverrides = () => {
@@ -390,6 +474,7 @@ export const AdminPage: React.FC = () => {
             {[
               { id: 'hero', label: 'Hero & Notice Banner', icon: Megaphone },
               { id: 'contact', label: 'Clinic Info & Stats', icon: Phone },
+              { id: 'media', label: `Images & Videos (${siteData.photos.length + siteData.videos.length})`, icon: ImageIcon },
               { id: 'reviews', label: `Reviews (${siteData.reviews.length})`, icon: Star },
               { id: 'articles', label: `Articles (${siteData.articles.length})`, icon: FileText },
               { id: 'faqs', label: `FAQs (${siteData.faqs.length})`, icon: HelpCircle },
@@ -686,6 +771,285 @@ export const AdminPage: React.FC = () => {
                           })
                         }
                         className="w-full px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-xs text-[#566593]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: MEDIA (IMAGES & VIDEOS WITHOUT DB) */}
+          {activeTab === 'media' && (
+            <div className="space-y-6">
+              {/* Doctor Portrait Updater */}
+              <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6">
+                <img
+                  src={siteData.doctorPhoto}
+                  alt={siteData.doctorName}
+                  className="w-28 h-28 rounded-2xl object-cover object-top border border-[#E1EBF1] shrink-0"
+                />
+                <div className="flex-1 space-y-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#031B4E]">
+                      Doctor Profile &amp; Hero Photo
+                    </h3>
+                    <p className="text-xs text-[#566593]">
+                      Upload an image from your device (auto-compressed in browser) or paste an
+                      external image URL. Export <code>siteOverrides.json</code> to publish
+                      globally.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2.5">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" /> Upload New Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleDoctorPhotoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSiteData((prev) => ({
+                          ...prev,
+                          doctorPhoto: DOCTOR_PROFILE.photoPath,
+                        }))
+                      }
+                      className="px-4 py-2 rounded-full border border-[#E1EBF1] text-xs font-semibold text-[#031B4E] hover:bg-[#ECF5FB] cursor-pointer"
+                    >
+                      Restore Original Photo
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={siteData.doctorPhoto}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, doctorPhoto: e.target.value }))
+                    }
+                    placeholder="Or paste image URL..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Photo Gallery Manager */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form
+                  onSubmit={handleAddPhoto}
+                  className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                >
+                  <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-[#00B0D0]" /> Add Gallery Photo
+                  </h3>
+                  <select
+                    value={photoCategory}
+                    onChange={(e) => setPhotoCategory(e.target.value as GalleryItem['category'])}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  >
+                    <option value="Clinic & Diagnostics">Clinic &amp; Diagnostics</option>
+                    <option value="Patient Care">Patient Care</option>
+                    <option value="Academic & Conferences">Academic &amp; Conferences</option>
+                  </select>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      required
+                      type="text"
+                      value={photoTitle}
+                      onChange={(e) => setPhotoTitle(e.target.value)}
+                      placeholder="Photo title"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={photoTag}
+                      onChange={(e) => setPhotoTag(e.target.value)}
+                      placeholder="Tag (e.g. Echo Suite)"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={photoCaption}
+                    onChange={(e) => setPhotoCaption(e.target.value)}
+                    placeholder="Short caption..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <div className="space-y-2">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] cursor-pointer transition-colors">
+                      <Upload className="w-3.5 h-3.5" /> Upload &amp; Compress Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleGalleryPhotoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={photoUrl}
+                      onChange={(e) => setPhotoUrl(e.target.value)}
+                      placeholder="Or paste Image URL / Data URL..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /> Add Photo to Gallery
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 h-fit">
+                  {siteData.photos.map((photo) => (
+                    <div
+                      key={photo.id}
+                      className="bg-white rounded-2xl border border-[#E1EBF1] overflow-hidden flex flex-col justify-between"
+                    >
+                      {photo.image && (
+                        <img
+                          src={photo.image}
+                          alt={photo.title}
+                          className="w-full aspect-[16/9] object-cover"
+                        />
+                      )}
+                      <div className="p-4 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold uppercase text-[#0097B3]">
+                            {photo.tag} • {photo.category}
+                          </span>
+                          <div className="font-display font-bold text-xs text-[#031B4E] line-clamp-1">
+                            {photo.title}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSiteData((prev) => ({
+                              ...prev,
+                              photos: prev.photos.filter((p) => p.id !== photo.id),
+                            }))
+                          }
+                          aria-label="Delete photo"
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Video Gallery Manager */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <form
+                  onSubmit={handleAddVideo}
+                  className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                >
+                  <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                    <Video className="w-5 h-5 text-[#00B0D0]" /> Add Patient Education Video
+                  </h3>
+                  <input
+                    required
+                    type="text"
+                    value={vidTitle}
+                    onChange={(e) => setVidTitle(e.target.value)}
+                    placeholder="Video title"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={vidTopic}
+                      onChange={(e) => setVidTopic(e.target.value)}
+                      placeholder="Topic (e.g. Echo)"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={vidDuration}
+                      onChange={(e) => setVidDuration(e.target.value)}
+                      placeholder="Duration (04:30)"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    />
+                  </div>
+                  <input
+                    type="text"
+                    value={vidUrl}
+                    onChange={(e) => setVidUrl(e.target.value)}
+                    placeholder="YouTube, Vimeo, or .mp4 URL (recommended)"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <textarea
+                    required
+                    rows={2}
+                    value={vidSummary}
+                    onChange={(e) => setVidSummary(e.target.value)}
+                    placeholder="Short video description..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <textarea
+                    rows={2}
+                    value={vidHighlights}
+                    onChange={(e) => setVidHighlights(e.target.value)}
+                    placeholder="Key bullet highlights (one per line)..."
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /> Add Video
+                  </button>
+                </form>
+
+                <div className="lg:col-span-7 space-y-3">
+                  {siteData.videos.map((vid) => (
+                    <div
+                      key={vid.id}
+                      className="bg-white rounded-2xl border border-[#E1EBF1] p-5 space-y-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase text-[#0097B3]">
+                            {vid.topic} • {vid.duration}
+                          </span>
+                          <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                            {vid.title}
+                          </h4>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateSiteData((prev) => ({
+                              ...prev,
+                              videos: prev.videos.filter((v) => v.id !== vid.id),
+                            }))
+                          }
+                          aria-label="Delete video"
+                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={vid.videoUrl || ''}
+                        onChange={(e) =>
+                          updateSiteData((prev) => ({
+                            ...prev,
+                            videos: prev.videos.map((v) =>
+                              v.id === vid.id ? { ...v, videoUrl: e.target.value } : v
+                            ),
+                          }))
+                        }
+                        placeholder="Paste YouTube / Vimeo / .mp4 link for this video..."
+                        className="w-full px-3 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
                       />
                     </div>
                   ))}

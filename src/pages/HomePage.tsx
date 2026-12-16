@@ -112,8 +112,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               <div className="relative max-w-md mx-auto lg:mx-0 lg:ml-10">
                 <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#ECF5FB] aspect-[4/4.35]">
                   <img
-                    src={DOCTOR_PROFILE.photoPath}
-                    alt="Dr. Mahendra M. Maske — Best Cardiologist in Nagpur"
+                    src={siteData.doctorPhoto}
+                    alt={`${siteData.doctorName} — Best Cardiologist in Nagpur`}
                     className="w-full h-full object-cover object-top"
                   />
                 </div>
@@ -944,7 +944,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </Link>
             </div>
             <div className="space-y-3">
-              {VIDEO_GALLERY_ITEMS.slice(0, 3).map((vid) => (
+              {siteData.videos.slice(0, 3).map((vid) => (
                 <Link
                   key={vid.id}
                   to="/video-gallery"
@@ -982,7 +982,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </Link>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              {PHOTO_GALLERY_ITEMS.slice(0, 4).map((photo) => (
+              {siteData.photos.slice(0, 4).map((photo) => (
                 <Link
                   key={photo.id}
                   to="/photo-gallery"

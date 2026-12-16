@@ -1,22 +1,19 @@
 import React, { useState } from 'react';
 import { PlayCircle, CheckCircle2, X } from 'lucide-react';
-import {
-  PHOTO_GALLERY_ITEMS,
-  VIDEO_GALLERY_ITEMS,
-  GalleryItem,
-  VideoItem,
-} from '../data/communityContent';
-import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { GalleryItem, VideoItem } from '../data/communityContent';
+import { useSiteData } from '../context/SiteDataContext';
+import { getVideoEmbed } from '../utils/media';
 import { PageHeader } from '../components/PageHeader';
 
 export const PhotoGalleryPage: React.FC = () => {
+  const { siteData } = useSiteData();
   const [filter, setFilter] = useState<'All' | GalleryItem['category']>('All');
   const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
 
   const items =
     filter === 'All'
-      ? PHOTO_GALLERY_ITEMS
-      : PHOTO_GALLERY_ITEMS.filter((p) => p.category === filter);
+      ? siteData.photos
+      : siteData.photos.filter((p) => p.category === filter);
 
   return (
     <div className="bg-white">
@@ -52,8 +49,8 @@ export const PhotoGalleryPage: React.FC = () => {
             <div className="card-modern rounded-2xl overflow-hidden">
               <div className="aspect-[4/3] bg-[#ECF5FB] overflow-hidden">
                 <img
-                  src={DOCTOR_PROFILE.photoPath}
-                  alt={DOCTOR_PROFILE.name}
+                  src={siteData.doctorPhoto}
+                  alt={siteData.doctorName}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -62,7 +59,7 @@ export const PhotoGalleryPage: React.FC = () => {
                   Best Cardiologist in Nagpur
                 </span>
                 <h2 className="font-display font-bold text-base text-[#031B4E] mt-2">
-                  {DOCTOR_PROFILE.name}
+                  {siteData.doctorName}
                 </h2>
                 <p className="text-xs text-[#566593] mt-1">
                   Director, Infinity Clinics — Heart & Multispeciality Diagnostic Research Centre,
@@ -140,7 +137,9 @@ export const PhotoGalleryPage: React.FC = () => {
 };
 
 export const VideoGalleryPage: React.FC = () => {
+  const { siteData } = useSiteData();
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
+  const selectedEmbed = getVideoEmbed(selectedVideo?.videoUrl);
 
   return (
     <div className="bg-white">
@@ -153,7 +152,7 @@ export const VideoGalleryPage: React.FC = () => {
 
       <section className="py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {VIDEO_GALLERY_ITEMS.map((vid) => (
+          {siteData.videos.map((vid) => (
             <div
               key={vid.id}
               className="card-modern rounded-2xl overflow-hidden flex flex-col justify-between"
@@ -213,6 +212,22 @@ export const VideoGalleryPage: React.FC = () => {
               </button>
             </div>
             <p className="text-sm text-[#031B4E]/85 leading-relaxed">{selectedVideo.summary}</p>
+            {selectedEmbed.type === 'iframe' && selectedEmbed.src && (
+              <div className="aspect-video rounded-xl overflow-hidden bg-slate-950 border border-[#E1EBF1]">
+                <iframe
+                  src={selectedEmbed.src}
+                  title={selectedVideo.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )}
+            {selectedEmbed.type === 'video' && selectedEmbed.src && (
+              <div className="aspect-video rounded-xl overflow-hidden bg-slate-950 border border-[#E1EBF1]">
+                <video src={selectedEmbed.src} controls playsInline className="w-full h-full" />
+              </div>
+            )}
             <div className="p-4 rounded-xl bg-[#ECF5FB]/60 border border-[#E1EBF1] space-y-2">
               <div className="text-xs font-bold text-[#031B4E]">Key Topics Covered</div>
               <ul className="space-y-1.5 text-xs text-[#031B4E]/85">

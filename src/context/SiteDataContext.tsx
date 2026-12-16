@@ -5,8 +5,12 @@ import {
   ArticlePost,
   CARDIOLOGY_FAQS,
   FaqItem,
+  GalleryItem,
   PATIENT_REVIEWS,
+  PHOTO_GALLERY_ITEMS,
   ReviewItem,
+  VIDEO_GALLERY_ITEMS,
+  VideoItem,
 } from '../data/communityContent';
 import bundledOverrides from '../data/siteOverrides.json';
 
@@ -18,6 +22,7 @@ export interface SiteConfigData {
   announcementEnabled: boolean;
   announcementText: string;
   doctorName: string;
+  doctorPhoto: string;
   credentials: string;
   title: string;
   intro: string;
@@ -30,6 +35,8 @@ export interface SiteConfigData {
   reviews: ReviewItem[];
   faqs: FaqItem[];
   articles: ArticlePost[];
+  photos: GalleryItem[];
+  videos: VideoItem[];
 }
 
 export const DEFAULT_SITE_DATA: SiteConfigData = {
@@ -41,6 +48,7 @@ export const DEFAULT_SITE_DATA: SiteConfigData = {
   announcementText:
     'OPD & In-House ECG, 2D/3D Echo & TMT open Monday–Saturday at Infinity Clinics, Manewada Ring Road.',
   doctorName: DOCTOR_PROFILE.name,
+  doctorPhoto: DOCTOR_PROFILE.photoPath,
   credentials: DOCTOR_PROFILE.credentials,
   title: DOCTOR_PROFILE.title,
   intro: DOCTOR_PROFILE.intro,
@@ -53,6 +61,8 @@ export const DEFAULT_SITE_DATA: SiteConfigData = {
   reviews: PATIENT_REVIEWS,
   faqs: CARDIOLOGY_FAQS,
   articles: ARTICLES_AND_POSTS,
+  photos: PHOTO_GALLERY_ITEMS,
+  videos: VIDEO_GALLERY_ITEMS,
 };
 
 const STORAGE_KEY = 'infinity_admin_site_data_v1';
@@ -69,6 +79,8 @@ function mergeSiteData(
     reviews: Array.isArray(overrides.reviews) ? overrides.reviews : base.reviews,
     faqs: Array.isArray(overrides.faqs) ? overrides.faqs : base.faqs,
     articles: Array.isArray(overrides.articles) ? overrides.articles : base.articles,
+    photos: Array.isArray(overrides.photos) ? overrides.photos : base.photos,
+    videos: Array.isArray(overrides.videos) ? overrides.videos : base.videos,
   };
 }
 

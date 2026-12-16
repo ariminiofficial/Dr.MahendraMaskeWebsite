@@ -11,6 +11,7 @@ import {
   Award,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageHeader } from '../components/PageHeader';
 
 interface AboutDoctorPageProps {
@@ -18,12 +19,13 @@ interface AboutDoctorPageProps {
 }
 
 export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   return (
     <div className="bg-white">
       <PageHeader
         eyebrow="Best Cardiologist in Nagpur • Interventional Cardiologist"
-        title={DOCTOR_PROFILE.name}
-        subtitle={`${DOCTOR_PROFILE.credentials} — Best Cardiologist in Nagpur | ${DOCTOR_PROFILE.title}`}
+        title={siteData.doctorName}
+        subtitle={`${siteData.credentials} — Best Cardiologist in Nagpur | ${siteData.title}`}
         breadcrumbLabel="Dr. Mahendra Maske"
       />
 
@@ -33,8 +35,8 @@ export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointm
             <div className="lg:col-span-4 space-y-4">
               <div className="aspect-[4/4.2] rounded-2xl overflow-hidden bg-[#ECF5FB]">
                 <img
-                  src={DOCTOR_PROFILE.photoPath}
-                  alt={DOCTOR_PROFILE.name}
+                  src={siteData.doctorPhoto}
+                  alt={siteData.doctorName}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -68,7 +70,7 @@ export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointm
                   Clinical Biography & Practice Philosophy
                 </h2>
                 <p className="mt-3 text-[#566593] leading-relaxed text-sm sm:text-base">
-                  {DOCTOR_PROFILE.intro}
+                  {siteData.intro}
                 </p>
                 <p className="mt-3 text-[#566593] leading-relaxed text-sm sm:text-base">
                   {DOCTOR_PROFILE.careerObjective}

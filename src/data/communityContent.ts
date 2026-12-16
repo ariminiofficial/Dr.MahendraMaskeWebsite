@@ -46,6 +46,7 @@ export interface VideoItem {
   topic: string;
   summary: string;
   highlights: string[];
+  videoUrl?: string;
 }
 
 export const PATIENT_REVIEWS: ReviewItem[] = [
