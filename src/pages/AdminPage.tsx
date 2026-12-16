@@ -1,0 +1,1105 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  FileText,
+  HelpCircle,
+  KeyRound,
+  LayoutDashboard,
+  Lock,
+  LogOut,
+  Megaphone,
+  MessageSquarePlus,
+  Phone,
+  Plus,
+  RotateCcw,
+  ShieldAlert,
+  Star,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { useSiteData } from '../context/SiteDataContext';
+import { ArticlePost, FaqItem, ReviewItem } from '../data/communityContent';
+import { PageHeader } from '../components/PageHeader';
+
+const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
+const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
+const SAVED_APPOINTMENTS_KEY = 'infinity_saved_appointments_v1';
+
+type AdminTab = 'hero' | 'contact' | 'reviews' | 'articles' | 'faqs' | 'publish';
+
+interface SavedAppointment {
+  id: string;
+  name: string;
+  service: string;
+  preferredDate: string;
+  timeSlot: string;
+  savedAt: string;
+}
+
+export const AdminPage: React.FC = () => {
+  const { siteData, hasLocalOverrides, updateSiteData, replaceSiteData, resetSiteData } =
+    useSiteData();
+
+  const [storedPin, setStoredPin] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(ADMIN_PIN_KEY) || 'infinity2026';
+    } catch {
+      return 'infinity2026';
+    }
+  });
+
+  const [unlocked, setUnlocked] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [activeTab, setActiveTab] = useState<AdminTab>('hero');
+  const [statusNotice, setStatusNotice] = useState('');
+  const [newPin, setNewPin] = useState('');
+
+  // Add Review state
+  const [revAuthor, setRevAuthor] = useState('');
+  const [revDate, setRevDate] = useState('Dec 2026');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
+  const [revReply, setRevReply] = useState('');
+
+  // Add Article state
+  const [artTitle, setArtTitle] = useState('');
+  const [artCategory, setArtCategory] = useState<ArticlePost['category']>('Blog');
+  const [artExcerpt, setArtExcerpt] = useState('');
+  const [artContent, setArtContent] = useState('');
+
+  // Add FAQ state
+  const [faqCategory, setFaqCategory] = useState<FaqItem['category']>('General');
+  const [faqQuestion, setFaqQuestion] = useState('');
+  const [faqAnswer, setFaqAnswer] = useState('');
+
+  // Device saved appointments
+  const [savedAppointments, setSavedAppointments] = useState<SavedAppointment[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_APPOINTMENTS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const flashNotice = (msg: string) => {
+    setStatusNotice(msg);
+    window.setTimeout(() => setStatusNotice(''), 3500);
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pinInput.trim() === storedPin) {
+      setUnlocked(true);
+      setPinError('');
+      try {
+        window.sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+      } catch {
+        // Ignore
+      }
+    } else {
+      setPinError('Incorrect clinic passcode. Try again.');
+    }
+  };
+
+  const handleLock = () => {
+    setUnlocked(false);
+    setPinInput('');
+    try {
+      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleUpdatePin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPin.trim().length < 4) {
+      flashNotice('Passcode must be at least 4 characters.');
+      return;
+    }
+    setStoredPin(newPin.trim());
+    try {
+      window.localStorage.setItem(ADMIN_PIN_KEY, newPin.trim());
+    } catch {
+      // Ignore
+    }
+    setNewPin('');
+    flashNotice('Admin passcode updated on this browser.');
+  };
+
+  const handleAddReview = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revAuthor.trim() || !revComment.trim()) return;
+    const item: ReviewItem = {
+      id: `rev-${Date.now()}`,
+      author: revAuthor.trim(),
+      rating: revRating,
+      date: revDate.trim() || 'Dec 2026',
+      source: 'Google',
+      comment: revComment.trim(),
+      ...(revReply.trim() ? { doctorReply: revReply.trim() } : {}),
+    };
+    updateSiteData((prev) => ({ ...prev, reviews: [item, ...prev.reviews] }));
+    setRevAuthor('');
+    setRevComment('');
+    setRevReply('');
+    flashNotice('Review added and visible live on Home & Testimonials.');
+  };
+
+  const handleAddArticle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!artTitle.trim() || !artExcerpt.trim() || !artContent.trim()) return;
+    const slug = artTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const post: ArticlePost = {
+      slug: `${slug}-${Date.now().toString().slice(-4)}`,
+      category: artCategory,
+      title: artTitle.trim(),
+      date: new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
+      readTime: '3 min read',
+      excerpt: artExcerpt.trim(),
+      content: artContent
+        .split('\n')
+        .map((p) => p.trim())
+        .filter(Boolean),
+      keyTakeaways: ['Consult a qualified cardiologist for personalized clinical advice.'],
+    };
+    updateSiteData((prev) => ({ ...prev, articles: [post, ...prev.articles] }));
+    setArtTitle('');
+    setArtExcerpt('');
+    setArtContent('');
+    flashNotice('Article published to local live preview.');
+  };
+
+  const handleAddFaq = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!faqQuestion.trim() || !faqAnswer.trim()) return;
+    const item: FaqItem = {
+      id: `faq-${Date.now()}`,
+      category: faqCategory,
+      question: faqQuestion.trim(),
+      answer: faqAnswer
+        .split('\n')
+        .map((p) => p.trim())
+        .filter(Boolean),
+    };
+    updateSiteData((prev) => ({ ...prev, faqs: [item, ...prev.faqs] }));
+    setFaqQuestion('');
+    setFaqAnswer('');
+    flashNotice('FAQ added to local live preview.');
+  };
+
+  const handleDownloadOverrides = () => {
+    const json = JSON.stringify(siteData, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'siteOverrides.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    flashNotice('Downloaded siteOverrides.json!');
+  };
+
+  const handleCopyOverrides = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(siteData, null, 2));
+      flashNotice('Copied siteOverrides.json to clipboard.');
+    } catch {
+      flashNotice('Clipboard unavailable—use Download siteOverrides.json instead.');
+    }
+  };
+
+  const handleImportOverrides = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        replaceSiteData(parsed);
+        flashNotice('Imported siteOverrides.json successfully!');
+      } catch {
+        flashNotice('Invalid JSON file. Please select a valid siteOverrides.json export.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleExportAppointmentsCsv = () => {
+    if (savedAppointments.length === 0) return;
+    const header = 'ID,Patient Name,Service,Preferred Date,Slot,Saved At\n';
+    const rows = savedAppointments
+      .map((a) =>
+        [a.id, a.name, a.service, a.preferredDate, a.timeSlot, a.savedAt]
+          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+          .join(',')
+      )
+      .join('\n');
+    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'infinity-device-appointments.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!unlocked) {
+    return (
+      <div className="bg-white">
+        <PageHeader
+          eyebrow="Zero-API / Zero-DB Clinic CMS"
+          title="Clinic Admin Panel"
+          subtitle="Manage Infinity Clinics website content locally in your browser and export siteOverrides.json to publish updates globally on GitHub Pages."
+          breadcrumbLabel="Admin Panel"
+        />
+
+        <section className="py-14">
+          <div className="max-w-md mx-auto px-4">
+            <form
+              onSubmit={handleLogin}
+              className="card-modern rounded-3xl p-7 sm:p-8 space-y-5 border border-[#E1EBF1]"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-[#031B4E] text-[#00B0D0] flex items-center justify-center">
+                <Lock className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#031B4E]">
+                  Unlock Clinic Content Editor
+                </h2>
+                <p className="text-xs text-[#566593] mt-1 leading-relaxed">
+                  Enter the passcode to edit headings, announcement banners, reviews, FAQs, and
+                  articles. Default passcode: <code className="font-bold text-[#031B4E]">infinity2026</code>
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#031B4E] mb-1.5">
+                  Admin Passcode
+                </label>
+                <input
+                  required
+                  type="password"
+                  value={pinInput}
+                  onChange={(e) => setPinInput(e.target.value)}
+                  placeholder="Enter passcode"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                />
+                {pinError && <p className="text-xs text-rose-600 mt-1.5 font-medium">{pinError}</p>}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white font-semibold text-sm cursor-pointer"
+              >
+                <KeyRound className="w-4 h-4" /> Unlock Admin Panel
+              </button>
+
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-[11px] text-amber-900 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Client-Side Only:</strong> Because this site runs without a backend API
+                  or database, this lock prevents casual access only. Edits apply immediately on
+                  this browser; export <code>siteOverrides.json</code> to publish for all visitors.
+                </span>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#ECF5FB]/45 min-h-screen">
+      <PageHeader
+        eyebrow="Zero-API / Zero-DB Clinic CMS"
+        title="Clinic Admin Dashboard"
+        subtitle="Changes save automatically to this browser for instant live preview. Export siteOverrides.json in the Publish tab to deploy updates to all visitors."
+        breadcrumbLabel="Admin Dashboard"
+      />
+
+      <section className="py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          {/* Top Action Bar */}
+          <div className="bg-white rounded-2xl border border-[#E1EBF1] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                  hasLocalOverrides
+                    ? 'bg-amber-100 text-amber-900'
+                    : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    hasLocalOverrides ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`}
+                />
+                {hasLocalOverrides ? 'Local Browser Edits Active' : 'Synced with Site Defaults'}
+              </span>
+              {statusNotice && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0097B3]">
+                  <CheckCircle2 className="w-4 h-4" /> {statusNotice}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] transition-colors"
+              >
+                Preview Live Site <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleDownloadOverrides}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" /> Export JSON
+              </button>
+              <button
+                type="button"
+                onClick={handleLock}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E1EBF1] hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-[#566593] cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Lock
+              </button>
+            </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'hero', label: 'Hero & Notice Banner', icon: Megaphone },
+              { id: 'contact', label: 'Clinic Info & Stats', icon: Phone },
+              { id: 'reviews', label: `Reviews (${siteData.reviews.length})`, icon: Star },
+              { id: 'articles', label: `Articles (${siteData.articles.length})`, icon: FileText },
+              { id: 'faqs', label: `FAQs (${siteData.faqs.length})`, icon: HelpCircle },
+              { id: 'publish', label: 'Publish & Appointments', icon: LayoutDashboard },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as AdminTab)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-semibold border cursor-pointer transition-all ${
+                    activeTab === tab.id
+                      ? 'bg-[#031B4E] text-white border-[#031B4E] shadow-sm'
+                      : 'bg-white text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* TAB 1: HERO & ANNOUNCEMENT BANNER */}
+          {activeTab === 'hero' && (
+            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-6">
+              <div className="p-4 rounded-2xl bg-[#ECF5FB]/70 border border-[#D3E3EE] space-y-3">
+                <label className="flex items-center justify-between gap-4 cursor-pointer">
+                  <div>
+                    <div className="font-display font-bold text-sm text-[#031B4E]">
+                      Live Top Announcement Banner
+                    </div>
+                    <div className="text-xs text-[#566593]">
+                      Display a clinic notice (e.g., holiday timings, health camp, or echo slot
+                      updates) above the hero section.
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={siteData.announcementEnabled}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({
+                        ...prev,
+                        announcementEnabled: e.target.checked,
+                      }))
+                    }
+                    className="w-5 h-5 accent-[#00B0D0]"
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={siteData.announcementText}
+                  onChange={(e) =>
+                    updateSiteData((prev) => ({ ...prev, announcementText: e.target.value }))
+                  }
+                  placeholder="Enter banner message..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-white text-sm"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Hero Badge Text
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.heroBadge}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, heroBadge: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Doctor Display Name
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.doctorName}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, doctorName: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Hero H1 Prefix
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.heroTitlePrefix}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, heroTitlePrefix: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Hero H1 Highlight (Cyan)
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.heroTitleHighlight}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, heroTitleHighlight: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Hero H1 Suffix
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.heroTitleSuffix}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, heroTitleSuffix: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Medical Qualifications
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.credentials}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, credentials: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Clinical Title
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.title}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, title: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  Doctor Intro Paragraph
+                </label>
+                <textarea
+                  rows={3}
+                  value={siteData.intro}
+                  onChange={(e) => updateSiteData((prev) => ({ ...prev, intro: e.target.value }))}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: CLINIC INFO & STATS */}
+          {activeTab === 'contact' && (
+            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Primary Appointment Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.primaryPhone}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, primaryPhone: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Secondary Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.secondaryPhone}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, secondaryPhone: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    WhatsApp Number (Country code, no +)
+                  </label>
+                  <input
+                    type="text"
+                    value={siteData.whatsappNumber}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, whatsappNumber: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                    Primary Contact Email
+                  </label>
+                  <input
+                    type="email"
+                    value={siteData.primaryEmail}
+                    onChange={(e) =>
+                      updateSiteData((prev) => ({ ...prev, primaryEmail: e.target.value }))
+                    }
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  Clinic Address
+                </label>
+                <input
+                  type="text"
+                  value={siteData.clinicAddress}
+                  onChange={(e) =>
+                    updateSiteData((prev) => ({ ...prev, clinicAddress: e.target.value }))
+                  }
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+              </div>
+
+              <div className="space-y-3 pt-2 border-t border-[#E1EBF1]">
+                <h3 className="font-display font-bold text-base text-[#031B4E]">
+                  Key Clinical Stats Band
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {siteData.stats.map((stat, idx) => (
+                    <div
+                      key={idx}
+                      className="p-4 rounded-2xl bg-[#ECF5FB]/50 border border-[#E1EBF1] space-y-2.5"
+                    >
+                      <div className="grid grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={stat.value}
+                          onChange={(e) =>
+                            updateSiteData((prev) => {
+                              const nextStats = [...prev.stats];
+                              nextStats[idx] = { ...nextStats[idx], value: e.target.value };
+                              return { ...prev, stats: nextStats };
+                            })
+                          }
+                          placeholder="500+"
+                          className="px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-sm font-bold"
+                        />
+                        <input
+                          type="text"
+                          value={stat.label}
+                          onChange={(e) =>
+                            updateSiteData((prev) => {
+                              const nextStats = [...prev.stats];
+                              nextStats[idx] = { ...nextStats[idx], label: e.target.value };
+                              return { ...prev, stats: nextStats };
+                            })
+                          }
+                          placeholder="Label"
+                          className="col-span-2 px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-sm"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={stat.detail}
+                        onChange={(e) =>
+                          updateSiteData((prev) => {
+                            const nextStats = [...prev.stats];
+                            nextStats[idx] = { ...nextStats[idx], detail: e.target.value };
+                            return { ...prev, stats: nextStats };
+                          })
+                        }
+                        className="w-full px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-xs text-[#566593]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: REVIEWS MANAGER */}
+          {activeTab === 'reviews' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleAddReview}
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+              >
+                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                  <MessageSquarePlus className="w-5 h-5 text-[#00B0D0]" /> Add Patient Review
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    required
+                    type="text"
+                    value={revAuthor}
+                    onChange={(e) => setRevAuthor(e.target.value)}
+                    placeholder="Patient / Doctor Name"
+                    className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={revDate}
+                    onChange={(e) => setRevDate(e.target.value)}
+                    placeholder="Month Year"
+                    className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  />
+                </div>
+                <select
+                  value={revRating}
+                  onChange={(e) => setRevRating(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                >
+                  {[5, 4, 3].map((r) => (
+                    <option key={r} value={r}>
+                      {r} Stars
+                    </option>
+                  ))}
+                </select>
+                <textarea
+                  required
+                  rows={3}
+                  value={revComment}
+                  onChange={(e) => setRevComment(e.target.value)}
+                  placeholder="Patient feedback text..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <textarea
+                  rows={2}
+                  value={revReply}
+                  onChange={(e) => setRevReply(e.target.value)}
+                  placeholder="Optional Infinity Clinics reply..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add Review
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                {siteData.reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#031B4E]">
+                        <span>{rev.author}</span>
+                        <span className="text-amber-500">{'★'.repeat(rev.rating)}</span>
+                        <span className="text-[#566593] font-normal">{rev.date}</span>
+                      </div>
+                      <p className="text-xs text-[#566593] leading-relaxed">{rev.comment}</p>
+                      {rev.doctorReply && (
+                        <p className="text-[11px] text-[#0097B3] bg-[#ECF5FB] px-3 py-1.5 rounded-lg">
+                          Reply: {rev.doctorReply}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSiteData((prev) => ({
+                          ...prev,
+                          reviews: prev.reviews.filter((r) => r.id !== rev.id),
+                        }))
+                      }
+                      aria-label="Delete review"
+                      className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: ARTICLES / BLOG / CASES */}
+          {activeTab === 'articles' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleAddArticle}
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+              >
+                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-[#00B0D0]" /> New Article / Case Study
+                </h3>
+                <select
+                  value={artCategory}
+                  onChange={(e) => setArtCategory(e.target.value as ArticlePost['category'])}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                >
+                  <option value="Blog">Blog</option>
+                  <option value="News & Events">News & Events</option>
+                  <option value="Case of the Month">Case of the Month</option>
+                </select>
+                <input
+                  required
+                  type="text"
+                  value={artTitle}
+                  onChange={(e) => setArtTitle(e.target.value)}
+                  placeholder="Article headline"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <textarea
+                  required
+                  rows={2}
+                  value={artExcerpt}
+                  onChange={(e) => setArtExcerpt(e.target.value)}
+                  placeholder="Short summary..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <textarea
+                  required
+                  rows={4}
+                  value={artContent}
+                  onChange={(e) => setArtContent(e.target.value)}
+                  placeholder="Full article paragraphs (press Enter between paragraphs)..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Publish Article
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                {siteData.articles.map((art) => (
+                  <div
+                    key={art.slug}
+                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
+                        {art.category} • {art.date}
+                      </span>
+                      <h4 className="font-display font-bold text-sm text-[#031B4E]">{art.title}</h4>
+                      <p className="text-xs text-[#566593]">{art.excerpt}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSiteData((prev) => ({
+                          ...prev,
+                          articles: prev.articles.filter((a) => a.slug !== art.slug),
+                        }))
+                      }
+                      aria-label="Delete article"
+                      className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: FAQS MANAGER */}
+          {activeTab === 'faqs' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <form
+                onSubmit={handleAddFaq}
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+              >
+                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-[#00B0D0]" /> Add Patient FAQ
+                </h3>
+                <select
+                  value={faqCategory}
+                  onChange={(e) => setFaqCategory(e.target.value as FaqItem['category'])}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                >
+                  <option value="General">General</option>
+                  <option value="Symptoms & Emergency">Symptoms & Emergency</option>
+                  <option value="Prevention & Diet">Prevention & Diet</option>
+                  <option value="Clinic & Diagnostics">Clinic & Diagnostics</option>
+                </select>
+                <input
+                  required
+                  type="text"
+                  value={faqQuestion}
+                  onChange={(e) => setFaqQuestion(e.target.value)}
+                  placeholder="Patient question..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <textarea
+                  required
+                  rows={4}
+                  value={faqAnswer}
+                  onChange={(e) => setFaqAnswer(e.target.value)}
+                  placeholder="Clear, evidence-based answer..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add FAQ
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                {siteData.faqs.map((faq) => (
+                  <div
+                    key={faq.id}
+                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
+                        {faq.category}
+                      </span>
+                      <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                        {faq.question}
+                      </h4>
+                      <p className="text-xs text-[#566593]">{faq.answer[0]}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateSiteData((prev) => ({
+                          ...prev,
+                          faqs: prev.faqs.filter((f) => f.id !== faq.id),
+                        }))
+                      }
+                      aria-label="Delete FAQ"
+                      className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: PUBLISH TO GITHUB PAGES + DEVICE APPOINTMENTS + PASSCODE */}
+          {activeTab === 'publish' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-6 bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#031B4E]">
+                    Publish Changes Globally (Zero API / Zero DB)
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#566593] mt-1 leading-relaxed">
+                    Edits made in this Admin Panel are saved immediately to your browser&apos;s{' '}
+                    <code>localStorage</code> for instant preview. To make these edits live for{' '}
+                    <strong>all visitors on GitHub Pages</strong>:
+                  </p>
+                  <ol className="list-decimal pl-5 text-xs text-[#031B4E]/85 space-y-1 mt-2">
+                    <li>
+                      Click <strong>Download siteOverrides.json</strong> (or copy JSON).
+                    </li>
+                    <li>
+                      Replace <code>src/data/siteOverrides.json</code> in your repository (locally
+                      or directly via GitHub&apos;s web editor).
+                    </li>
+                    <li>
+                      Run <code>npm run deploy</code> to publish to GitHub Pages.
+                    </li>
+                  </ol>
+                </div>
+
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleDownloadOverrides}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" /> Download siteOverrides.json
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyOverrides}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Copy className="w-4 h-4" /> Copy JSON
+                  </button>
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] text-xs font-semibold cursor-pointer">
+                    <Upload className="w-4 h-4" /> Import JSON
+                    <input
+                      type="file"
+                      accept=".json,application/json"
+                      onChange={handleImportOverrides}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetSiteData();
+                      flashNotice('Reset to bundled site defaults.');
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold cursor-pointer"
+                  >
+                    <RotateCcw className="w-4 h-4" /> Reset Defaults
+                  </button>
+                </div>
+
+                <form onSubmit={handleUpdatePin} className="pt-4 border-t border-[#E1EBF1] space-y-2.5">
+                  <label className="block text-xs font-bold text-[#031B4E]">
+                    Change Local Admin Passcode (This Browser Only)
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value)}
+                      placeholder="New passcode (min 4 chars)"
+                      className="flex-1 px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-xl bg-[#031B4E] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Save PIN
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div className="lg:col-span-6 bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#031B4E]">
+                      Appointment Requests on This Device ({savedAppointments.length})
+                    </h3>
+                    <p className="text-xs text-[#566593]">
+                      Requests submitted from this browser via the booking modal.
+                    </p>
+                  </div>
+                  {savedAppointments.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleExportAppointmentsCsv}
+                        className="px-3 py-1.5 rounded-full bg-[#ECF5FB] text-xs font-semibold text-[#031B4E] cursor-pointer"
+                      >
+                        CSV
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSavedAppointments([]);
+                          window.localStorage.removeItem(SAVED_APPOINTMENTS_KEY);
+                        }}
+                        className="px-3 py-1.5 rounded-full text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {savedAppointments.length === 0 ? (
+                  <div className="p-6 rounded-2xl bg-[#ECF5FB]/50 text-center text-xs text-[#566593]">
+                    No local appointment requests recorded on this browser yet.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5 max-h-80 overflow-y-auto">
+                    {savedAppointments.map((a) => (
+                      <div
+                        key={a.id}
+                        className="p-3.5 rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/35 text-xs space-y-1"
+                      >
+                        <div className="font-bold text-[#031B4E] flex justify-between">
+                          <span>{a.name}</span>
+                          <span className="font-normal text-[#566593]">{a.savedAt}</span>
+                        </div>
+                        <div className="text-[#0097B3] font-semibold">{a.service}</div>
+                        <div className="text-[#566593]">
+                          {a.preferredDate} • {a.timeSlot}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+};

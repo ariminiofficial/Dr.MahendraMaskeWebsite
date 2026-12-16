@@ -39,6 +39,7 @@ import { CardiacProcedureDiagram } from '../components/HeartCareVisuals';
 import { HeartCheckupPlanner } from '../components/HeartCheckupPlanner';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { useClinicStatus } from '../utils/clinicClock';
+import { useSiteData } from '../context/SiteDataContext';
 import { assetUrl } from '../utils/asset';
 import { EcgWaveform } from '../components/EcgWaveform';
 
@@ -62,21 +63,24 @@ const HERO_GREETINGS = {
 } as const;
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   const [selectedCategory, setSelectedCategory] = useState<'All' | TreatmentCategory>('All');
   const [treatmentSearch, setTreatmentSearch] = useState('');
   const [heroLang, setHeroLang] = useState<'EN' | 'HI' | 'MR'>('EN');
-  const [openFaqId, setOpenFaqId] = useState<string>(CARDIOLOGY_FAQS[0].id);
+  const [openFaqId, setOpenFaqId] = useState<string>(siteData.faqs[0]?.id || '');
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
   const clinicStatus = useClinicStatus();
 
+  const reviewsList = siteData.reviews.length > 0 ? siteData.reviews : PATIENT_REVIEWS;
+
   useEffect(() => {
-    if (!isAutoPlay) return;
+    if (!isAutoPlay || reviewsList.length <= 1) return;
     const id = window.setInterval(() => {
-      setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length);
+      setActiveReviewIdx((prev) => (prev + 1) % reviewsList.length);
     }, 5500);
     return () => window.clearInterval(id);
-  }, [isAutoPlay]);
+  }, [isAutoPlay, reviewsList.length]);
 
   const filteredTreatments = TREATMENTS_LIST.filter((t) => {
     const matchCategory = selectedCategory === 'All' || t.category === selectedCategory;
@@ -89,10 +93,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
     return matchCategory && matchQuery;
   });
 
-  const spotlightReview = PATIENT_REVIEWS[activeReviewIdx];
+  const safeReviewIdx = activeReviewIdx % reviewsList.length;
+  const spotlightReview = reviewsList[safeReviewIdx];
 
   return (
     <div className="bg-white text-[#031B4E]">
+      {siteData.announcementEnabled && siteData.announcementText && (
+        <div className="bg-[#00B0D0] text-white text-xs font-semibold py-2 px-4 text-center">
+          {siteData.announcementText}
+        </div>
+      )}
       {/* 1. CLINICMASTER SIGNATURE HERO WITH FLOATING CARDS */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#ECF5FB]/85 via-white to-[#ECF5FB]/50 py-12 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -167,25 +177,26 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E1EBF1] shadow-xs text-xs font-semibold text-[#031B4E]">
                 <HeartPulse className="w-4 h-4 text-[#E11D48]" />
-                <span>Best Cardiologist in Nagpur • Interventional Cardiologist</span>
+                <span>{siteData.heroBadge}</span>
               </div>
 
               <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#031B4E] leading-[1.15]">
-                Dedicated to Your <span className="text-[#00B0D0]">Heart</span>, Committed to Your
-                Health.
+                {siteData.heroTitlePrefix}
+                <span className="text-[#00B0D0]">{siteData.heroTitleHighlight}</span>
+                {siteData.heroTitleSuffix}
               </h1>
 
               <div>
                 <div className="font-display text-xl sm:text-2xl font-bold text-[#031B4E]">
-                  {DOCTOR_PROFILE.name}
+                  {siteData.doctorName}
                 </div>
                 <div className="text-sm sm:text-base font-semibold text-[#0097B3] mt-0.5">
-                  {DOCTOR_PROFILE.credentials} • Physician, Intensivist &amp; Director, Infinity Clinics, Nagpur
+                  {siteData.credentials} • Physician, Intensivist &amp; Director, Infinity Clinics, Nagpur
                 </div>
               </div>
 
               <p className="text-sm sm:text-base text-[#566593] leading-relaxed">
-                {DOCTOR_PROFILE.intro}
+                {siteData.intro}
               </p>
 
               <div className="p-3.5 rounded-2xl bg-white border border-[#E1EBF1] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -223,11 +234,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 </button>
 
                 <a
-                  href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+                  href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
                   className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-sm font-semibold shadow-md transition-colors tabular-nums"
                 >
                   <Phone className="w-4 h-4 text-[#00B0D0]" />
-                  {DOCTOR_PROFILE.primaryPhone}
+                  {siteData.primaryPhone}
                 </a>
               </div>
 
@@ -278,7 +289,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
 
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-6">
-              {DOCTOR_PROFILE.stats.map((stat) => (
+              {siteData.stats.map((stat) => (
                 <div key={stat.label} className="border-l border-white/15 pl-4">
                   <div className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums">
                     <AnimatedCounter value={stat.value} />
@@ -788,7 +799,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   ))}
                 </span>
                 <span className="text-[#7CE8FC] font-semibold">
-                  Featured Review ({activeReviewIdx + 1} / {PATIENT_REVIEWS.length})
+                  Featured Review ({safeReviewIdx + 1} / {reviewsList.length})
                 </span>
               </div>
               <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
@@ -804,7 +815,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 type="button"
                 onClick={() =>
                   setActiveReviewIdx(
-                    (prev) => (prev - 1 + PATIENT_REVIEWS.length) % PATIENT_REVIEWS.length
+                    (prev) => (prev - 1 + reviewsList.length) % reviewsList.length
                   )
                 }
                 aria-label="Previous review"
@@ -822,7 +833,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length)}
+                onClick={() => setActiveReviewIdx((prev) => (prev + 1) % reviewsList.length)}
                 aria-label="Next review"
                 className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
               >
@@ -832,7 +843,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PATIENT_REVIEWS.slice(0, 6).map((rev) => (
+            {reviewsList.slice(0, 6).map((rev) => (
               <div
                 key={rev.id}
                 className="bg-white text-[#031B4E] rounded-3xl p-6 flex flex-col justify-between shadow-lg"
@@ -879,7 +890,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {ARTICLES_AND_POSTS.slice(0, 3).map((post) => (
+            {siteData.articles.slice(0, 3).map((post) => (
               <Link
                 key={post.slug}
                 to={`/articles?post=${post.slug}`}
@@ -1014,7 +1025,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
 
           <div className="space-y-3">
-            {CARDIOLOGY_FAQS.slice(0, 6).map((faq) => {
+            {siteData.faqs.slice(0, 6).map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div
@@ -1078,8 +1089,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               Ready to Schedule Your Heart Evaluation?
             </h2>
             <p className="text-sm text-white/75">
-              {DOCTOR_PROFILE.clinic.fullAddress} • {DOCTOR_PROFILE.primaryPhone} /{' '}
-              {DOCTOR_PROFILE.secondaryPhone}
+              {siteData.clinicAddress} • {siteData.primaryPhone} / {siteData.secondaryPhone}
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">

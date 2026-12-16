@@ -179,6 +179,10 @@ export const Footer: React.FC = () => {
             <Link to="/contact" className="hover:text-[#00B0D0]">
               Contact &amp; Location
             </Link>
+            <span>•</span>
+            <Link to="/admin" className="hover:text-[#00B0D0]">
+              Clinic Admin
+            </Link>
           </div>
         </div>
       </div>

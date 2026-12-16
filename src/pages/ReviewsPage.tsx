@@ -1,10 +1,11 @@
 import React from 'react';
 import { Star, ExternalLink, MessageSquareQuote } from 'lucide-react';
-import { PATIENT_REVIEWS } from '../data/communityContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { PageHeader } from '../components/PageHeader';
 
 export const ReviewsPage: React.FC = () => {
+  const { siteData } = useSiteData();
   return (
     <div className="bg-white">
       <PageHeader
@@ -45,7 +46,7 @@ export const ReviewsPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {PATIENT_REVIEWS.map((rev) => (
+            {siteData.reviews.map((rev) => (
               <div
                 key={rev.id}
                 className="card-modern rounded-2xl p-6 flex flex-col justify-between space-y-4"

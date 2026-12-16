@@ -21,6 +21,8 @@ import { ContactPage } from './pages/ContactPage';
 import { DisclaimerPage } from './pages/DisclaimerPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { TermsConditionsPage } from './pages/TermsConditionsPage';
+import { AdminPage } from './pages/AdminPage';
+import { SiteDataProvider } from './context/SiteDataContext';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -40,7 +42,8 @@ export const App: React.FC = () => {
   };
 
   return (
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
+    <SiteDataProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollProgressBar />
       <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-white text-[#031B4E]">
@@ -89,6 +92,7 @@ export const App: React.FC = () => {
             <Route path="/disclaimer" element={<DisclaimerPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="/terms-and-conditions" element={<TermsConditionsPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<HomePage onOpenAppointment={openAppointment} />} />
           </Routes>
         </main>
@@ -101,6 +105,7 @@ export const App: React.FC = () => {
         />
       </div>
     </BrowserRouter>
+    </SiteDataProvider>
   );
 };
 

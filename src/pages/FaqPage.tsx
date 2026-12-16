@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { CARDIOLOGY_FAQS, FaqItem } from '../data/communityContent';
+import { FaqItem } from '../data/communityContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageHeader } from '../components/PageHeader';
 
 const FAQ_CATS: ('All' | FaqItem['category'])[] = [
@@ -12,10 +13,11 @@ const FAQ_CATS: ('All' | FaqItem['category'])[] = [
 ];
 
 export const FaqPage: React.FC = () => {
+  const { siteData } = useSiteData();
   const [cat, setCat] = useState<'All' | FaqItem['category']>('All');
-  const [openId, setOpenId] = useState<string>(CARDIOLOGY_FAQS[0].id);
+  const [openId, setOpenId] = useState<string>(siteData.faqs[0]?.id || '');
 
-  const items = cat === 'All' ? CARDIOLOGY_FAQS : CARDIOLOGY_FAQS.filter((f) => f.category === cat);
+  const items = cat === 'All' ? siteData.faqs : siteData.faqs.filter((f) => f.category === cat);
 
   return (
     <div className="bg-white">

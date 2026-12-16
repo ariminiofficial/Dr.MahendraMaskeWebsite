@@ -1,0 +1,150 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import {
+  ARTICLES_AND_POSTS,
+  ArticlePost,
+  CARDIOLOGY_FAQS,
+  FaqItem,
+  PATIENT_REVIEWS,
+  ReviewItem,
+} from '../data/communityContent';
+import bundledOverrides from '../data/siteOverrides.json';
+
+export interface SiteConfigData {
+  heroBadge: string;
+  heroTitlePrefix: string;
+  heroTitleHighlight: string;
+  heroTitleSuffix: string;
+  announcementEnabled: boolean;
+  announcementText: string;
+  doctorName: string;
+  credentials: string;
+  title: string;
+  intro: string;
+  primaryPhone: string;
+  secondaryPhone: string;
+  whatsappNumber: string;
+  primaryEmail: string;
+  clinicAddress: string;
+  stats: { value: string; label: string; detail: string }[];
+  reviews: ReviewItem[];
+  faqs: FaqItem[];
+  articles: ArticlePost[];
+}
+
+export const DEFAULT_SITE_DATA: SiteConfigData = {
+  heroBadge: 'Best Cardiologist in Nagpur • Interventional Cardiologist',
+  heroTitlePrefix: 'Dedicated to Your ',
+  heroTitleHighlight: 'Heart',
+  heroTitleSuffix: ', Committed to Your Health.',
+  announcementEnabled: false,
+  announcementText:
+    'OPD & In-House ECG, 2D/3D Echo & TMT open Monday–Saturday at Infinity Clinics, Manewada Ring Road.',
+  doctorName: DOCTOR_PROFILE.name,
+  credentials: DOCTOR_PROFILE.credentials,
+  title: DOCTOR_PROFILE.title,
+  intro: DOCTOR_PROFILE.intro,
+  primaryPhone: DOCTOR_PROFILE.primaryPhone,
+  secondaryPhone: DOCTOR_PROFILE.secondaryPhone,
+  whatsappNumber: DOCTOR_PROFILE.whatsappNumber,
+  primaryEmail: DOCTOR_PROFILE.emails[0],
+  clinicAddress: DOCTOR_PROFILE.clinic.fullAddress,
+  stats: DOCTOR_PROFILE.stats,
+  reviews: PATIENT_REVIEWS,
+  faqs: CARDIOLOGY_FAQS,
+  articles: ARTICLES_AND_POSTS,
+};
+
+const STORAGE_KEY = 'infinity_admin_site_data_v1';
+
+function mergeSiteData(
+  base: SiteConfigData,
+  overrides: Partial<SiteConfigData> | null | undefined
+): SiteConfigData {
+  if (!overrides || typeof overrides !== 'object') return base;
+  return {
+    ...base,
+    ...overrides,
+    stats: Array.isArray(overrides.stats) && overrides.stats.length > 0 ? overrides.stats : base.stats,
+    reviews: Array.isArray(overrides.reviews) ? overrides.reviews : base.reviews,
+    faqs: Array.isArray(overrides.faqs) ? overrides.faqs : base.faqs,
+    articles: Array.isArray(overrides.articles) ? overrides.articles : base.articles,
+  };
+}
+
+interface SiteDataContextValue {
+  siteData: SiteConfigData;
+  hasLocalOverrides: boolean;
+  updateSiteData: (updater: (prev: SiteConfigData) => SiteConfigData) => void;
+  replaceSiteData: (next: Partial<SiteConfigData>) => void;
+  resetSiteData: () => void;
+}
+
+const SiteDataContext = createContext<SiteDataContextValue | null>(null);
+
+export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const baseWithBundled = useMemo(
+    () => mergeSiteData(DEFAULT_SITE_DATA, bundledOverrides as Partial<SiteConfigData>),
+    []
+  );
+
+  const [localOverrides, setLocalOverrides] = useState<Partial<SiteConfigData> | null>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Partial<SiteConfigData>) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const siteData = useMemo(
+    () => mergeSiteData(baseWithBundled, localOverrides),
+    [baseWithBundled, localOverrides]
+  );
+
+  useEffect(() => {
+    try {
+      if (localOverrides) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(localOverrides));
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [localOverrides]);
+
+  const updateSiteData = (updater: (prev: SiteConfigData) => SiteConfigData) => {
+    setLocalOverrides((prev) => updater(mergeSiteData(baseWithBundled, prev)));
+  };
+
+  const replaceSiteData = (next: Partial<SiteConfigData>) => {
+    setLocalOverrides(next);
+  };
+
+  const resetSiteData = () => {
+    setLocalOverrides(null);
+  };
+
+  return (
+    <SiteDataContext.Provider
+      value={{
+        siteData,
+        hasLocalOverrides: Boolean(localOverrides),
+        updateSiteData,
+        replaceSiteData,
+        resetSiteData,
+      }}
+    >
+      {children}
+    </SiteDataContext.Provider>
+  );
+};
+
+export function useSiteData(): SiteDataContextValue {
+  const ctx = useContext(SiteDataContext);
+  if (!ctx) {
+    throw new Error('useSiteData must be used inside SiteDataProvider');
+  }
+  return ctx;
+}

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { ARTICLES_AND_POSTS, ArticlePost } from '../data/communityContent';
+import { ArticlePost } from '../data/communityContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageHeader } from '../components/PageHeader';
 
 interface ArticlesPageProps {
@@ -9,6 +10,7 @@ interface ArticlesPageProps {
 }
 
 export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'All' }) => {
+  const { siteData } = useSiteData();
   const [searchParams, setSearchParams] = useSearchParams();
   const [category, setCategory] = useState<'All' | 'Blog' | 'News & Events' | 'Case of the Month'>(
     defaultCategory
@@ -20,13 +22,13 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
 
   const activeSlug = searchParams.get('post');
   const activePost: ArticlePost | undefined = activeSlug
-    ? ARTICLES_AND_POSTS.find((p) => p.slug === activeSlug)
+    ? siteData.articles.find((p) => p.slug === activeSlug)
     : undefined;
 
   const filtered =
     category === 'All'
-      ? ARTICLES_AND_POSTS
-      : ARTICLES_AND_POSTS.filter((p) => p.category === category);
+      ? siteData.articles
+      : siteData.articles.filter((p) => p.category === category);
 
   const pageTitle =
     category === 'Blog'
