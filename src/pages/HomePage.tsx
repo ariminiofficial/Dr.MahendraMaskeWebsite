@@ -792,30 +792,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {reviewsList.slice(0, 6).map((rev) => (
-              <div
+          <div className="flex items-center justify-center gap-2 mt-2">
+            {reviewsList.map((rev, idx) => (
+              <button
                 key={rev.id}
-                className="bg-white text-[#031B4E] rounded-3xl p-6 flex flex-col justify-between shadow-lg border border-white/20"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-xs mb-3">
-                    <span className="inline-flex items-center gap-1 text-amber-500 font-bold">
-                      {Array.from({ length: rev.rating }).map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                      ))}
-                    </span>
-                    <span className="text-[#0097B3] font-semibold">Posted on Google</span>
-                  </div>
-                  <p className="text-sm text-[#1E293B] leading-relaxed font-normal">
-                    “{rev.comment}”
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#E1EBF1] flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#031B4E]">{rev.author}</span>
-                  <span className="text-[#475569] font-medium">{rev.date}</span>
-                </div>
-              </div>
+                type="button"
+                onClick={() => setActiveReviewIdx(idx)}
+                aria-label={`View review ${idx + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === safeReviewIdx ? 'w-7 bg-[#00B0D0]' : 'w-2 bg-white/30 hover:bg-white/60'
+                }`}
+              />
             ))}
           </div>
         </div>
