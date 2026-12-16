@@ -167,7 +167,7 @@ export const Footer: React.FC = () => {
       </div>
 
       <div className="border-t border-[#D3E3EE] bg-[#031B4E] text-white/75">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 lg:pb-16 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div>
             Copyright © {new Date().getFullYear()} Dr. Mahendra M. Maske • Infinity Clinics, Nagpur.
           </div>

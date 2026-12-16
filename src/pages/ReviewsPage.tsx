@@ -52,20 +52,20 @@ export const ReviewsPage: React.FC = () => {
                 className="card-modern rounded-2xl p-6 flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[#566593]">
+                  <div className="flex items-center justify-between text-xs text-[#334155]">
                     <span className="inline-flex items-center gap-1 text-amber-500 font-semibold">
                       <Star className="w-3.5 h-3.5 fill-current" /> {rev.rating}.0
                     </span>
-                    <span>
+                    <span className="font-medium text-[#0097B3]">
                       Posted on {rev.source} • {rev.date}
                     </span>
                   </div>
-                  <p className="text-sm text-[#031B4E]/85 leading-relaxed">“{rev.comment}”</p>
+                  <p className="text-sm text-[#031B4E] leading-relaxed">“{rev.comment}”</p>
                 </div>
 
                 <div className="space-y-3">
                   {rev.doctorReply && (
-                    <div className="p-4 rounded-xl bg-[#ECF5FB]/60 border border-[#E1EBF1] text-xs text-[#031B4E]/85">
+                    <div className="p-4 rounded-xl bg-[#ECF5FB]/80 border border-[#D3E3EE] text-xs text-[#031B4E]">
                       <div className="font-semibold text-[#031B4E] flex items-center gap-1.5 mb-1">
                         <MessageSquareQuote className="w-3.5 h-3.5 text-[#00B0D0]" /> Reply from
                         Infinity Clinics

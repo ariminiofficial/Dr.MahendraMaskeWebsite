@@ -20,6 +20,9 @@ import {
   Search,
   Pause,
   Play,
+  ExternalLink,
+  Navigation,
+  MessageCircle,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import {
@@ -790,7 +793,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
 
           {/* Interactive Spotlight Carousel */}
-          <div className="mb-8 rounded-3xl bg-white/10 border border-white/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="mb-8 rounded-3xl bg-[#072668] border border-white/20 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
             <div className="space-y-3 max-w-3xl">
               <div className="flex items-center gap-3 text-xs">
                 <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
@@ -805,7 +808,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
                 “{spotlightReview.comment}”
               </p>
-              <div className="text-xs text-white/75 font-semibold">
+              <div className="text-xs text-[#BAE6FD] font-semibold">
                 — {spotlightReview.author} • {spotlightReview.date} • Verified {spotlightReview.source} Review
               </div>
             </div>
@@ -819,7 +822,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   )
                 }
                 aria-label="Previous review"
-                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -827,7 +830,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 type="button"
                 onClick={() => setIsAutoPlay((p) => !p)}
                 aria-label={isAutoPlay ? 'Pause testimonial rotation' : 'Play testimonial rotation'}
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
               >
                 {isAutoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               </button>
@@ -835,7 +838,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 type="button"
                 onClick={() => setActiveReviewIdx((prev) => (prev + 1) % reviewsList.length)}
                 aria-label="Next review"
-                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -846,7 +849,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             {reviewsList.slice(0, 6).map((rev) => (
               <div
                 key={rev.id}
-                className="bg-white text-[#031B4E] rounded-3xl p-6 flex flex-col justify-between shadow-lg"
+                className="bg-white text-[#031B4E] rounded-3xl p-6 flex flex-col justify-between shadow-lg border border-white/20"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs mb-3">
@@ -855,13 +858,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                         <Star key={i} className="w-3.5 h-3.5 fill-current" />
                       ))}
                     </span>
-                    <span className="text-[#566593] font-medium">Posted on Google</span>
+                    <span className="text-[#0097B3] font-semibold">Posted on Google</span>
                   </div>
-                  <p className="text-sm text-[#566593] leading-relaxed">“{rev.comment}”</p>
+                  <p className="text-sm text-[#1E293B] leading-relaxed font-normal">
+                    “{rev.comment}”
+                  </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-[#E1EBF1] flex items-center justify-between text-xs">
                   <span className="font-bold text-[#031B4E]">{rev.author}</span>
-                  <span className="text-[#566593]">{rev.date}</span>
+                  <span className="text-[#475569] font-medium">{rev.date}</span>
                 </div>
               </div>
             ))}
@@ -1078,34 +1083,119 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         </div>
       </section>
 
-      {/* 12. GET IN TOUCH / APPOINTMENT FOOTER BAND */}
-      <section className="py-14 bg-[#031B4E] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00B0D0]">
-              <MapPin className="w-3.5 h-3.5" /> Infinity Clinics, Manewada Ring Road, Nagpur
+      {/* 12. CLINIC LOCATION MAP & QUICK NAVIGATION HUB */}
+      <section className="py-16 bg-[#031B4E] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left: Embedded Google Map + Direct Navigation Actions */}
+          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-[#072668] border border-white/15 flex flex-col shadow-xl">
+            <div className="relative flex-1 min-h-[260px]">
+              <iframe
+                title="Infinity Clinics Manewada Ring Road Nagpur Map"
+                src="https://maps.google.com/maps?q=21.1050899,79.0963607&z=16&output=embed"
+                className="w-full h-full min-h-[260px] border-0"
+                loading="lazy"
+              />
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold">
-              Ready to Schedule Your Heart Evaluation?
-            </h2>
-            <p className="text-sm text-white/75">
-              {siteData.clinicAddress} • {siteData.primaryPhone} / {siteData.secondaryPhone}
-            </p>
+            <div className="p-4 bg-[#051E54] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-white/90 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0" />
+                <span>55, Omkar Nagar, Manewada Ring Road, Nagpur</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${DOCTOR_PROFILE.clinic.coordinates.lat},${DOCTOR_PROFILE.clinic.coordinates.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold transition-colors"
+                >
+                  <Navigation className="w-3.5 h-3.5" /> Get Directions
+                </a>
+                <a
+                  href={DOCTOR_PROFILE.clinic.googleMapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
+                >
+                  Maps <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenAppointment()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer shadow-lg shadow-[#00B0D0]/25"
-            >
-              <Calendar className="w-4 h-4" /> Book Appointment
-            </button>
-            <Link
-              to="/contact"
-              className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold"
-            >
-              Contact & Directions
-            </Link>
+
+          {/* Right: Visit CTA + Quick Navigation Links */}
+          <div className="lg:col-span-6 rounded-3xl bg-white/5 border border-white/15 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7CE8FC]">
+                <MapPin className="w-3.5 h-3.5" /> Visit Infinity Clinics, Nagpur
+              </div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
+                Ready to Schedule Your Heart Evaluation?
+              </h2>
+              <p className="text-sm text-white/85 leading-relaxed">
+                {siteData.clinicAddress}
+              </p>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#BAE6FD] font-semibold tabular-nums">
+                <a href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-white">
+                  <Phone className="w-3.5 h-3.5 text-[#00B0D0]" /> {siteData.primaryPhone}
+                </a>
+                <a href={`tel:${siteData.secondaryPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-white">
+                  <Phone className="w-3.5 h-3.5 text-[#00B0D0]" /> {siteData.secondaryPhone}
+                </a>
+                <a
+                  href={`https://wa.me/${siteData.whatsappNumber}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Desk
+                </a>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenAppointment()}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer shadow-lg shadow-[#00B0D0]/25"
+                >
+                  <Calendar className="w-4 h-4" /> Book Appointment
+                </button>
+                <Link
+                  to="/contact"
+                  className="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-sm font-semibold"
+                >
+                  Contact &amp; Timings
+                </Link>
+              </div>
+            </div>
+
+            <div className="pt-5 border-t border-white/15 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#7CE8FC]">
+                Quick Navigation
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: 'Dr. Mahendra Maske', to: '/about-doctor' },
+                  { label: 'Services', to: '/services' },
+                  { label: 'Treatments', to: '/treatments' },
+                  { label: 'Expertise', to: '/expertise' },
+                  { label: 'Testimonials', to: '/patient-reviews' },
+                  { label: 'Articles', to: '/articles' },
+                  { label: 'Photo Gallery', to: '/photo-gallery' },
+                  { label: 'Video Gallery', to: '/video-gallery' },
+                  { label: 'FAQ', to: '/faq' },
+                  { label: 'Privacy Policy', to: '/privacy-policy' },
+                  { label: 'Terms', to: '/terms-and-conditions' },
+                ].map((nav) => (
+                  <Link
+                    key={nav.to}
+                    to={nav.to}
+                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white text-xs font-medium transition-colors"
+                  >
+                    {nav.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
