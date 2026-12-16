@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Phone, MapPin, ChevronDown, Menu, X, ArrowRight, Mail } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useClinicStatus } from '../utils/clinicClock';
 
 interface NavbarProps {
   onOpenAppointment: (preselectedService?: string) => void;
@@ -32,6 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
   const [openDropdown, setOpenDropdown] = useState<'about' | 'more' | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const clinicStatus = useClinicStatus();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -81,9 +83,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
             <span className="hidden md:inline text-white/70">
               MMC Reg. No: <strong className="text-white">{DOCTOR_PROFILE.mmcRegNo}</strong>
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00B0D0]/20 text-[#7CE8FC] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00B0D0]" />
-              OPD & Diagnostics Open
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium ${
+                clinicStatus.isWithinHours
+                  ? 'bg-emerald-500/20 text-emerald-300'
+                  : 'bg-[#00B0D0]/20 text-[#7CE8FC]'
+              }`}
+              title={clinicStatus.sublabel}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  clinicStatus.isWithinHours ? 'bg-emerald-400 animate-pulse' : 'bg-[#00B0D0]'
+                }`}
+              />
+              <span>{clinicStatus.label}</span>
+              <span className="hidden sm:inline text-white/60 font-normal">
+                • {clinicStatus.istTime} IST
+              </span>
             </span>
           </div>
         </div>

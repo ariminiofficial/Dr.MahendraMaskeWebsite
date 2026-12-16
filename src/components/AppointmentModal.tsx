@@ -1,12 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Calendar, Phone, CheckCircle2, MessageCircle } from 'lucide-react';
+import { X, Calendar, Phone, CheckCircle2, MessageCircle, Clock, Trash2 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 
 interface AppointmentModalProps {
   isOpen: boolean;
   initialService?: string;
   onClose: () => void;
+}
+
+interface SavedAppointment {
+  id: string;
+  name: string;
+  service: string;
+  preferredDate: string;
+  timeSlot: string;
+  savedAt: string;
 }
 
 const SERVICE_OPTIONS = [
@@ -20,6 +29,14 @@ const SERVICE_OPTIONS = [
   'Hypertension / Diabetes / Cholesterol Management',
 ];
 
+const TIME_SLOTS = [
+  'Morning OPD (10:30 AM – 1:30 PM)',
+  'Evening OPD (5:30 PM – 8:30 PM)',
+  'Morning Diagnostics (ECG / Echo / TMT)',
+];
+
+const STORAGE_KEY = 'infinity_saved_appointments_v1';
+
 export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   isOpen,
   initialService,
@@ -29,20 +46,53 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const [phone, setPhone] = useState('');
   const [service, setService] = useState(initialService || SERVICE_OPTIONS[0]);
   const [preferredDate, setPreferredDate] = useState('');
+  const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[0]);
   const [notes, setNotes] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+
+  const [savedAppointments, setSavedAppointments] = useState<SavedAppointment[]>(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     if (initialService) setService(initialService);
     setSubmitted(false);
     setConsentChecked(false);
+    setShowSaved(false);
   }, [initialService, isOpen]);
 
   if (!isOpen) return null;
 
+  const persistAppointments = (items: SavedAppointment[]) => {
+    setSavedAppointments(items);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const entry: SavedAppointment = {
+      id: `${Date.now()}`,
+      name: name.trim() || 'Patient',
+      service,
+      preferredDate: preferredDate || 'Earliest available',
+      timeSlot,
+      savedAt: new Date().toLocaleString('en-IN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }),
+    };
+    persistAppointments([entry, ...savedAppointments].slice(0, 5));
     setSubmitted(true);
   };
 
@@ -51,33 +101,81 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       name || 'Patient'
     }\nPhone: ${phone || 'Not specified'}\nService: ${service}\nPreferred Date: ${
       preferredDate || 'Earliest available'
-    }\nNotes: ${notes || 'None'}`
+    }\nPreferred Slot: ${timeSlot}\nNotes: ${notes || 'None'}`
   );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#031B4E]/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-[#E1EBF1] overflow-hidden">
-        <div className="bg-[#031B4E] text-white px-6 py-5 flex items-start justify-between gap-4">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#E1EBF1]">
+        <div className="bg-[#031B4E] text-white px-6 py-5 flex items-start justify-between gap-4 sticky top-0 z-10">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-[#00B0D0] font-semibold">
               Infinity Clinics • Nagpur
             </p>
-            <h3 className="font-display text-xl font-bold mt-0.5">
-              Make An Appointment
-            </h3>
+            <h3 className="font-display text-xl font-bold mt-0.5">Make An Appointment</h3>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            {savedAppointments.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowSaved((prev) => !prev)}
+                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#7CE8FC] cursor-pointer"
+              >
+                {showSaved ? 'Booking Form' : `Saved (${savedAppointments.length})`}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         <div className="p-6">
-          {submitted ? (
+          {showSaved ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-display text-base font-bold text-[#031B4E]">
+                    Saved Requests on This Device
+                  </h4>
+                  <p className="text-[11px] text-[#566593]">
+                    Stored locally in your browser only—never uploaded to any server.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    persistAppointments([]);
+                    setShowSaved(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Clear All
+                </button>
+              </div>
+              <div className="space-y-2.5">
+                {savedAppointments.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-2xl bg-[#ECF5FB]/70 border border-[#E1EBF1] text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between font-bold text-[#031B4E]">
+                      <span>{item.service}</span>
+                      <span className="text-[10px] font-normal text-[#566593]">{item.savedAt}</span>
+                    </div>
+                    <div className="text-[#566593]">
+                      {item.name} • {item.preferredDate} • {item.timeSlot}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : submitted ? (
             <div className="text-center py-4 space-y-4">
               <div className="w-12 h-12 rounded-full bg-[#ECF5FB] text-[#00B0D0] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
@@ -86,11 +184,12 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 Appointment Request Ready
               </h4>
               <p className="text-sm text-[#566593] leading-relaxed">
-                Confirm your slot immediately via WhatsApp or call the clinic desk at{' '}
+                Confirm your <strong>{timeSlot}</strong> slot via WhatsApp or call the clinic desk
+                at{' '}
                 <a href="tel:+918888797624" className="font-semibold text-[#00B0D0]">
                   {DOCTOR_PROFILE.primaryPhone}
                 </a>
-                .
+                . (Summary saved locally on your device.)
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
@@ -165,10 +264,33 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   </label>
                   <input
                     type="date"
+                    min={new Date().toISOString().split('T')[0]}
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-[#031B4E] mb-1.5 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#00B0D0]" /> Preferred OPD / Diagnostic Slot
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {TIME_SLOTS.map((slot) => (
+                    <button
+                      key={slot}
+                      type="button"
+                      onClick={() => setTimeSlot(slot)}
+                      className={`px-3 py-2 rounded-xl text-[11px] font-semibold border text-left transition-all cursor-pointer ${
+                        timeSlot === slot
+                          ? 'bg-[#031B4E] text-white border-[#031B4E]'
+                          : 'bg-[#ECF5FB]/50 text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                      }`}
+                    >
+                      {slot}
+                    </button>
+                  ))}
                 </div>
               </div>
 

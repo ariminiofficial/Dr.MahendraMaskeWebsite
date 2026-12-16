@@ -4,6 +4,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AppointmentModal } from './components/AppointmentModal';
 import { FloatingActions } from './components/FloatingActions';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { HomePage } from './pages/HomePage';
 import { AboutDoctorPage } from './pages/AboutDoctorPage';
 import { AboutClinicPage } from './pages/AboutClinicPage';
@@ -40,6 +41,7 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <ScrollProgressBar />
       <ScrollToTop />
       <div className="min-h-screen flex flex-col bg-white text-[#031B4E]">
         <Navbar onOpenAppointment={openAppointment} />

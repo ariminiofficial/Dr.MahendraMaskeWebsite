@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Phone,
   ArrowRight,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Clock,
   PlayCircle,
@@ -15,6 +17,9 @@ import {
   Activity,
   ShieldCheck,
   Calendar,
+  Search,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import {
@@ -31,6 +36,9 @@ import {
 } from '../data/communityContent';
 import { Heart3DViewer } from '../components/Heart3DViewer';
 import { CardiacProcedureDiagram } from '../components/HeartCareVisuals';
+import { HeartCheckupPlanner } from '../components/HeartCheckupPlanner';
+import { AnimatedCounter } from '../components/AnimatedCounter';
+import { useClinicStatus } from '../utils/clinicClock';
 import { assetUrl } from '../utils/asset';
 import { EcgWaveform } from '../components/EcgWaveform';
 
@@ -47,14 +55,41 @@ const TREATMENT_CATEGORIES: ('All' | TreatmentCategory)[] = [
   'Preventive & Paediatric',
 ];
 
+const HERO_GREETINGS = {
+  EN: 'Comprehensive adult & paediatric cardiology, echocardiography, TMT & interventional care in Nagpur.',
+  HI: 'नागपुर में संपूर्ण वयस्क और बाल हृदय रोग परामर्श, इको, ईसीजी, टीएमटी और एंजियोप्लास्टी सेवाएँ।',
+  MR: 'नागपूर येथे प्रौढ व बाल हृदयविकार तपासणी, इको, ईसीजी, टीएमटी व अँजिओप्लास्टी उपचार एकाच छताखाली.',
+} as const;
+
 export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const [selectedCategory, setSelectedCategory] = useState<'All' | TreatmentCategory>('All');
+  const [treatmentSearch, setTreatmentSearch] = useState('');
+  const [heroLang, setHeroLang] = useState<'EN' | 'HI' | 'MR'>('EN');
   const [openFaqId, setOpenFaqId] = useState<string>(CARDIOLOGY_FAQS[0].id);
+  const [activeReviewIdx, setActiveReviewIdx] = useState(0);
+  const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const clinicStatus = useClinicStatus();
 
-  const filteredTreatments =
-    selectedCategory === 'All'
-      ? TREATMENTS_LIST
-      : TREATMENTS_LIST.filter((t) => t.category === selectedCategory);
+  useEffect(() => {
+    if (!isAutoPlay) return;
+    const id = window.setInterval(() => {
+      setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length);
+    }, 5500);
+    return () => window.clearInterval(id);
+  }, [isAutoPlay]);
+
+  const filteredTreatments = TREATMENTS_LIST.filter((t) => {
+    const matchCategory = selectedCategory === 'All' || t.category === selectedCategory;
+    const q = treatmentSearch.trim().toLowerCase();
+    const matchQuery =
+      !q ||
+      t.title.toLowerCase().includes(q) ||
+      t.shortDesc.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q);
+    return matchCategory && matchQuery;
+  });
+
+  const spotlightReview = PATIENT_REVIEWS[activeReviewIdx];
 
   return (
     <div className="bg-white text-[#031B4E]">
@@ -101,7 +136,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   <div className="hidden sm:flex w-13 h-13 rounded-full bg-[#031B4E] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
                     <Clock className="w-6 h-6 text-white" />
                   </div>
-                  <h2 className="font-display text-base font-bold mb-2.5">Infinity Clinics OPD</h2>
+                  <h2 className="font-display text-base font-bold mb-1">Infinity Clinics OPD</h2>
+                  <div className="text-[11px] font-medium text-white/90 mb-2.5 flex items-center gap-1.5">
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        clinicStatus.isWithinHours ? 'bg-emerald-300 animate-pulse' : 'bg-white'
+                      }`}
+                    />
+                    <span>{clinicStatus.sublabel}</span>
+                  </div>
                   <ul className="space-y-1.5 text-xs">
                     <li className="flex justify-between border-b border-white/20 pb-1">
                       <span>Mon – Fri</span>
@@ -144,6 +187,28 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               <p className="text-sm sm:text-base text-[#566593] leading-relaxed">
                 {DOCTOR_PROFILE.intro}
               </p>
+
+              <div className="p-3.5 rounded-2xl bg-white border border-[#E1EBF1] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-xs text-[#031B4E]/85 font-medium leading-relaxed">
+                  {HERO_GREETINGS[heroLang]}
+                </p>
+                <div className="inline-flex p-1 rounded-xl bg-[#ECF5FB] shrink-0 self-start sm:self-center">
+                  {(['EN', 'HI', 'MR'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setHeroLang(code)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                        heroLang === code
+                          ? 'bg-[#031B4E] text-white'
+                          : 'text-[#566593] hover:text-[#031B4E]'
+                      }`}
+                    >
+                      {code === 'EN' ? 'EN' : code === 'HI' ? 'हिन्दी' : 'मराठी'}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
@@ -216,7 +281,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               {DOCTOR_PROFILE.stats.map((stat) => (
                 <div key={stat.label} className="border-l border-white/15 pl-4">
                   <div className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums">
-                    {stat.value}
+                    <AnimatedCounter value={stat.value} />
                   </div>
                   <div className="text-xs font-semibold text-[#00B0D0] mt-1">{stat.label}</div>
                 </div>
@@ -267,6 +332,59 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
+          {/* Interactive Spotlight Carousel */}
+          <div className="mb-8 rounded-3xl bg-white/10 border border-white/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-3xl">
+              <div className="flex items-center gap-3 text-xs">
+                <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
+                  {Array.from({ length: spotlightReview.rating }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </span>
+                <span className="text-[#7CE8FC] font-semibold">
+                  Featured Review ({activeReviewIdx + 1} / {PATIENT_REVIEWS.length})
+                </span>
+              </div>
+              <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
+                “{spotlightReview.comment}”
+              </p>
+              <div className="text-xs text-white/75 font-semibold">
+                — {spotlightReview.author} • {spotlightReview.date} • Verified {spotlightReview.source} Review
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveReviewIdx(
+                    (prev) => (prev - 1 + PATIENT_REVIEWS.length) % PATIENT_REVIEWS.length
+                  )
+                }
+                aria-label="Previous review"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAutoPlay((p) => !p)}
+                aria-label={isAutoPlay ? 'Pause testimonial rotation' : 'Play testimonial rotation'}
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                {isAutoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length)}
+                aria-label="Next review"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {SERVICE_PILLARS.map((pillar, i) => (
               <div
@@ -313,6 +431,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE HEART CHECK-UP & VISIT PLANNER (ZERO API / ZERO DB) */}
+      <HeartCheckupPlanner onOpenAppointment={onOpenAppointment} />
 
       {/* 5. WHY CHOOSE DR. MAHENDRA MASKE — ORBITAL RINGS SECTION */}
       <section className="py-16 lg:py-24 bg-[#031B4E] text-white relative overflow-hidden">
@@ -561,47 +682,79 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             <CardiacProcedureDiagram variant="valve" />
           </div>
 
-          <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-[#E1EBF1] mb-8">
-            {TREATMENT_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#031B4E] text-white shadow-xs'
-                    : 'text-[#566593] hover:text-[#031B4E]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+            <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-[#E1EBF1]">
+              {TREATMENT_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    selectedCategory === cat
+                      ? 'bg-[#031B4E] text-white shadow-xs'
+                      : 'text-[#566593] hover:text-[#031B4E]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full lg:w-72">
+              <Search className="w-4 h-4 text-[#566593] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={treatmentSearch}
+                onChange={(e) => setTreatmentSearch(e.target.value)}
+                placeholder="Search Echo, Angioplasty, BP..."
+                aria-label="Search cardiac treatments and conditions"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#E1EBF1] text-xs font-medium text-[#031B4E] placeholder:text-[#566593]/70 focus:outline-none focus:border-[#00B0D0]"
+              />
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredTreatments.slice(0, 15).map((item) => (
-              <Link
-                key={item.slug}
-                to={`/treatments/${item.slug}`}
-                className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
+          {filteredTreatments.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#E1EBF1] p-8 text-center space-y-2">
+              <p className="text-sm font-semibold text-[#031B4E]">
+                No procedures matched &ldquo;{treatmentSearch}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTreatmentSearch('');
+                  setSelectedCategory('All');
+                }}
+                className="text-xs font-semibold text-[#00B0D0] hover:underline cursor-pointer"
               >
-                <div>
-                  <span className="inline-block text-[11px] font-semibold text-[#0097B3] bg-[#ECF5FB] px-2.5 py-0.5 rounded-full">
-                    {item.category}
-                  </span>
-                  <h3 className="font-display text-base font-bold text-[#031B4E] mt-2.5 group-hover:text-[#00B0D0] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-[#566593] mt-1.5 leading-relaxed line-clamp-2">
-                    {item.shortDesc}
-                  </p>
-                </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#031B4E] group-hover:text-[#00B0D0]">
-                  Read Guide <ArrowRight className="w-3.5 h-3.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
+                Reset filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredTreatments.slice(0, 15).map((item) => (
+                <Link
+                  key={item.slug}
+                  to={`/treatments/${item.slug}`}
+                  className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
+                >
+                  <div>
+                    <span className="inline-block text-[11px] font-semibold text-[#0097B3] bg-[#ECF5FB] px-2.5 py-0.5 rounded-full">
+                      {item.category}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-[#031B4E] mt-2.5 group-hover:text-[#00B0D0] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#566593] mt-1.5 leading-relaxed line-clamp-2">
+                      {item.shortDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#031B4E] group-hover:text-[#00B0D0]">
+                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -623,6 +776,59 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             >
               Read All Google Reviews <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+
+          {/* Interactive Spotlight Carousel */}
+          <div className="mb-8 rounded-3xl bg-white/10 border border-white/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-3xl">
+              <div className="flex items-center gap-3 text-xs">
+                <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
+                  {Array.from({ length: spotlightReview.rating }).map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </span>
+                <span className="text-[#7CE8FC] font-semibold">
+                  Featured Review ({activeReviewIdx + 1} / {PATIENT_REVIEWS.length})
+                </span>
+              </div>
+              <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
+                “{spotlightReview.comment}”
+              </p>
+              <div className="text-xs text-white/75 font-semibold">
+                — {spotlightReview.author} • {spotlightReview.date} • Verified {spotlightReview.source} Review
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveReviewIdx(
+                    (prev) => (prev - 1 + PATIENT_REVIEWS.length) % PATIENT_REVIEWS.length
+                  )
+                }
+                aria-label="Previous review"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsAutoPlay((p) => !p)}
+                aria-label={isAutoPlay ? 'Pause testimonial rotation' : 'Play testimonial rotation'}
+                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                {isAutoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length)}
+                aria-label="Next review"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
