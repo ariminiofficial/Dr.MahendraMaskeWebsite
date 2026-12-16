@@ -8,7 +8,7 @@ export const GITHUB_REPO = 'Dr.MahendraMaskeWebsite';
  * 'https://dr-mahendra-publish.your-subdomain.workers.dev')
  * so /admin publishes directly without exposing any GitHub token.
  */
-export const PUBLISH_WORKER_URL = '';
+export const PUBLISH_WORKER_URL = 'https://dr-mahendra-publish.arimini2424.workers.dev';
 
 export interface PublishResult {
   commitUrl: string;
