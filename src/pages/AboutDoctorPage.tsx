@@ -78,7 +78,7 @@ export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointm
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {DOCTOR_PROFILE.stats.map((s) => (
+                {siteData.stats.map((s) => (
                   <div key={s.label} className="p-4 rounded-xl bg-[#ECF5FB]/60 border border-[#E1EBF1]">
                     <div className="font-display text-2xl font-extrabold text-[#031B4E] tabular-nums">
                       {s.value}

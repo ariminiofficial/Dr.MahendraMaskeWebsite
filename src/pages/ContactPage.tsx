@@ -11,9 +11,11 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageHeader } from '../components/PageHeader';
 
 export const ContactPage: React.FC = () => {
+  const { siteData } = useSiteData();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -60,7 +62,7 @@ export const ContactPage: React.FC = () => {
                     <div>
                       <div className="font-semibold text-white">Clinic Address</div>
                       <p className="text-slate-300 mt-0.5 text-xs leading-relaxed">
-                        {DOCTOR_PROFILE.clinic.fullAddress}
+                        {siteData.clinicAddress}
                       </p>
                     </div>
                   </div>
@@ -70,14 +72,20 @@ export const ContactPage: React.FC = () => {
                     <div className="text-xs space-y-1">
                       <div className="font-semibold text-white text-sm">Appointment Desk</div>
                       <p>
-                        <a href="tel:+918888797624" className="hover:underline font-medium">
-                          {DOCTOR_PROFILE.primaryPhone}
+                        <a
+                          href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
+                          className="hover:underline font-medium"
+                        >
+                          {siteData.primaryPhone}
                         </a>{' '}
                         (Clinic)
                       </p>
                       <p>
-                        <a href="tel:+919823767986" className="hover:underline font-medium">
-                          {DOCTOR_PROFILE.secondaryPhone}
+                        <a
+                          href={`tel:${siteData.secondaryPhone.replace(/\s+/g, '')}`}
+                          className="hover:underline font-medium"
+                        >
+                          {siteData.secondaryPhone}
                         </a>{' '}
                         (Direct)
                       </p>
@@ -88,15 +96,12 @@ export const ContactPage: React.FC = () => {
                     <Mail className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
                     <div className="text-xs space-y-0.5">
                       <div className="font-semibold text-white text-sm">Email</div>
-                      {DOCTOR_PROFILE.emails.map((em) => (
-                        <a
-                          key={em}
-                          href={`mailto:${em}`}
-                          className="block text-slate-300 hover:text-white"
-                        >
-                          {em}
-                        </a>
-                      ))}
+                      <a
+                        href={`mailto:${siteData.primaryEmail}`}
+                        className="block text-slate-300 hover:text-white"
+                      >
+                        {siteData.primaryEmail}
+                      </a>
                     </div>
                   </div>
 
@@ -151,11 +156,11 @@ export const ContactPage: React.FC = () => {
                   </h3>
                   <p className="text-sm text-[#566593]">
                     Click below to deliver your inquiry immediately to Infinity Clinics on WhatsApp,
-                    or call {DOCTOR_PROFILE.primaryPhone}.
+                    or call {siteData.primaryPhone}.
                   </p>
                   <div className="flex flex-wrap justify-center gap-3">
                     <a
-                      href={`https://wa.me/${DOCTOR_PROFILE.whatsappNumber}?text=${whatsappQuery}`}
+                      href={`https://wa.me/${siteData.whatsappNumber}?text=${whatsappQuery}`}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"

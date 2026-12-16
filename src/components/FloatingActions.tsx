@@ -1,16 +1,17 @@
 import React from 'react';
 import { Phone, Calendar, MessageCircle } from 'lucide-react';
-import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface FloatingActionsProps {
   onOpenAppointment: () => void;
 }
 
 export const FloatingActions: React.FC<FloatingActionsProps> = ({ onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   return (
     <div className="fixed bottom-5 right-5 z-30 flex items-center gap-1.5 p-1.5 rounded-full bg-[#031B4E]/95 backdrop-blur-lg border border-white/15 shadow-2xl">
       <a
-        href={`https://wa.me/${DOCTOR_PROFILE.whatsappNumber}`}
+        href={`https://wa.me/${siteData.whatsappNumber}`}
         target="_blank"
         rel="noreferrer"
         aria-label="WhatsApp Clinic"
@@ -20,7 +21,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ onOpenAppointm
         <span className="hidden sm:inline">WhatsApp</span>
       </a>
       <a
-        href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+        href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full hover:bg-white/10 text-white text-xs font-semibold transition-colors"
       >
         <Phone className="w-3.5 h-3.5 text-[#00B0D0]" />

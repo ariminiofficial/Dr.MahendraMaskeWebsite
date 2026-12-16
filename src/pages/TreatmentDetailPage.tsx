@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { CheckCircle2, Phone, Calendar, ArrowLeft, ArrowRight, MapPin } from 'lucide-react';
 import { TREATMENTS_LIST } from '../data/servicesAndTreatments';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageHeader } from '../components/PageHeader';
 import { CardiacProcedureDiagram } from '../components/HeartCareVisuals';
 import { assetUrl } from '../utils/asset';
@@ -12,6 +13,7 @@ interface TreatmentDetailPageProps {
 }
 
 export const TreatmentDetailPage: React.FC<TreatmentDetailPageProps> = ({ onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   const { slug } = useParams<{ slug: string }>();
   const treatment = TREATMENTS_LIST.find((t) => t.slug === slug);
 
@@ -162,12 +164,12 @@ export const TreatmentDetailPage: React.FC<TreatmentDetailPageProps> = ({ onOpen
             <div className="bg-[#031B4E] text-white p-6 rounded-2xl space-y-4 shadow-xl">
               <div className="flex items-center gap-3.5">
                 <img
-                  src={DOCTOR_PROFILE.photoPath}
-                  alt={DOCTOR_PROFILE.name}
+                  src={siteData.doctorPhoto}
+                  alt={siteData.doctorName}
                   className="w-14 h-14 rounded-xl object-cover object-top border border-white/20"
                 />
                 <div>
-                  <div className="font-display font-bold text-base">{DOCTOR_PROFILE.name}</div>
+                  <div className="font-display font-bold text-base">{siteData.doctorName}</div>
                   <div className="text-xs text-[#00B0D0]">MBBS, MD, DM Cardiology</div>
                   <div className="text-[11px] text-[#566593]/80">MMC Reg: {DOCTOR_PROFILE.mmcRegNo}</div>
                 </div>
@@ -185,15 +187,15 @@ export const TreatmentDetailPage: React.FC<TreatmentDetailPageProps> = ({ onOpen
                   <Calendar className="w-4 h-4" /> Book Consultation
                 </button>
                 <a
-                  href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+                  href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm tabular-nums"
                 >
-                  <Phone className="w-4 h-4" /> {DOCTOR_PROFILE.primaryPhone}
+                  <Phone className="w-4 h-4" /> {siteData.primaryPhone}
                 </a>
               </div>
               <div className="text-[11px] text-[#566593]/80 flex items-start gap-2 pt-2 border-t border-white/10">
                 <MapPin className="w-3.5 h-3.5 text-[#00B0D0] shrink-0 mt-0.5" />
-                <span>{DOCTOR_PROFILE.clinic.fullAddress}</span>
+                <span>{siteData.clinicAddress}</span>
               </div>
             </div>
 

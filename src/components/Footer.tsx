@@ -2,8 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, ExternalLink, Clock } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 
 export const Footer: React.FC = () => {
+  const { siteData } = useSiteData();
   return (
     <footer className="bg-[#ECF5FB] text-[#031B4E] border-t border-[#E1EBF1]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
@@ -20,9 +22,9 @@ export const Footer: React.FC = () => {
             </div>
             <div>
               <h3 className="font-display font-bold text-[#031B4E] text-base">
-                Dr. Mahendra M. Maske
+                {siteData.doctorName}
               </h3>
-              <p className="text-xs text-[#0097B3] font-semibold">{DOCTOR_PROFILE.credentials}</p>
+              <p className="text-xs text-[#0097B3] font-semibold">{siteData.credentials}</p>
             </div>
           </div>
           <p className="text-sm text-[#566593] leading-relaxed">
@@ -96,25 +98,31 @@ export const Footer: React.FC = () => {
               className="flex items-start gap-2.5 hover:text-[#00B0D0] transition-colors"
             >
               <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
-              <span>{DOCTOR_PROFILE.clinic.fullAddress}</span>
+              <span>{siteData.clinicAddress}</span>
             </a>
             <div className="flex items-center gap-2.5 tabular-nums">
               <Phone className="w-4 h-4 text-[#00B0D0] shrink-0" />
               <div className="flex flex-wrap gap-x-2">
-                <a href="tel:+918888797624" className="hover:text-[#00B0D0] font-medium text-[#031B4E]">
-                  +91 88887 97624
+                <a
+                  href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
+                  className="hover:text-[#00B0D0] font-medium text-[#031B4E]"
+                >
+                  {siteData.primaryPhone}
                 </a>
                 <span>/</span>
-                <a href="tel:+919823767986" className="hover:text-[#00B0D0] font-medium text-[#031B4E]">
-                  +91 98237 67986
+                <a
+                  href={`tel:${siteData.secondaryPhone.replace(/\s+/g, '')}`}
+                  className="hover:text-[#00B0D0] font-medium text-[#031B4E]"
+                >
+                  {siteData.secondaryPhone}
                 </a>
               </div>
             </div>
             <div className="flex items-start gap-2.5">
               <Mail className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
               <div className="space-y-0.5 text-xs">
-                <a href="mailto:mahendramm22@gmail.com" className="block hover:text-[#00B0D0]">
-                  mahendramm22@gmail.com
+                <a href={`mailto:${siteData.primaryEmail}`} className="block hover:text-[#00B0D0]">
+                  {siteData.primaryEmail}
                 </a>
                 <a href="mailto:mahen_22meanit@yahoo.com" className="block hover:text-[#00B0D0]">
                   mahen_22meanit@yahoo.com

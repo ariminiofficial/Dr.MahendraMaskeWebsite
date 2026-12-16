@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Phone, MapPin, ChevronDown, Menu, X, ArrowRight, Mail } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 import { useClinicStatus } from '../utils/clinicClock';
 
 interface NavbarProps {
@@ -29,6 +30,7 @@ const MORE_LINKS = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'about' | 'more' | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -55,18 +57,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <a
-              href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+              href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
               className="inline-flex items-center gap-2 hover:text-[#00B0D0] transition-colors tabular-nums"
             >
               <Phone className="w-3.5 h-3.5 text-[#00B0D0]" />
-              <span className="font-medium text-white">{DOCTOR_PROFILE.primaryPhone}</span>
+              <span className="font-medium text-white">{siteData.primaryPhone}</span>
             </a>
             <a
-              href={`mailto:${DOCTOR_PROFILE.emails[0]}`}
+              href={`mailto:${siteData.primaryEmail}`}
               className="hidden sm:inline-flex items-center gap-2 hover:text-[#00B0D0] transition-colors"
             >
               <Mail className="w-3.5 h-3.5 text-[#00B0D0]" />
-              <span>{DOCTOR_PROFILE.emails[0]}</span>
+              <span>{siteData.primaryEmail}</span>
             </a>
             <a
               href={DOCTOR_PROFILE.clinic.googleMapsUrl}

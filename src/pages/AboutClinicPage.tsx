@@ -10,6 +10,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 import { SERVICE_PILLARS } from '../data/servicesAndTreatments';
 import { PageHeader } from '../components/PageHeader';
 import { assetUrl } from '../utils/asset';
@@ -20,6 +21,7 @@ interface AboutClinicPageProps {
 }
 
 export const AboutClinicPage: React.FC<AboutClinicPageProps> = ({ mode, onOpenAppointment }) => {
+  const { siteData } = useSiteData();
   const isClinic = mode === 'clinic';
 
   return (
@@ -98,12 +100,12 @@ export const AboutClinicPage: React.FC<AboutClinicPageProps> = ({ mode, onOpenAp
                 <div className="space-y-3 text-sm text-slate-300">
                   <div className="flex items-start gap-2.5">
                     <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0 mt-1" />
-                    <span>{DOCTOR_PROFILE.clinic.fullAddress}</span>
+                    <span>{siteData.clinicAddress}</span>
                   </div>
                   <div className="flex items-center gap-2.5 tabular-nums">
                     <Phone className="w-4 h-4 text-[#00B0D0] shrink-0" />
                     <span>
-                      {DOCTOR_PROFILE.primaryPhone} / {DOCTOR_PROFILE.secondaryPhone}
+                      {siteData.primaryPhone} / {siteData.secondaryPhone}
                     </span>
                   </div>
                   <div className="flex items-start gap-2.5">

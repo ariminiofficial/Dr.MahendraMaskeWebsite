@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Calendar, Phone, CheckCircle2, MessageCircle, Clock, Trash2 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   initialService,
   onClose,
 }) => {
+  const { siteData } = useSiteData();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [service, setService] = useState(initialService || SERVICE_OPTIONS[0]);
@@ -186,14 +188,17 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <p className="text-sm text-[#566593] leading-relaxed">
                 Confirm your <strong>{timeSlot}</strong> slot via WhatsApp or call the clinic desk
                 at{' '}
-                <a href="tel:+918888797624" className="font-semibold text-[#00B0D0]">
-                  {DOCTOR_PROFILE.primaryPhone}
+                <a
+                  href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
+                  className="font-semibold text-[#00B0D0]"
+                >
+                  {siteData.primaryPhone}
                 </a>
                 . (Summary saved locally on your device.)
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
-                  href={`https://wa.me/${DOCTOR_PROFILE.whatsappNumber}?text=${whatsappText}`}
+                  href={`https://wa.me/${siteData.whatsappNumber}?text=${whatsappText}`}
                   target="_blank"
                   rel="noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm"
@@ -202,7 +207,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   Confirm via WhatsApp
                 </a>
                 <a
-                  href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
+                  href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] font-semibold text-sm"
                 >
                   <Phone className="w-4 h-4" />
