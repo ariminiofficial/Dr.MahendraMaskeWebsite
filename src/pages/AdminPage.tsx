@@ -80,6 +80,7 @@ export const AdminPage: React.FC = () => {
   // Add Article state
   const [artTitle, setArtTitle] = useState('');
   const [artCategory, setArtCategory] = useState<ArticlePost['category']>('Blog');
+  const [artImage, setArtImage] = useState('');
   const [artExcerpt, setArtExcerpt] = useState('');
   const [artContent, setArtContent] = useState('');
 
@@ -178,6 +179,31 @@ export const AdminPage: React.FC = () => {
     flashNotice('Review added and visible live on Home & Testimonials.');
   };
 
+  const handleArticleImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    existingSlug?: string
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      if (existingSlug) {
+        updateSiteData((prev) => ({
+          ...prev,
+          articles: prev.articles.map((a) =>
+            a.slug === existingSlug ? { ...a, image: dataUrl } : a
+          ),
+        }));
+        flashNotice('Article cover image updated.');
+      } else {
+        setArtImage(dataUrl);
+        flashNotice('Cover image attached—ready to publish.');
+      }
+    } catch {
+      flashNotice('Could not process that image file.');
+    }
+  };
+
   const handleAddArticle = (e: React.FormEvent) => {
     e.preventDefault();
     if (!artTitle.trim() || !artExcerpt.trim() || !artContent.trim()) return;
@@ -191,6 +217,7 @@ export const AdminPage: React.FC = () => {
       title: artTitle.trim(),
       date: new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
       readTime: '3 min read',
+      ...(artImage.trim() ? { image: artImage.trim() } : {}),
       excerpt: artExcerpt.trim(),
       content: artContent
         .split('\n')
@@ -200,6 +227,7 @@ export const AdminPage: React.FC = () => {
     };
     updateSiteData((prev) => ({ ...prev, articles: [post, ...prev.articles] }));
     setArtTitle('');
+    setArtImage('');
     setArtExcerpt('');
     setArtContent('');
     flashNotice('Article published to local live preview.');
@@ -1184,6 +1212,36 @@ export const AdminPage: React.FC = () => {
                   placeholder="Article headline"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
                 />
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#031B4E]">
+                      Cover Image (Optional)
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-[11px] font-semibold text-[#031B4E] cursor-pointer transition-colors">
+                      <Upload className="w-3 h-3" /> Upload Image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleArticleImageUpload(e)}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+                  <input
+                    type="text"
+                    value={artImage}
+                    onChange={(e) => setArtImage(e.target.value)}
+                    placeholder="Or paste cover image URL..."
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                  />
+                  {artImage && (
+                    <img
+                      src={artImage}
+                      alt="Cover preview"
+                      className="w-full aspect-[16/9] object-cover rounded-xl border border-[#E1EBF1]"
+                    />
+                  )}
+                </div>
                 <textarea
                   required
                   rows={2}
@@ -1212,28 +1270,66 @@ export const AdminPage: React.FC = () => {
                 {siteData.articles.map((art) => (
                   <div
                     key={art.slug}
-                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 space-y-3"
                   >
-                    <div className="space-y-1">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
-                        {art.category} • {art.date}
-                      </span>
-                      <h4 className="font-display font-bold text-sm text-[#031B4E]">{art.title}</h4>
-                      <p className="text-xs text-[#566593]">{art.excerpt}</p>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        {art.image && (
+                          <img
+                            src={art.image}
+                            alt={art.title}
+                            className="w-20 h-14 rounded-xl object-cover border border-[#E1EBF1] shrink-0"
+                          />
+                        )}
+                        <div className="space-y-1 min-w-0">
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
+                            {art.category} • {art.date}
+                          </span>
+                          <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                            {art.title}
+                          </h4>
+                          <p className="text-xs text-[#566593]">{art.excerpt}</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateSiteData((prev) => ({
+                            ...prev,
+                            articles: prev.articles.filter((a) => a.slug !== art.slug),
+                          }))
+                        }
+                        aria-label="Delete article"
+                        className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateSiteData((prev) => ({
-                          ...prev,
-                          articles: prev.articles.filter((a) => a.slug !== art.slug),
-                        }))
-                      }
-                      aria-label="Delete article"
-                      className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer shrink-0"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E1EBF1]">
+                      <input
+                        type="text"
+                        value={art.image || ''}
+                        onChange={(e) =>
+                          updateSiteData((prev) => ({
+                            ...prev,
+                            articles: prev.articles.map((a) =>
+                              a.slug === art.slug ? { ...a, image: e.target.value || undefined } : a
+                            ),
+                          }))
+                        }
+                        placeholder="Cover image URL (optional)..."
+                        className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                      />
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-[11px] font-semibold text-[#031B4E] cursor-pointer transition-colors">
+                        <Upload className="w-3 h-3" /> Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleArticleImageUpload(e, art.slug)}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
                   </div>
                 ))}
               </div>
