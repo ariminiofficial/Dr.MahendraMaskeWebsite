@@ -346,59 +346,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          {/* Interactive Spotlight Carousel */}
-          <div className="mb-8 rounded-3xl bg-white/10 border border-white/15 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <div className="flex items-center gap-3 text-xs">
-                <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
-                  {Array.from({ length: spotlightReview.rating }).map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
-                </span>
-                <span className="text-[#7CE8FC] font-semibold">
-                  Featured Review ({activeReviewIdx + 1} / {PATIENT_REVIEWS.length})
-                </span>
-              </div>
-              <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
-                “{spotlightReview.comment}”
-              </p>
-              <div className="text-xs text-white/75 font-semibold">
-                — {spotlightReview.author} • {spotlightReview.date} • Verified {spotlightReview.source} Review
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveReviewIdx(
-                    (prev) => (prev - 1 + PATIENT_REVIEWS.length) % PATIENT_REVIEWS.length
-                  )
-                }
-                aria-label="Previous review"
-                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsAutoPlay((p) => !p)}
-                aria-label={isAutoPlay ? 'Pause testimonial rotation' : 'Play testimonial rotation'}
-                className="p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-              >
-                {isAutoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveReviewIdx((prev) => (prev + 1) % PATIENT_REVIEWS.length)}
-                aria-label="Next review"
-                className="p-2.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {SERVICE_PILLARS.map((pillar, i) => (
               <div
