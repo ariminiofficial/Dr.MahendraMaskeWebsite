@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
+  CloudUpload,
   ExternalLink,
   FileText,
   HelpCircle,
   Image as ImageIcon,
   KeyRound,
+  Loader2,
   Lock,
   LogOut,
   Megaphone,
@@ -23,10 +25,12 @@ import { useSiteData } from '../context/SiteDataContext';
 import { ArticlePost, FaqItem, GalleryItem, ReviewItem, VideoItem } from '../data/communityContent';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { compressImageToDataUrl } from '../utils/media';
+import { publishSiteOverridesToGitHub, PublishResult } from '../utils/githubPublish';
 import { PageHeader } from '../components/PageHeader';
 
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
+const GITHUB_TOKEN_KEY = 'infinity_github_token_v1';
 
 type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'password';
 
@@ -54,6 +58,18 @@ export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>('hero');
   const [statusNotice, setStatusNotice] = useState('');
   const [newPin, setNewPin] = useState('');
+  const [githubToken, setGithubToken] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(GITHUB_TOKEN_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [tokenInput, setTokenInput] = useState('');
+  const [showTokenSetup, setShowTokenSetup] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState('');
+  const [publishResult, setPublishResult] = useState<PublishResult | null>(null);
 
   // Add Review state
   const [revAuthor, setRevAuthor] = useState('');
@@ -92,6 +108,51 @@ export const AdminPage: React.FC = () => {
   const flashNotice = (msg: string) => {
     setStatusNotice(msg);
     window.setTimeout(() => setStatusNotice(''), 3500);
+  };
+
+  const handleSaveGithubToken = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = tokenInput.trim();
+    if (!cleaned) return;
+    setGithubToken(cleaned);
+    setTokenInput('');
+    setShowTokenSetup(false);
+    setPublishError('');
+    try {
+      window.localStorage.setItem(GITHUB_TOKEN_KEY, cleaned);
+    } catch {
+      // Ignore
+    }
+    flashNotice('GitHub token saved on this browser. Click Publish Live anytime.');
+  };
+
+  const handleClearGithubToken = () => {
+    setGithubToken('');
+    try {
+      window.localStorage.removeItem(GITHUB_TOKEN_KEY);
+    } catch {
+      // Ignore
+    }
+    flashNotice('GitHub token removed from this browser.');
+  };
+
+  const handlePublishLive = async () => {
+    if (!githubToken) {
+      setShowTokenSetup(true);
+      return;
+    }
+    setPublishing(true);
+    setPublishError('');
+    setPublishResult(null);
+    try {
+      const res = await publishSiteOverridesToGitHub(githubToken, siteData);
+      setPublishResult(res);
+      flashNotice('Pushed to GitHub! Live site updates automatically in ~45 seconds.');
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : 'Failed to publish to GitHub.');
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const handleLogin = (e: React.FormEvent) => {
@@ -401,6 +462,22 @@ export const AdminPage: React.FC = () => {
               </Link>
               <button
                 type="button"
+                disabled={publishing}
+                onClick={handlePublishLive}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shadow-sm"
+              >
+                {publishing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Publishing...
+                  </>
+                ) : (
+                  <>
+                    <CloudUpload className="w-3.5 h-3.5" /> Publish Live
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={handleLock}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E1EBF1] hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-[#566593] cursor-pointer"
               >
@@ -408,6 +485,107 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {publishError && (
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-xs text-rose-900 flex items-center justify-between gap-3">
+              <span>
+                <strong>Publish failed:</strong> {publishError}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowTokenSetup(true)}
+                className="px-3 py-1.5 rounded-full bg-rose-600 text-white font-semibold shrink-0 cursor-pointer"
+              >
+                Update Token
+              </button>
+            </div>
+          )}
+
+          {publishResult && (
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <strong>Published to GitHub!</strong> GitHub Actions is rebuilding the site now—live
+                changes appear for all visitors in ~45 seconds.
+              </div>
+              <div className="flex items-center gap-3 font-semibold">
+                <a
+                  href={publishResult.actionsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-800 underline inline-flex items-center gap-1"
+                >
+                  Build Progress <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href={publishResult.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-3 py-1.5 rounded-full bg-emerald-600 text-white inline-flex items-center gap-1"
+                >
+                  Open Live Site <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          )}
+
+          {showTokenSetup && (
+            <div className="bg-white rounded-3xl border border-[#00B0D0]/40 p-6 space-y-4 shadow-sm">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#031B4E]">
+                    One-Time Live Publish Setup (No GitHub Login Needed Later)
+                  </h3>
+                  <p className="text-xs text-[#566593] mt-1 leading-relaxed">
+                    Paste a GitHub Fine-Grained Token once so clicking <strong>Publish Live</strong>{' '}
+                    updates the public website automatically via GitHub Actions.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowTokenSetup(false)}
+                  className="text-xs font-semibold text-[#566593] hover:text-[#031B4E] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+              <ol className="list-decimal pl-5 text-xs text-[#031B4E]/85 space-y-1">
+                <li>
+                  Open{' '}
+                  <a
+                    href="https://github.com/settings/personal-access-tokens/new"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#00B0D0] font-semibold underline"
+                  >
+                    GitHub Fine-Grained Tokens
+                  </a>{' '}
+                  → select <strong>Only select repositories</strong> → choose{' '}
+                  <code>Dr.MahendraMaskeWebsite</code>.
+                </li>
+                <li>
+                  Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to{' '}
+                  <strong>Read and write</strong> → click Generate token.
+                </li>
+                <li>Paste the token below (saved only in this browser&apos;s storage):</li>
+              </ol>
+              <form onSubmit={handleSaveGithubToken} className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  required
+                  type="password"
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
+                  placeholder="github_pat_..."
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#00B0D0] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Save Token
+                </button>
+              </form>
+            </div>
+          )}
 
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2">
@@ -1326,40 +1504,89 @@ export const AdminPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 6: CHANGE PASSWORD ONLY */}
+          {/* TAB 6: CHANGE PASSWORD & LIVE SYNC TOKEN */}
           {activeTab === 'password' && (
-            <div className="max-w-lg bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
-              <div>
-                <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-[#00B0D0]" /> Change Admin Password
-                </h3>
-                <p className="text-xs text-[#566593] mt-1">
-                  Update the admin passcode stored on this browser.
-                </p>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
+                    <KeyRound className="w-5 h-5 text-[#00B0D0]" /> Change Admin Password
+                  </h3>
+                  <p className="text-xs text-[#566593] mt-1">
+                    Update the admin passcode stored on this browser.
+                  </p>
+                </div>
+
+                <form onSubmit={handleUpdatePin} className="space-y-3">
+                  <label className="block text-xs font-bold text-[#031B4E]">
+                    New Admin Password
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      required
+                      minLength={4}
+                      type="password"
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value)}
+                      placeholder="Enter new password (min 4 chars)"
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    />
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Update Password
+                    </button>
+                  </div>
+                </form>
               </div>
 
-              <form onSubmit={handleUpdatePin} className="space-y-3">
-                <label className="block text-xs font-bold text-[#031B4E]">
-                  New Admin Password
-                </label>
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    required
-                    minLength={4}
-                    type="password"
-                    value={newPin}
-                    onChange={(e) => setNewPin(e.target.value)}
-                    placeholder="Enter new password (min 4 chars)"
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    Update Password
-                  </button>
+              <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                      <CloudUpload className="w-5 h-5 text-[#00B0D0]" /> Auto-Publish Connection
+                    </h3>
+                    <p className="text-xs text-[#566593] mt-1">
+                      Status:{' '}
+                      <strong className={githubToken ? 'text-emerald-700' : 'text-amber-700'}>
+                        {githubToken ? 'Connected to GitHub Auto-Deploy' : 'Not configured yet'}
+                      </strong>
+                    </p>
+                  </div>
+                  {githubToken && (
+                    <button
+                      type="button"
+                      onClick={handleClearGithubToken}
+                      className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                    >
+                      Disconnect
+                    </button>
+                  )}
                 </div>
-              </form>
+
+                <form onSubmit={handleSaveGithubToken} className="space-y-2.5">
+                  <label className="block text-xs font-bold text-[#031B4E]">
+                    {githubToken ? 'Replace GitHub Fine-Grained Token' : 'Set GitHub Fine-Grained Token'}
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <input
+                      required
+                      type="password"
+                      value={tokenInput}
+                      onChange={(e) => setTokenInput(e.target.value)}
+                      placeholder="github_pat_..."
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#00B0D0] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Save Token
+                    </button>
+                  </div>
+                </form>
+              </div>
             </div>
           )}
         </div>
