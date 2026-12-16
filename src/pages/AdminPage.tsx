@@ -25,16 +25,22 @@ import { useSiteData } from '../context/SiteDataContext';
 import { ArticlePost, FaqItem, GalleryItem, ReviewItem, VideoItem } from '../data/communityContent';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { compressImageToDataUrl } from '../utils/media';
-import { publishSiteViaWorker, PublishResult } from '../utils/githubPublish';
+import {
+  changeAdminPasswordViaWorker,
+  publishSiteViaWorker,
+  PublishResult,
+  verifyAdminPasswordViaWorker,
+} from '../utils/githubPublish';
 import { PageHeader } from '../components/PageHeader';
 
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
+const ADMIN_SESSION_PASS_KEY = 'infinity_admin_pass_v1';
 
 type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'password';
 
 export const AdminPage: React.FC = () => {
-  const { siteData, hasLocalOverrides, updateSiteData } = useSiteData();
+  const { siteData, hasLocalOverrides, updateSiteData, markPublished } = useSiteData();
 
   const [storedPin, setStoredPin] = useState<string>(() => {
     try {
@@ -54,6 +60,14 @@ export const AdminPage: React.FC = () => {
 
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [checkingLogin, setCheckingLogin] = useState(false);
+  const [sessionPassword, setSessionPassword] = useState<string>(() => {
+    try {
+      return window.sessionStorage.getItem(ADMIN_SESSION_PASS_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
   const [activeTab, setActiveTab] = useState<AdminTab>('hero');
   const [statusNotice, setStatusNotice] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -105,9 +119,10 @@ export const AdminPage: React.FC = () => {
     setPublishError('');
     setPublishResult(null);
     try {
-      const res = await publishSiteViaWorker(storedPin, siteData);
+      const res = await publishSiteViaWorker(sessionPassword || storedPin, siteData);
+      markPublished(siteData);
       setPublishResult(res);
-      flashNotice('Published! Live website updates automatically in ~45 seconds.');
+      flashNotice('Published live instantly! Every visitor now sees your updates.');
     } catch (err) {
       setPublishError(err instanceof Error ? err.message : 'Failed to publish live.');
     } finally {
@@ -115,13 +130,27 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === storedPin) {
+    const entered = pinInput.trim();
+    if (!entered) return;
+    setCheckingLogin(true);
+    setPinError('');
+
+    const workerCheck = await verifyAdminPasswordViaWorker(entered);
+    setCheckingLogin(false);
+
+    const allowed =
+      workerCheck === 'ok' || (workerCheck === 'unavailable' && entered === storedPin);
+
+    if (allowed) {
       setUnlocked(true);
-      setPinError('');
+      setSessionPassword(entered);
+      setStoredPin(entered);
       try {
         window.sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+        window.sessionStorage.setItem(ADMIN_SESSION_PASS_KEY, entered);
+        window.localStorage.setItem(ADMIN_PIN_KEY, entered);
       } catch {
         // Ignore
       }
@@ -133,27 +162,37 @@ export const AdminPage: React.FC = () => {
   const handleLock = () => {
     setUnlocked(false);
     setPinInput('');
+    setSessionPassword('');
     try {
       window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      window.sessionStorage.removeItem(ADMIN_SESSION_PASS_KEY);
     } catch {
       // Ignore
     }
   };
 
-  const handleUpdatePin = (e: React.FormEvent) => {
+  const handleUpdatePin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPin.trim().length < 4) {
+    const nextPass = newPin.trim();
+    if (nextPass.length < 4) {
       flashNotice('Passcode must be at least 4 characters.');
       return;
     }
-    setStoredPin(newPin.trim());
     try {
-      window.localStorage.setItem(ADMIN_PIN_KEY, newPin.trim());
-    } catch {
-      // Ignore
+      await changeAdminPasswordViaWorker(sessionPassword || storedPin, nextPass);
+      setStoredPin(nextPass);
+      setSessionPassword(nextPass);
+      try {
+        window.localStorage.setItem(ADMIN_PIN_KEY, nextPass);
+        window.sessionStorage.setItem(ADMIN_SESSION_PASS_KEY, nextPass);
+      } catch {
+        // Ignore
+      }
+      setNewPin('');
+      flashNotice('Admin password updated across live KV & this browser.');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not update password.');
     }
-    setNewPin('');
-    flashNotice('Admin passcode updated on this browser.');
   };
 
   const handleAddReview = (e: React.FormEvent) => {
@@ -358,9 +397,18 @@ export const AdminPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white font-semibold text-sm cursor-pointer"
+                disabled={checkingLogin}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
               >
-                <KeyRound className="w-4 h-4" /> Unlock Admin Panel
+                {checkingLogin ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Checking...
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="w-4 h-4" /> Unlock Admin Panel
+                  </>
+                )}
               </button>
 
               <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-[11px] text-amber-900 flex items-start gap-2">
@@ -403,7 +451,7 @@ export const AdminPage: React.FC = () => {
                     hasLocalOverrides ? 'bg-amber-500' : 'bg-emerald-500'
                   }`}
                 />
-                {hasLocalOverrides ? 'Local Browser Edits Active' : 'Synced with Site Defaults'}
+                {hasLocalOverrides ? 'Draft Edits (Click Publish Live)' : 'Synced with Live Website'}
               </span>
               {statusNotice && (
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0097B3]">
@@ -454,8 +502,8 @@ export const AdminPage: React.FC = () => {
           {publishResult && (
             <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <strong>Published!</strong> The live website is rebuilding now and updates for all
-                visitors in ~45 seconds.
+                <strong>Published Live!</strong> Your updates are saved in Cloudflare KV and visible
+                immediately to all visitors.
               </div>
               <div className="flex items-center gap-3 font-semibold">
                 <a

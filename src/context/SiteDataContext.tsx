@@ -13,6 +13,7 @@ import {
   VideoItem,
 } from '../data/communityContent';
 import bundledOverrides from '../data/siteOverrides.json';
+import { fetchLiveSiteDataFromKV } from '../utils/githubPublish';
 
 export interface SiteConfigData {
   heroBadge: string;
@@ -89,16 +90,22 @@ interface SiteDataContextValue {
   hasLocalOverrides: boolean;
   updateSiteData: (updater: (prev: SiteConfigData) => SiteConfigData) => void;
   replaceSiteData: (next: Partial<SiteConfigData>) => void;
+  markPublished: (published: SiteConfigData) => void;
   resetSiteData: () => void;
 }
 
 const SiteDataContext = createContext<SiteDataContextValue | null>(null);
 
 export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const baseWithBundled = useMemo(
-    () => mergeSiteData(DEFAULT_SITE_DATA, bundledOverrides as Partial<SiteConfigData>),
-    []
-  );
+  const [remoteOverrides, setRemoteOverrides] = useState<Partial<SiteConfigData> | null>(null);
+
+  const baseWithRemote = useMemo(() => {
+    const withBundled = mergeSiteData(
+      DEFAULT_SITE_DATA,
+      bundledOverrides as Partial<SiteConfigData>
+    );
+    return mergeSiteData(withBundled, remoteOverrides);
+  }, [remoteOverrides]);
 
   const [localOverrides, setLocalOverrides] = useState<Partial<SiteConfigData> | null>(() => {
     try {
@@ -109,9 +116,21 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   });
 
+  useEffect(() => {
+    let active = true;
+    fetchLiveSiteDataFromKV().then((data) => {
+      if (active && data) {
+        setRemoteOverrides(data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const siteData = useMemo(
-    () => mergeSiteData(baseWithBundled, localOverrides),
-    [baseWithBundled, localOverrides]
+    () => mergeSiteData(baseWithRemote, localOverrides),
+    [baseWithRemote, localOverrides]
   );
 
   useEffect(() => {
@@ -127,11 +146,16 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [localOverrides]);
 
   const updateSiteData = (updater: (prev: SiteConfigData) => SiteConfigData) => {
-    setLocalOverrides((prev) => updater(mergeSiteData(baseWithBundled, prev)));
+    setLocalOverrides((prev) => updater(mergeSiteData(baseWithRemote, prev)));
   };
 
   const replaceSiteData = (next: Partial<SiteConfigData>) => {
     setLocalOverrides(next);
+  };
+
+  const markPublished = (published: SiteConfigData) => {
+    setRemoteOverrides(published);
+    setLocalOverrides(null);
   };
 
   const resetSiteData = () => {
@@ -145,6 +169,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         hasLocalOverrides: Boolean(localOverrides),
         updateSiteData,
         replaceSiteData,
+        markPublished,
         resetSiteData,
       }}
     >
