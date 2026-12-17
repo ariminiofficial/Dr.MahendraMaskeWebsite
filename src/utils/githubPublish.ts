@@ -70,7 +70,7 @@ export async function publishSiteViaWorker(
   siteData: SiteConfigData
 ): Promise<PublishResult> {
   if (!PUBLISH_WORKER_URL) {
-    throw new Error('Cloudflare Worker URL is not configured yet.');
+    throw new Error('Live publishing service is not configured yet.');
   }
 
   const res = await fetch(PUBLISH_WORKER_URL, {

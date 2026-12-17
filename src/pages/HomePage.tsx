@@ -393,7 +393,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         </div>
       </section>
 
-      {/* INTERACTIVE HEART CHECK-UP & VISIT PLANNER (ZERO API / ZERO DB) */}
+      {/* INTERACTIVE HEART CHECK-UP & VISIT PLANNER */}
       <HeartCheckupPlanner onOpenAppointment={onOpenAppointment} />
 
       {/* 5. WHY CHOOSE DR. MAHENDRA MASKE — ORBITAL RINGS SECTION */}

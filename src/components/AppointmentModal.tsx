@@ -146,7 +146,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     Saved Requests on This Device
                   </h4>
                   <p className="text-[11px] text-[#566593]">
-                    Stored locally in your browser only—never uploaded to any server.
+                    Saved privately on your device only.
                   </p>
                 </div>
                 <button

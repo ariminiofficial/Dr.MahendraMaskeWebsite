@@ -395,7 +395,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                 </h3>
                 <p className="text-xs text-[#566593] mt-1">
                   Tick off items as you pack for Infinity Clinics, Omkar Nagar, Manewada Ring Road.
-                  Saved only in your browser&apos;s local storage.
+                  Saved privately on your device.
                 </p>
               </div>
               <div className="flex items-center gap-3">

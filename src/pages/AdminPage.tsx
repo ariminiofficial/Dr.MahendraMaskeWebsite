@@ -189,7 +189,7 @@ export const AdminPage: React.FC = () => {
         // Ignore
       }
       setNewPin('');
-      flashNotice('Admin password updated across live KV & this browser.');
+      flashNotice('Admin password updated successfully.');
     } catch (err) {
       flashNotice(err instanceof Error ? err.message : 'Could not update password.');
     }
@@ -355,9 +355,9 @@ export const AdminPage: React.FC = () => {
     return (
       <div className="bg-white">
         <PageHeader
-          eyebrow="Zero-API / Zero-DB Clinic CMS"
+          eyebrow="Infinity Clinics Management"
           title="Clinic Admin Panel"
-          subtitle="Manage Infinity Clinics website content, images, videos, reviews, and articles directly from your browser."
+          subtitle="Manage Infinity Clinics website content, images, videos, reviews, and articles."
           breadcrumbLabel="Admin Panel"
         />
 
@@ -375,8 +375,8 @@ export const AdminPage: React.FC = () => {
                   Unlock Clinic Content Editor
                 </h2>
                 <p className="text-xs text-[#566593] mt-1 leading-relaxed">
-                  Enter the passcode to edit headings, announcement banners, reviews, FAQs, and
-                  articles. Default passcode: <code className="font-bold text-[#031B4E]">infinity2026</code>
+                  Enter your clinic passcode to edit headings, announcement banners, reviews, FAQs,
+                  and articles.
                 </p>
               </div>
 
@@ -428,9 +428,9 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="bg-[#ECF5FB]/45 min-h-screen">
       <PageHeader
-        eyebrow="Zero-API / Zero-DB Clinic CMS"
+        eyebrow="Infinity Clinics Management"
         title="Clinic Admin Dashboard"
-        subtitle="Changes save automatically to this browser for instant live updates across all pages."
+        subtitle="Edit website content below and click Publish Live to update the public website for all visitors."
         breadcrumbLabel="Admin Dashboard"
       />
 
@@ -502,8 +502,8 @@ export const AdminPage: React.FC = () => {
           {publishResult && (
             <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <strong>Published Live!</strong> Your updates are saved in Cloudflare KV and visible
-                immediately to all visitors.
+                <strong>Published Live!</strong> Your updates are now live and visible to all
+                visitors.
               </div>
               <div className="flex items-center gap-3 font-semibold">
                 <a
@@ -844,9 +844,8 @@ export const AdminPage: React.FC = () => {
                       Doctor Profile &amp; Hero Photo
                     </h3>
                     <p className="text-xs text-[#566593]">
-                      Upload an image from your device (auto-compressed in browser) or paste an
-                      external image URL. Export <code>siteOverrides.json</code> to publish
-                      globally.
+                      Upload a photo from your device or paste an image link, then click Publish
+                      Live.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
@@ -941,7 +940,7 @@ export const AdminPage: React.FC = () => {
                       type="text"
                       value={photoUrl}
                       onChange={(e) => setPhotoUrl(e.target.value)}
-                      placeholder="Or paste Image URL / Data URL..."
+                      placeholder="Or paste Image URL..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
                     />
                   </div>
@@ -1443,7 +1442,7 @@ export const AdminPage: React.FC = () => {
                   <KeyRound className="w-5 h-5 text-[#00B0D0]" /> Change Admin Password
                 </h3>
                 <p className="text-xs text-[#566593] mt-1">
-                  Update the admin passcode stored on this browser.
+                  Update the clinic admin passcode.
                 </p>
               </div>
 
