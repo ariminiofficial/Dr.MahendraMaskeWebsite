@@ -10,6 +10,7 @@
  */
 
 const ALLOWED_ORIGINS = new Set([
+  'https://dr-mahendramaskewebsite.pages.dev',
   'https://ariminiofficial.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
@@ -41,13 +42,47 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
-    // Public read endpoint for all website visitors
+    // Keep-alive & health endpoint (safe: reads only site_config.id using publishable key)
+    if (request.method === 'GET' && new URL(request.url).pathname === '/health') {
+      const sb = await pingSupabase(env);
+      return new Response(JSON.stringify({ ok: sb.ok, supabaseStatus: sb.status }), {
+        status: sb.ok ? 200 : 502,
+        headers,
+      });
+    }
+
+    // Public read endpoint for all website visitors (prefers Supabase, falls back to KV)
     if (request.method === 'GET') {
+      if (env.SUPABASE_URL && env.SUPABASE_PUBLISHABLE_KEY) {
+        try {
+          const sbRes = await fetch(
+            `${env.SUPABASE_URL}/rest/v1/site_config?select=data&id=eq.default&limit=1`,
+            {
+              headers: {
+                apikey: env.SUPABASE_PUBLISHABLE_KEY,
+                Accept: 'application/json',
+              },
+            }
+          );
+          if (sbRes.ok) {
+            const rows = await sbRes.json();
+            const rowData = rows?.[0]?.data;
+            if (rowData && typeof rowData === 'object' && Object.keys(rowData).length > 0) {
+              return new Response(JSON.stringify({ ok: true, source: 'supabase', siteData: rowData }), {
+                status: 200,
+                headers,
+              });
+            }
+          }
+        } catch {
+          // Fall through to KV fallback below
+        }
+      }
       if (!env.SITE_KV) {
         return new Response(JSON.stringify({ ok: false, siteData: null }), { status: 200, headers });
       }
       const siteData = await env.SITE_KV.get(SITE_DATA_KEY, 'json');
-      return new Response(JSON.stringify({ ok: true, siteData: siteData || null }), {
+      return new Response(JSON.stringify({ ok: true, source: 'kv', siteData: siteData || null }), {
         status: 200,
         headers,
       });
@@ -126,4 +161,27 @@ export default {
       { status: 200, headers }
     );
   },
+
+  // Runs on Cloudflare Cron Trigger (every 3 days) to prevent Supabase Free 7-day pause
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(pingSupabase(env));
+  },
 };
+
+async function pingSupabase(env) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+    return { ok: false, status: 'not_configured' };
+  }
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/site_config?select=id&limit=1`, {
+      method: 'GET',
+      headers: {
+        apikey: env.SUPABASE_PUBLISHABLE_KEY,
+        Accept: 'application/json',
+      },
+    });
+    return { ok: res.ok, status: res.status };
+  } catch {
+    return { ok: false, status: 'fetch_error' };
+  }
+}

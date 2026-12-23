@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { X, Calendar, Phone, CheckCircle2, MessageCircle, Clock, Trash2 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
+import { submitAppointmentToSupabase } from '../lib/supabaseData';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -52,6 +53,8 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   const [notes, setNotes] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [savedToCloud, setSavedToCloud] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [showSaved, setShowSaved] = useState(false);
 
   const [savedAppointments, setSavedAppointments] = useState<SavedAppointment[]>(() => {
@@ -66,6 +69,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   useEffect(() => {
     if (initialService) setService(initialService);
     setSubmitted(false);
+    setSavedToCloud(false);
     setConsentChecked(false);
     setShowSaved(false);
   }, [initialService, isOpen]);
@@ -81,8 +85,9 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     const entry: SavedAppointment = {
       id: `${Date.now()}`,
       name: name.trim() || 'Patient',
@@ -95,7 +100,23 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       }),
     };
     persistAppointments([entry, ...savedAppointments].slice(0, 5));
-    setSubmitted(true);
+
+    try {
+      const ok = await submitAppointmentToSupabase({
+        patient_name: name.trim() || 'Patient',
+        phone: phone.trim(),
+        service,
+        preferred_date: preferredDate || 'Earliest available',
+        time_slot: timeSlot,
+        notes: notes.trim(),
+      });
+      setSavedToCloud(ok);
+    } catch {
+      setSavedToCloud(false);
+    } finally {
+      setSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   const whatsappText = encodeURIComponent(
@@ -194,7 +215,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 >
                   {siteData.primaryPhone}
                 </a>
-                . (Summary saved locally on your device.)
+                .{' '}
+                {savedToCloud
+                  ? 'Your request has also been saved securely for the clinic desk.'
+                  : '(Summary saved locally on your device.)'}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
@@ -341,10 +365,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white font-semibold text-sm cursor-pointer"
+                  disabled={submitting}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
                 >
                   <Calendar className="w-4 h-4" />
-                  Book Appointment
+                  {submitting ? 'Submitting...' : 'Book Appointment'}
                 </button>
                 <a
                   href={DOCTOR_PROFILE.social.ekaCare}

@@ -14,6 +14,7 @@ import {
 } from '../data/communityContent';
 import bundledOverrides from '../data/siteOverrides.json';
 import { fetchLiveSiteDataFromKV } from '../utils/githubPublish';
+import { fetchSiteConfigFromSupabase } from '../lib/supabaseData';
 
 export interface SiteConfigData {
   heroBadge: string;
@@ -118,11 +119,17 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     let active = true;
-    fetchLiveSiteDataFromKV().then((data) => {
-      if (active && data) {
-        setRemoteOverrides(data);
+    (async () => {
+      const sbData = await fetchSiteConfigFromSupabase();
+      if (active && sbData) {
+        setRemoteOverrides(sbData);
+        return;
       }
-    });
+      const kvData = await fetchLiveSiteDataFromKV();
+      if (active && kvData) {
+        setRemoteOverrides(kvData);
+      }
+    })();
     return () => {
       active = false;
     };

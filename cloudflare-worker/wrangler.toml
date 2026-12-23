@@ -1,0 +1,12 @@
+name = "dr-mahendra-publish"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+SUPABASE_URL = "https://fdweifyuuwadmqishgsp.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_0R45DDmkusG24rPhUdk0Ng_YIaQg9-Q"
+
+# Free Cloudflare Cron Trigger: pings public.site_config every 3 days at 03:00 UTC
+# so Supabase Free never pauses after 7 days of inactivity.
+[triggers]
+crons = ["0 3 */3 * *"]

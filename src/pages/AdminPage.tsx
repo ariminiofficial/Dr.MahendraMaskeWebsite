@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Calendar,
   CheckCircle2,
   CloudUpload,
+  Copy,
   ExternalLink,
   FileText,
+  FolderOpen,
   HelpCircle,
   Image as ImageIcon,
   KeyRound,
@@ -31,13 +34,36 @@ import {
   PublishResult,
   verifyAdminPasswordViaWorker,
 } from '../utils/githubPublish';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  AppointmentRecord,
+  AppointmentStatus,
+  deleteAppointment,
+  deleteClinicFile,
+  fetchAppointmentsFromSupabase,
+  fetchMediaFilesFromSupabase,
+  formatBytes,
+  isSupabaseAdmin,
+  MediaFileRecord,
+  saveSiteConfigToSupabase,
+  updateAppointmentStatus,
+  uploadClinicFile,
+} from '../lib/supabaseData';
 import { PageHeader } from '../components/PageHeader';
 
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
 const ADMIN_SESSION_PASS_KEY = 'infinity_admin_pass_v1';
 
-type AdminTab = 'hero' | 'contact' | 'media' | 'reviews' | 'articles' | 'faqs' | 'password';
+type AdminTab =
+  | 'hero'
+  | 'contact'
+  | 'media'
+  | 'appointments'
+  | 'reviews'
+  | 'articles'
+  | 'faqs'
+  | 'password';
 
 export const AdminPage: React.FC = () => {
   const { siteData, hasLocalOverrides, updateSiteData, markPublished } = useSiteData();
@@ -51,6 +77,7 @@ export const AdminPage: React.FC = () => {
   });
 
   const [unlocked, setUnlocked] = useState<boolean>(() => {
+    if (isSupabaseConfigured) return false;
     try {
       return window.sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
     } catch {
@@ -58,9 +85,15 @@ export const AdminPage: React.FC = () => {
     }
   });
 
+  const [adminEmail, setAdminEmail] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const [checkingLogin, setCheckingLogin] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [fileTitleInput, setFileTitleInput] = useState('');
+  const [mediaFiles, setMediaFiles] = useState<MediaFileRecord[]>([]);
+  const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
+  const [loadingAdminData, setLoadingAdminData] = useState(false);
   const [sessionPassword, setSessionPassword] = useState<string>(() => {
     try {
       return window.sessionStorage.getItem(ADMIN_SESSION_PASS_KEY) || '';
@@ -68,6 +101,51 @@ export const AdminPage: React.FC = () => {
       return '';
     }
   });
+
+  const loadSupabaseAdminData = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    setLoadingAdminData(true);
+    try {
+      const [appts, files] = await Promise.all([
+        fetchAppointmentsFromSupabase(),
+        fetchMediaFilesFromSupabase(),
+      ]);
+      setAppointments(appts);
+      setMediaFiles(files);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not load Supabase records.');
+    } finally {
+      setLoadingAdminData(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (isSupabaseAdmin(data.session)) {
+        setUnlocked(true);
+        setAdminEmail(data.session?.user?.email || '');
+        void loadSupabaseAdminData();
+      }
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      if (isSupabaseAdmin(session)) {
+        setUnlocked(true);
+        setAdminEmail(session?.user?.email || '');
+      } else {
+        setUnlocked(false);
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
   const [activeTab, setActiveTab] = useState<AdminTab>('hero');
   const [statusNotice, setStatusNotice] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -119,7 +197,9 @@ export const AdminPage: React.FC = () => {
     setPublishError('');
     setPublishResult(null);
     try {
-      const res = await publishSiteViaWorker(sessionPassword || storedPin, siteData);
+      const res = isSupabaseConfigured
+        ? await saveSiteConfigToSupabase(siteData)
+        : await publishSiteViaWorker(sessionPassword || storedPin, siteData);
       markPublished(siteData);
       setPublishResult(res);
       flashNotice('Published live instantly! Every visitor now sees your updates.');
@@ -136,6 +216,32 @@ export const AdminPage: React.FC = () => {
     if (!entered) return;
     setCheckingLogin(true);
     setPinError('');
+
+    if (isSupabaseConfigured && supabase) {
+      const email = adminEmail.trim();
+      if (!email) {
+        setPinError('Enter your admin email address.');
+        setCheckingLogin(false);
+        return;
+      }
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password: entered,
+      });
+      setCheckingLogin(false);
+      if (error || !data.session) {
+        setPinError(error?.message || 'Invalid email or password.');
+        return;
+      }
+      if (!isSupabaseAdmin(data.session)) {
+        await supabase.auth.signOut();
+        setPinError('This account does not have admin permission (app_metadata.role = "admin").');
+        return;
+      }
+      setUnlocked(true);
+      void loadSupabaseAdminData();
+      return;
+    }
 
     const workerCheck = await verifyAdminPasswordViaWorker(entered);
     setCheckingLogin(false);
@@ -159,10 +265,15 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleLock = () => {
+  const handleLock = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
     setUnlocked(false);
     setPinInput('');
     setSessionPassword('');
+    setAppointments([]);
+    setMediaFiles([]);
     try {
       window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
       window.sessionStorage.removeItem(ADMIN_SESSION_PASS_KEY);
@@ -174,19 +285,25 @@ export const AdminPage: React.FC = () => {
   const handleUpdatePin = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextPass = newPin.trim();
-    if (nextPass.length < 4) {
-      flashNotice('Passcode must be at least 4 characters.');
+    const minLen = isSupabaseConfigured ? 8 : 4;
+    if (nextPass.length < minLen) {
+      flashNotice(`Password must be at least ${minLen} characters.`);
       return;
     }
     try {
-      await changeAdminPasswordViaWorker(sessionPassword || storedPin, nextPass);
-      setStoredPin(nextPass);
-      setSessionPassword(nextPass);
-      try {
-        window.localStorage.setItem(ADMIN_PIN_KEY, nextPass);
-        window.sessionStorage.setItem(ADMIN_SESSION_PASS_KEY, nextPass);
-      } catch {
-        // Ignore
+      if (isSupabaseConfigured && supabase) {
+        const { error } = await supabase.auth.updateUser({ password: nextPass });
+        if (error) throw error;
+      } else {
+        await changeAdminPasswordViaWorker(sessionPassword || storedPin, nextPass);
+        setStoredPin(nextPass);
+        setSessionPassword(nextPass);
+        try {
+          window.localStorage.setItem(ADMIN_PIN_KEY, nextPass);
+          window.sessionStorage.setItem(ADMIN_SESSION_PASS_KEY, nextPass);
+        } catch {
+          // Ignore
+        }
       }
       setNewPin('');
       flashNotice('Admin password updated successfully.');
@@ -220,22 +337,37 @@ export const AdminPage: React.FC = () => {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingMedia(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
+      let nextUrl = '';
+      if (isSupabaseConfigured) {
+        const uploaded = await uploadClinicFile(file, {
+          folder: 'articles',
+          title: existingSlug ? `Article Cover (${existingSlug})` : file.name,
+        });
+        nextUrl = uploaded.publicUrl;
+        if (uploaded.record) {
+          setMediaFiles((prev) => [uploaded.record!, ...prev]);
+        }
+      } else {
+        nextUrl = await compressImageToDataUrl(file);
+      }
       if (existingSlug) {
         updateSiteData((prev) => ({
           ...prev,
           articles: prev.articles.map((a) =>
-            a.slug === existingSlug ? { ...a, image: dataUrl } : a
+            a.slug === existingSlug ? { ...a, image: nextUrl } : a
           ),
         }));
-        flashNotice('Article cover image updated.');
+        flashNotice('Article cover image uploaded and updated.');
       } else {
-        setArtImage(dataUrl);
-        flashNotice('Cover image attached—ready to publish.');
+        setArtImage(nextUrl);
+        flashNotice('Cover image uploaded—ready to publish.');
       }
-    } catch {
-      flashNotice('Could not process that image file.');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not process that image file.');
+    } finally {
+      setUploadingMedia(false);
     }
   };
 
@@ -289,24 +421,107 @@ export const AdminPage: React.FC = () => {
   const handleDoctorPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingMedia(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      updateSiteData((prev) => ({ ...prev, doctorPhoto: dataUrl }));
-      flashNotice('Doctor portrait updated and compressed for browser storage.');
-    } catch {
-      flashNotice('Could not process that image file.');
+      let nextUrl = '';
+      if (isSupabaseConfigured) {
+        const uploaded = await uploadClinicFile(file, {
+          folder: 'doctor',
+          title: 'Doctor Profile Portrait',
+        });
+        nextUrl = uploaded.publicUrl;
+        if (uploaded.record) {
+          setMediaFiles((prev) => [uploaded.record!, ...prev]);
+        }
+        flashNotice('Doctor portrait uploaded to Supabase Storage.');
+      } else {
+        nextUrl = await compressImageToDataUrl(file);
+        flashNotice('Doctor portrait updated and compressed for browser storage.');
+      }
+      updateSiteData((prev) => ({ ...prev, doctorPhoto: nextUrl }));
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not process that image file.');
+    } finally {
+      setUploadingMedia(false);
     }
   };
 
   const handleGalleryPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingMedia(true);
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      setPhotoUrl(dataUrl);
-      flashNotice('Image ready—click Add Photo to publish.');
-    } catch {
-      flashNotice('Could not process that image file.');
+      if (isSupabaseConfigured) {
+        const uploaded = await uploadClinicFile(file, {
+          folder: 'gallery',
+          title: photoTitle.trim() || file.name,
+        });
+        setPhotoUrl(uploaded.publicUrl);
+        if (uploaded.record) {
+          setMediaFiles((prev) => [uploaded.record!, ...prev]);
+        }
+        flashNotice('Image uploaded to Supabase Storage—click Add Photo to save.');
+      } else {
+        const dataUrl = await compressImageToDataUrl(file);
+        setPhotoUrl(dataUrl);
+        flashNotice('Image ready—click Add Photo to publish.');
+      }
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not process that image file.');
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
+
+  const handleClinicDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingMedia(true);
+    try {
+      const uploaded = await uploadClinicFile(file, {
+        folder: 'files',
+        title: fileTitleInput.trim() || file.name,
+      });
+      if (uploaded.record) {
+        setMediaFiles((prev) => [uploaded.record!, ...prev]);
+      }
+      setFileTitleInput('');
+      flashNotice('File uploaded to Supabase Storage!');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not upload file.');
+    } finally {
+      setUploadingMedia(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteMediaFile = async (record: MediaFileRecord) => {
+    try {
+      await deleteClinicFile(record);
+      setMediaFiles((prev) => prev.filter((item) => item.id !== record.id));
+      flashNotice('File deleted from Supabase Storage.');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not delete file.');
+    }
+  };
+
+  const handleUpdateAppointment = async (id: string, status: AppointmentStatus) => {
+    try {
+      await updateAppointmentStatus(id, status);
+      setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+      flashNotice(`Appointment marked as ${status}.`);
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not update status.');
+    }
+  };
+
+  const handleDeleteAppointment = async (id: string) => {
+    try {
+      await deleteAppointment(id);
+      setAppointments((prev) => prev.filter((a) => a.id !== id));
+      flashNotice('Appointment deleted.');
+    } catch (err) {
+      flashNotice(err instanceof Error ? err.message : 'Could not delete appointment.');
     }
   };
 
@@ -372,24 +587,41 @@ export const AdminPage: React.FC = () => {
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold text-[#031B4E]">
-                  Unlock Clinic Content Editor
+                  {isSupabaseConfigured ? 'Sign in to Clinic Admin' : 'Unlock Clinic Content Editor'}
                 </h2>
                 <p className="text-xs text-[#566593] mt-1 leading-relaxed">
-                  Enter your clinic passcode to edit headings, announcement banners, reviews, FAQs,
-                  and articles.
+                  {isSupabaseConfigured
+                    ? 'Sign in with your Supabase admin email and password to manage website content, files, and appointments.'
+                    : 'Enter your clinic passcode to edit headings, announcement banners, reviews, FAQs, and articles.'}
                 </p>
               </div>
 
+              {isSupabaseConfigured && (
+                <div>
+                  <label className="block text-xs font-semibold text-[#031B4E] mb-1.5">
+                    Admin Email
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    placeholder="admin@yourclinic.com"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                  />
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-semibold text-[#031B4E] mb-1.5">
-                  Admin Passcode
+                  {isSupabaseConfigured ? 'Password' : 'Admin Passcode'}
                 </label>
                 <input
                   required
                   type="password"
                   value={pinInput}
                   onChange={(e) => setPinInput(e.target.value)}
-                  placeholder="Enter passcode"
+                  placeholder={isSupabaseConfigured ? 'Enter password' : 'Enter passcode'}
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
                 />
                 {pinError && <p className="text-xs text-rose-600 mt-1.5 font-medium">{pinError}</p>}
@@ -523,7 +755,20 @@ export const AdminPage: React.FC = () => {
             {[
               { id: 'hero', label: 'Hero & Notice Banner', icon: Megaphone },
               { id: 'contact', label: 'Clinic Info & Stats', icon: Phone },
-              { id: 'media', label: `Images & Videos (${siteData.photos.length + siteData.videos.length})`, icon: ImageIcon },
+              {
+                id: 'media',
+                label: `Images, Files & Videos (${siteData.photos.length + siteData.videos.length + mediaFiles.length})`,
+                icon: ImageIcon,
+              },
+              ...(isSupabaseConfigured
+                ? [
+                    {
+                      id: 'appointments',
+                      label: `Appointments (${appointments.length})`,
+                      icon: Calendar,
+                    },
+                  ]
+                : []),
               { id: 'reviews', label: `Reviews (${siteData.reviews.length})`, icon: Star },
               { id: 'articles', label: `Articles (${siteData.articles.length})`, icon: FileText },
               { id: 'faqs', label: `FAQs (${siteData.faqs.length})`, icon: HelpCircle },
@@ -1103,6 +1348,203 @@ export const AdminPage: React.FC = () => {
                   ))}
                 </div>
               </div>
+              {/* Supabase Storage: Uploaded Images & Small Files Manager */}
+              {isSupabaseConfigured && (
+                <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
+                        <FolderOpen className="w-5 h-5 text-[#00B0D0]" /> Uploaded Files &amp;
+                        Small Documents (Supabase Storage)
+                      </h3>
+                      <p className="text-xs text-[#566593] mt-0.5">
+                        Upload images (JPG, PNG, WebP, GIF) or small files (PDF, TXT) up to 10 MB
+                        into bucket <code>clinic-media</code>.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={fileTitleInput}
+                        onChange={(e) => setFileTitleInput(e.target.value)}
+                        placeholder="Optional label / title"
+                        className="px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                      />
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer">
+                        {uploadingMedia ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        Upload Image / PDF / TXT
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain"
+                          onChange={handleClinicDocumentUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {loadingAdminData ? (
+                    <p className="text-xs text-[#566593]">Loading uploaded files...</p>
+                  ) : mediaFiles.length === 0 ? (
+                    <p className="text-xs text-[#566593] bg-[#ECF5FB]/50 rounded-2xl p-4">
+                      No files uploaded to Supabase Storage yet.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {mediaFiles.map((file) => (
+                        <div
+                          key={file.id}
+                          className="rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/30 p-3.5 flex items-center gap-3"
+                        >
+                          {file.category === 'image' ? (
+                            <img
+                              src={file.public_url}
+                              alt={file.title}
+                              className="w-12 h-12 rounded-xl object-cover border border-[#E1EBF1] shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-xl bg-[#031B4E] text-[#7CE8FC] flex items-center justify-center shrink-0">
+                              <FileText className="w-5 h-5" />
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="font-display font-bold text-xs text-[#031B4E] truncate">
+                              {file.title}
+                            </div>
+                            <div className="text-[11px] text-[#566593]">
+                              {file.mime_type} • {formatBytes(file.size_bytes)}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard?.writeText(file.public_url);
+                                flashNotice('Public file URL copied!');
+                              }}
+                              title="Copy public URL"
+                              className="p-2 rounded-lg text-[#031B4E] hover:bg-white cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                            <a
+                              href={file.public_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="Open file"
+                              className="p-2 rounded-lg text-[#0097B3] hover:bg-white"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteMediaFile(file)}
+                              title="Delete file"
+                              className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB: APPOINTMENTS INBOX (SUPABASE) */}
+          {activeTab === 'appointments' && isSupabaseConfigured && (
+            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-[#00B0D0]" /> Patient Appointment Requests
+                  </h3>
+                  <p className="text-xs text-[#566593] mt-0.5">
+                    Protected by Row Level Security — visible only to authenticated clinic admins.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadSupabaseAdminData()}
+                  className="px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] cursor-pointer"
+                >
+                  Refresh
+                </button>
+              </div>
+
+              {loadingAdminData ? (
+                <p className="text-xs text-[#566593]">Loading appointment requests...</p>
+              ) : appointments.length === 0 ? (
+                <p className="text-xs text-[#566593] bg-[#ECF5FB]/50 rounded-2xl p-5">
+                  No appointment requests yet. Bookings submitted from the website modal will
+                  appear here automatically.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {appointments.map((appt) => (
+                    <div
+                      key={appt.id}
+                      className="rounded-2xl border border-[#E1EBF1] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display font-bold text-sm text-[#031B4E]">
+                            {appt.patient_name}
+                          </span>
+                          <a
+                            href={`tel:${appt.phone.replace(/\s+/g, '')}`}
+                            className="text-xs font-semibold text-[#0097B3] hover:underline"
+                          >
+                            {appt.phone}
+                          </a>
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#ECF5FB] text-[#031B4E]">
+                            {appt.status}
+                          </span>
+                        </div>
+                        <div className="text-xs text-[#566593]">
+                          {appt.service} • {appt.preferred_date || 'Earliest available'} •{' '}
+                          {appt.time_slot || 'Any slot'}
+                        </div>
+                        {appt.notes && (
+                          <div className="text-xs text-[#566593] italic">Notes: {appt.notes}</div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <select
+                          value={appt.status}
+                          onChange={(e) =>
+                            void handleUpdateAppointment(
+                              appt.id,
+                              e.target.value as AppointmentStatus
+                            )
+                          }
+                          className="px-3 py-1.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs font-semibold"
+                        >
+                          <option value="new">New</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="completed">Completed</option>
+                          <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteAppointment(appt.id)}
+                          aria-label="Delete appointment"
+                          className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -1453,11 +1895,15 @@ export const AdminPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     required
-                    minLength={4}
+                    minLength={isSupabaseConfigured ? 8 : 4}
                     type="password"
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value)}
-                    placeholder="Enter new password (min 4 chars)"
+                    placeholder={
+                      isSupabaseConfigured
+                        ? 'Enter new password (min 8 chars)'
+                        : 'Enter new password (min 4 chars)'
+                    }
                     className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
                   />
                   <button
