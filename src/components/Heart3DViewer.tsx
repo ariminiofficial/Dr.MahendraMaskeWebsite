@@ -178,41 +178,17 @@ export const Heart3DViewer: React.FC = () => {
     let renderer: THREE.WebGLRenderer | null = null;
     let lastError = '';
 
-    const probeCanvas = document.createElement('canvas');
-    const gl =
-      probeCanvas.getContext('webgl2', { antialias: true, alpha: true, failIfMajorPerformanceCaveat: false }) ||
-      probeCanvas.getContext('webgl', { antialias: true, alpha: true, failIfMajorPerformanceCaveat: false }) ||
-      probeCanvas.getContext('webgl', { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false }) ||
-      (probeCanvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
-
-    if (gl) {
+    const attempts: THREE.WebGLRendererParameters[] = [
+      { antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
+      { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
+    ];
+    for (const opts of attempts) {
       try {
-        renderer = new THREE.WebGLRenderer({
-          canvas: probeCanvas,
-          context: gl as WebGLRenderingContext,
-          antialias: true,
-          alpha: true,
-        });
+        renderer = new THREE.WebGLRenderer(opts);
+        break;
       } catch (err) {
         lastError = err instanceof Error ? err.message : String(err);
         renderer = null;
-      }
-    } else {
-      lastError = 'WebGL context returned null (graphics acceleration or browser shield disabled WebGL).';
-    }
-
-    if (!renderer) {
-      const attempts: THREE.WebGLRendererParameters[] = [
-        { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
-      ];
-      for (const opts of attempts) {
-        try {
-          renderer = new THREE.WebGLRenderer(opts);
-          break;
-        } catch (err) {
-          lastError = err instanceof Error ? err.message : String(err);
-          renderer = null;
-        }
       }
     }
 
@@ -598,6 +574,7 @@ export const Heart3DViewer: React.FC = () => {
       activeRenderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
       controls.dispose();
       activeRenderer.dispose();
+      activeRenderer.forceContextLoss();
       if (activeRenderer.domElement.parentElement === container) {
         container.removeChild(activeRenderer.domElement);
       }
