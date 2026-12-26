@@ -141,7 +141,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onOpenAppointment })
                 },
                 {
                   t: 'Proven Track Record',
-                  d: '500+ angioplasties, 100+ valvuloplasties & 50+ permanent pacemakers.',
+                  d: '10,000+ angioplasties, 300+ valvuloplasties & 300+ permanent pacemakers.',
                 },
                 {
                   t: 'In-House Diagnostics',

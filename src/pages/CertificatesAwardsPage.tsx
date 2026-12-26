@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -20,6 +20,15 @@ interface PreviewItem {
 
 export const CertificatesAwardsPage: React.FC = () => {
   const [preview, setPreview] = useState<PreviewItem | null>(null);
+
+  useEffect(() => {
+    if (!preview) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setPreview(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [preview]);
 
   return (
     <div className="bg-[#F4F9FC]">

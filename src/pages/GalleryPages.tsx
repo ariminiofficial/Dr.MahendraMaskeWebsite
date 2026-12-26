@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PlayCircle, CheckCircle2, X } from 'lucide-react';
 import { GalleryItem, VideoItem } from '../data/communityContent';
 import { useSiteData } from '../context/SiteDataContext';
@@ -9,6 +9,15 @@ export const PhotoGalleryPage: React.FC = () => {
   const { siteData } = useSiteData();
   const [filter, setFilter] = useState<'All' | GalleryItem['category']>('All');
   const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!activePhoto) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setActivePhoto(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activePhoto]);
 
   const items =
     filter === 'All'
@@ -100,8 +109,17 @@ export const PhotoGalleryPage: React.FC = () => {
       </section>
 
       {activePhoto && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full overflow-hidden border border-[#DCE6EE] shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActivePhoto(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePhoto.title}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-xl w-full overflow-hidden border border-[#DCE6EE] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             {activePhoto.image && (
               <div className="bg-[#F4F9FC] flex items-center justify-center p-2">
                 <img

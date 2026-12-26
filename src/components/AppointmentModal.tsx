@@ -74,6 +74,15 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     setShowSaved(false);
   }, [initialService, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const persistAppointments = (items: SavedAppointment[]) => {
@@ -128,8 +137,17 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#123B5D]/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#DCE6EE]">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#123B5D]/60 backdrop-blur-sm p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Make An Appointment"
+    >
+      <div
+        className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#DCE6EE]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="bg-[#123B5D] text-white px-6 py-5 flex items-start justify-between gap-4 sticky top-0 z-10">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-[#16A6A1] font-semibold">

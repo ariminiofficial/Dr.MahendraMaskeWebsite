@@ -94,6 +94,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const reviewsList = siteData.reviews.length > 0 ? siteData.reviews : PATIENT_REVIEWS;
 
   useEffect(() => {
+    if (!activeAchievement) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') setActiveAchievement(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeAchievement]);
+
+  useEffect(() => {
     if (!isAutoPlay || reviewsList.length <= 1) return;
     const id = window.setInterval(() => {
       setActiveReviewIdx((prev) => (prev + 1) % reviewsList.length);
@@ -416,6 +425,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
+          <div className="flex items-center justify-between md:hidden text-[11px] font-semibold text-[#118783] mb-2">
+            <span>Swipe to explore services</span>
+            <span>→</span>
+          </div>
+
           <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-4 pb-2 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:pb-0 md:overflow-visible">
             {SERVICE_PILLARS.map((pillar, i) => {
               const isExpanded = expandedServiceIds.includes(pillar.id);
@@ -562,7 +576,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   icon: Stethoscope,
                   img: assetUrl('images/dr-mahendra-maske.jpg'),
                   title: 'More Experience',
-                  desc: '500+ angioplasties, 100+ valvuloplasties & GMC-SSH Nagpur faculty.',
+                  desc: '10,000+ angioplasties, 300+ valvuloplasties & GMC-SSH Nagpur faculty.',
                 },
                 {
                   icon: Activity,
@@ -1075,7 +1089,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                       <img
                         src={post.image}
                         alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                     </div>
                   )}
@@ -1207,6 +1221,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 >
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaqId(isOpen ? '' : faq.id)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >

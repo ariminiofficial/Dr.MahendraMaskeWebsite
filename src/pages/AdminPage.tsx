@@ -243,6 +243,16 @@ export const AdminPage: React.FC = () => {
     return () => window.clearInterval(id);
   }, [loginGuard.lockedUntil]);
 
+  useEffect(() => {
+    if (!hasLocalOverrides || !unlocked) return;
+    const onBeforeUnload = (ev: BeforeUnloadEvent) => {
+      ev.preventDefault();
+      ev.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hasLocalOverrides, unlocked]);
+
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [statusNotice, setStatusNotice] = useState('');
   const [newPin, setNewPin] = useState('');
@@ -1791,7 +1801,7 @@ export const AdminPage: React.FC = () => {
                               return { ...prev, stats: nextStats };
                             })
                           }
-                          placeholder="500+"
+                          placeholder="10000+"
                           className="px-3 py-2 rounded-xl border border-[#DCE6EE] bg-white text-sm font-bold"
                         />
                         <input

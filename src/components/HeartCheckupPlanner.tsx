@@ -115,7 +115,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
         summary:
           'Comprehensive outpatient evaluation for exertional chest tightness or breathlessness combining resting ECG, 2D Echo, and stress testing as advised.',
         tests: [
-          { name: '12-Lead ECG', slug: 'ecg-testing' },
+          { name: '12-Lead ECG', slug: 'electrocardiogram-ecg' },
           { name: '2D / 3D Echocardiography', slug: 'echocardiogram' },
           { name: 'Treadmill Stress Test (TMT) / DSE', slug: 'stress-testing' },
         ],
@@ -129,7 +129,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
         summary:
           'Evaluates skipping beats, fast pulse, or fainting episodes using ECG, structural 2D Echo, and continuous 24-hour Holter rhythm recording.',
         tests: [
-          { name: '12-Lead ECG', slug: 'ecg-testing' },
+          { name: '12-Lead ECG', slug: 'electrocardiogram-ecg' },
           { name: '24-Hour Holter Monitoring', slug: 'holter-monitoring' },
           { name: '2D Echo & Valve Check', slug: 'echocardiogram' },
         ],
@@ -159,7 +159,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
       summary:
         'Baseline cardiovascular risk stratification including blood pressure, ECG, Echocardiography, and lifestyle/medication guidance at Infinity Clinics.',
       tests: [
-        { name: '12-Lead ECG Screening', slug: 'ecg-testing' },
+        { name: '12-Lead ECG Screening', slug: 'electrocardiogram-ecg' },
         { name: '2D Echocardiography', slug: 'echocardiogram' },
         { name: 'Preventive Cardiac Consultation', slug: 'preventive-cardiology' },
       ],

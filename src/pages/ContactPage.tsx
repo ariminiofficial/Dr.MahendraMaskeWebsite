@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
+import { submitAppointmentToSupabase } from '../lib/supabaseData';
 import { PageHeader } from '../components/PageHeader';
 
 export const ContactPage: React.FC = () => {
@@ -21,11 +22,27 @@ export const ContactPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [consentChecked, setConsentChecked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [savedToCloud, setSavedToCloud] = useState(false);
   const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
+    setSubmitting(true);
+    try {
+      const ok = await submitAppointmentToSupabase({
+        patient_name: name.trim() || 'Patient',
+        phone: phone.trim(),
+        service: 'General Inquiry / Callback Request',
+        notes: `${email.trim() ? `Email: ${email.trim()}\n` : ''}${message.trim()}`,
+      });
+      setSavedToCloud(ok);
+    } catch {
+      setSavedToCloud(false);
+    } finally {
+      setSubmitting(false);
+      setSent(true);
+    }
   };
 
   const whatsappQuery = encodeURIComponent(
@@ -152,11 +169,12 @@ export const ContactPage: React.FC = () => {
                 <div className="mt-6 p-6 rounded-2xl bg-[#F4F9FC]/60 border border-[#DCE6EE] text-center space-y-4">
                   <CheckCircle2 className="w-9 h-9 text-emerald-600 mx-auto" />
                   <h3 className="font-display text-xl font-bold text-[#123B5D]">
-                    Thank You, {name || 'Patient'}
+                    {savedToCloud ? `Inquiry Received, ${name || 'Patient'}` : `Almost Done, ${name || 'Patient'}`}
                   </h3>
                   <p className="text-sm text-[#4E6274]">
-                    Click below to deliver your inquiry immediately to Infinity Clinics on WhatsApp,
-                    or call {siteData.primaryPhone}.
+                    {savedToCloud
+                      ? `Your inquiry has been saved securely for the clinic desk. For faster response, you can also send it via WhatsApp or call ${siteData.primaryPhone}.`
+                      : `Please click below to send your inquiry directly to Infinity Clinics on WhatsApp, or call ${siteData.primaryPhone} so our desk doesn't miss your message.`}
                   </p>
                   <div className="flex flex-wrap justify-center gap-3">
                     <a
@@ -257,9 +275,10 @@ export const ContactPage: React.FC = () => {
                   </label>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white font-semibold text-sm cursor-pointer"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
                   >
-                    <Send className="w-4 h-4" /> Submit Inquiry
+                    <Send className="w-4 h-4" /> {submitting ? 'Sending...' : 'Submit Inquiry'}
                   </button>
                 </form>
               )}

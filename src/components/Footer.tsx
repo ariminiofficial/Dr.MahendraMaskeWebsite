@@ -58,7 +58,7 @@ export const Footer: React.FC = () => {
 
         <div>
           <h4 className="font-display font-bold text-sm text-[#123B5D] mb-4">Quick Links</h4>
-          <ul className="space-y-2 text-sm text-[#4E6274]">
+          <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2 text-sm text-[#4E6274]">
             {[
               { label: 'Home', to: '/' },
               { label: 'Dr. Mahendra Maske', to: '/about-doctor' },
@@ -124,8 +124,8 @@ export const Footer: React.FC = () => {
                 <a href={`mailto:${siteData.primaryEmail}`} className="block hover:text-[#16A6A1]">
                   {siteData.primaryEmail}
                 </a>
-                <a href="mailto:mahen_22meanit@yahoo.com" className="block hover:text-[#16A6A1]">
-                  mahen_22meanit@yahoo.com
+                <a href={`mailto:${DOCTOR_PROFILE.emails[1]}`} className="block hover:text-[#16A6A1]">
+                  {DOCTOR_PROFILE.emails[1]}
                 </a>
               </div>
             </div>
@@ -143,7 +143,7 @@ export const Footer: React.FC = () => {
           <h4 className="font-display font-bold text-sm text-[#123B5D] mb-4">
             Cardiac Procedures
           </h4>
-          <ul className="space-y-2 text-sm text-[#4E6274]">
+          <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2 text-sm text-[#4E6274]">
             {[
               { label: 'Coronary Angiography', to: '/treatments/angiography' },
               { label: 'Coronary Angioplasty & Stenting', to: '/treatments/angioplasty' },

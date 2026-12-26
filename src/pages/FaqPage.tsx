@@ -54,6 +54,7 @@ export const FaqPage: React.FC = () => {
                 <div key={faq.id} className="card-modern rounded-2xl overflow-hidden">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenId(isOpen ? '' : faq.id)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >

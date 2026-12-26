@@ -70,11 +70,13 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
                 {activePost.title}
               </h2>
               {activePost.image && (
-                <img
-                  src={activePost.image}
-                  alt={activePost.title}
-                  className="w-full aspect-[16/9] object-cover rounded-2xl border border-[#DCE6EE]"
-                />
+                <div className="bg-[#F4F9FC] rounded-2xl border border-[#DCE6EE] p-2 flex items-center justify-center">
+                  <img
+                    src={activePost.image}
+                    alt={activePost.title}
+                    className="max-h-[75vh] w-auto object-contain rounded-xl"
+                  />
+                </div>
               )}
               <div className="space-y-4 text-[#123B5D]/85 leading-relaxed text-sm sm:text-base">
                 {activePost.content.map((para, i) => (
@@ -126,7 +128,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
                           <img
                             src={post.image}
                             alt={post.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                           />
                         </div>
                       )}

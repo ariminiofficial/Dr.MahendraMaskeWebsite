@@ -534,7 +534,7 @@ export const PHOTO_GALLERY_ITEMS: GalleryItem[] = [
     id: 'gal-4',
     category: 'Patient Care',
     title: 'Cardiac Catheterization Lab & Angiography',
-    caption: '500+ coronary interventions performed and assisted across simple and bifurcation lesions.',
+    caption: '10,000+ coronary interventions performed and assisted across simple and bifurcation lesions.',
     tag: 'Interventional',
     image: assetUrl('images/cath-lab.jpg'),
   },

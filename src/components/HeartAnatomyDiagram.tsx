@@ -27,7 +27,7 @@ const REGIONS: AnatomyRegion[] = [
     cy: 215,
     labelX: 332,
     labelY: 170,
-    statNote: '500+ Cases',
+    statNote: '10000+ Cases',
     summary:
       'Epicardial arteries supplying oxygen-rich blood to the heart muscle. Plaque narrowing causes angina or acute heart attack.',
     procedures: [
@@ -46,7 +46,7 @@ const REGIONS: AnatomyRegion[] = [
     cy: 172,
     labelX: 332,
     labelY: 112,
-    statNote: '100+ Cases',
+    statNote: '300+ Cases',
     summary:
       'Four one-way valves regulating chamber blood flow. Rheumatic scarring or congenital narrowing restricts valve opening.',
     procedures: [
@@ -65,7 +65,7 @@ const REGIONS: AnatomyRegion[] = [
     cy: 158,
     labelX: 36,
     labelY: 132,
-    statNote: '50+ Implants',
+    statNote: '300+ Implants',
     summary:
       'The heart’s natural pacemaker and wiring governing pulse rate and rhythm. Blocks cause dizziness, slow pulse, or syncope.',
     procedures: [

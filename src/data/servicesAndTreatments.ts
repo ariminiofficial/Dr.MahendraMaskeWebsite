@@ -59,7 +59,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     title: 'Interventional Cardiology',
     subtitle: 'Minimally Invasive Catheter-Based Procedures',
     description:
-      'Over 500 coronary angioplasties, 100+ valvuloplasties, and 50+ permanent pacemakers performed with precision and safety.',
+      'Over 10,000 coronary angioplasties, 300+ valvuloplasties, and 300+ permanent pacemakers performed with precision and safety.',
     image: assetUrl('images/cath-lab.jpg'),
     items: [
       'Coronary Angiography (Radial & Femoral Approach)',
@@ -139,7 +139,7 @@ export const CORE_EXPERTISE: ExpertiseItem[] = [
   {
     slug: 'coronary-angiography',
     title: 'Coronary Angiography',
-    metric: '500+ Cases',
+    metric: '10000+ Cases',
     summary:
       'High-definition contrast imaging via wrist (radial) or groin (femoral) access to map coronary artery blockages accurately.',
     details: [
@@ -152,7 +152,7 @@ export const CORE_EXPERTISE: ExpertiseItem[] = [
   {
     slug: 'coronary-angioplasty',
     title: 'Simple & Complex Coronary Angioplasty',
-    metric: '500+ Procedures',
+    metric: '10000+ Procedures',
     summary:
       'Balloon dilation and drug-eluting stent placement—including bifurcation lesions, multivessel disease, and left main interventions.',
     details: [
@@ -165,7 +165,7 @@ export const CORE_EXPERTISE: ExpertiseItem[] = [
   {
     slug: 'pacemaker-icd',
     title: 'Permanent Pacemaker & ICD Implantation',
-    metric: '50+ Implants',
+    metric: '300+ Implants',
     summary:
       'Single-chamber, dual-chamber, and temporary pacemakers plus ICDs to protect patients from slow heart rates and sudden arrhythmias.',
     details: [
@@ -178,7 +178,7 @@ export const CORE_EXPERTISE: ExpertiseItem[] = [
   {
     slug: 'balloon-valvuloplasty',
     title: 'Balloon Valvuloplasty (Mitral, Aortic & Pulmonary)',
-    metric: '100+ Procedures',
+    metric: '300+ Procedures',
     summary:
       'Non-surgical catheter-based opening of narrowed heart valves—including Inoue balloon technique for mitral and pulmonary stenosis.',
     details: [
@@ -453,7 +453,7 @@ export const TREATMENTS_LIST: TreatmentItem[] = [
     'balloon-valvuloplasty',
     'Balloon Valvuloplasty (Mitral, Aortic & Pulmonary)',
     'Interventional Procedure',
-    '100+ valvular interventions performed—non-surgical Inoue balloon dilation for narrowed heart valves.',
+    '300+ valvular interventions performed—non-surgical Inoue balloon dilation for narrowed heart valves.',
     'Balloon valvuloplasty is a catheter-based procedure that opens narrowed (stenotic) mitral, aortic, or pulmonary heart valves without open-heart surgery. Using a specialized Inoue or valvuloplasty balloon catheter, fused valve leaflets are gently separated to restore smooth blood flow.',
     [
       'Rheumatic Mitral Stenosis causing progressive breathlessness or pulmonary hypertension',
@@ -807,7 +807,7 @@ export const TREATMENTS_LIST: TreatmentItem[] = [
     [
       'Transthoracic 2D/3D Echo and Transesophageal Echo (TEE) grading of valve severity',
       'Medical symptom control and infective endocarditis prevention counseling',
-      'Balloon valvuloplasty (100+ cases performed/assisted) for eligible mitral/pulmonary/aortic stenosis',
+      'Balloon valvuloplasty (300+ cases performed/assisted) for eligible mitral/pulmonary/aortic stenosis',
     ],
     [
       {

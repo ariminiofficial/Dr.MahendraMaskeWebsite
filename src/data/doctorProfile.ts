@@ -300,19 +300,19 @@ export const DOCTOR_PROFILE = {
     {
       title: 'Coronary Angiography & Angioplasty',
       summary: 'Simple to complex coronary interventions including bifurcation stenting and primary angioplasty for acute heart attacks.',
-      metric: '500+ Cases',
+      metric: '10000+ Cases',
       slug: 'angioplasty',
     },
     {
       title: 'Balloon Valvuloplasty',
       summary: 'Catheter-based opening of narrowed mitral, aortic, and pulmonary heart valves including Inoue balloon technique.',
-      metric: '100+ Cases',
+      metric: '300+ Cases',
       slug: 'balloon-valvuloplasty',
     },
     {
       title: 'Pacemaker & ICD Implantation',
       summary: 'Permanent and temporary pacemaker implants plus defibrillator/resynchronization therapy for rhythm disorders.',
-      metric: '50+ Implants',
+      metric: '300+ Implants',
       slug: 'pacemaker-implantation',
     },
     {
