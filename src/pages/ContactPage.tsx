@@ -8,8 +8,8 @@ import {
   Send,
   CheckCircle2,
   ExternalLink,
-  MessageCircle,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitAppointmentToSupabase } from '../lib/supabaseData';
@@ -183,7 +183,7 @@ export const ContactPage: React.FC = () => {
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
                     >
-                      <MessageCircle className="w-4 h-4" /> Send via WhatsApp
+                      <WhatsAppIcon className="w-4 h-4" /> Send via WhatsApp
                     </a>
                     <button
                       type="button"

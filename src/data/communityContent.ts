@@ -354,7 +354,7 @@ export const ARTICLES_AND_POSTS: ArticlePost[] = [
     content: [
       'Valvular heart diseases—especially rheumatic mitral stenosis and congenital pulmonary valve stenosis—remain common across adolescents and adults in India. When a valve narrows, the heart must pump harder against high resistance, causing progressive breathlessness, fatigue, and swelling.',
       'Percutaneous balloon valvuloplasty is a minimally invasive catheter-based procedure in which a specialized balloon is guided across the narrowed valve via a small puncture in the groin vein or artery and gently inflated to split fused valve leaflets.',
-      'Having performed and assisted over 100 mitral, aortic, and pulmonary valvuloplasties—and published clinical data on Inoue balloon pulmonary valvuloplasty—Dr. Mahendra Maske emphasizes early echocardiographic evaluation so eligible patients can benefit before heart muscle strain worsens.',
+      'Having performed and assisted over 300 mitral, aortic, and pulmonary valvuloplasties—and published clinical data on Inoue balloon pulmonary valvuloplasty—Dr. Mahendra Maske emphasizes early echocardiographic evaluation so eligible patients can benefit before heart muscle strain worsens.',
     ],
     keyTakeaways: [
       'Minimally invasive alternative to open surgery for suitable stenotic valves.',

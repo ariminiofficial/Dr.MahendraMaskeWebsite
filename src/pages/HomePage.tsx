@@ -22,10 +22,10 @@ import {
   Play,
   ExternalLink,
   Navigation,
-  MessageCircle,
   Trophy,
   X,
 } from 'lucide-react';
+import { WhatsAppIcon } from '../components/WhatsAppIcon';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import {
   SERVICE_PILLARS,
@@ -303,7 +303,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   WhatsApp
                 </a>
               </div>
@@ -1329,7 +1329,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Desk
+                  <WhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp Desk
                 </a>
               </div>
 

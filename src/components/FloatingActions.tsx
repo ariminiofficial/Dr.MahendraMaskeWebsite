@@ -1,5 +1,6 @@
 import React from 'react';
-import { Phone, Calendar, MessageCircle } from 'lucide-react';
+import { Phone, Calendar } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { useSiteData } from '../context/SiteDataContext';
 
 interface FloatingActionsProps {
@@ -42,7 +43,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ onOpenAppointm
         aria-label="WhatsApp Clinic"
         className="inline-flex flex-col items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors"
       >
-        <MessageCircle className="w-4 h-4" />
+        <WhatsAppIcon className="w-4 h-4" />
         <span className="leading-tight">Chat</span>
       </a>
     </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Calendar, Phone, CheckCircle2, MessageCircle, Clock, Trash2 } from 'lucide-react';
+import { X, Calendar, Phone, CheckCircle2, Clock, Trash2 } from 'lucide-react';
+import { WhatsAppIcon } from './WhatsAppIcon';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitAppointmentToSupabase } from '../lib/supabaseData';
@@ -245,7 +246,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   rel="noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                   Confirm via WhatsApp
                 </a>
                 <a

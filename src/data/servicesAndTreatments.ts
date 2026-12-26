@@ -328,7 +328,7 @@ export const TREATMENTS_LIST: TreatmentItem[] = [
       },
       {
         q: 'How many procedures has Dr. Maske performed?',
-        a: 'Dr. Mahendra Maske has independently performed and assisted over 500 coronary angiographies and angioplasties.',
+        a: 'Dr. Mahendra Maske has independently performed and assisted over 10,000 coronary angiographies and angioplasties.',
       },
     ]
   ),
@@ -370,7 +370,7 @@ export const TREATMENTS_LIST: TreatmentItem[] = [
     'Pacemaker Implantation',
     'Interventional Procedure',
     'Permanent and temporary pacemaker implantation for slow heart rate, heart block, and fainting spells.',
-    'A permanent pacemaker is a small electronic device implanted beneath the skin near the collarbone to monitor the heart’s rhythm and deliver gentle electrical impulses whenever the heart beats too slowly or pauses. Dr. Mahendra Maske has performed over 50 permanent pacemaker implantations as well as emergency temporary pacing.',
+    'A permanent pacemaker is a small electronic device implanted beneath the skin near the collarbone to monitor the heart’s rhythm and deliver gentle electrical impulses whenever the heart beats too slowly or pauses. Dr. Mahendra Maske has performed over 300 permanent pacemaker implantations as well as emergency temporary pacing.',
     [
       'Complete Heart Block or high-degree AV block',
       'Sick Sinus Syndrome causing symptomatic bradycardia (slow pulse)',

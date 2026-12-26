@@ -191,9 +191,9 @@ export const DOCTOR_PROFILE = {
     },
   ] as ExperienceItem[],
   clinicalSkills: [
-    'Coronary Angiography & Angioplasty — Independently performed and assisted over 500 simple to complex coronary angioplasties.',
-    'Balloon Valvuloplasty — Performed and assisted more than 100 mitral, aortic, and pulmonary valvuloplasties combined.',
-    'Pacemaker Implantation — Performed more than 50 permanent pacemaker implantations as well as temporary pacing.',
+    'Coronary Angiography & Angioplasty — Independently performed and assisted over 10,000 simple to complex coronary angioplasties.',
+    'Balloon Valvuloplasty — Performed and assisted more than 300 mitral, aortic, and pulmonary valvuloplasties combined.',
+    'Pacemaker Implantation — Performed more than 300 permanent pacemaker implantations as well as temporary pacing.',
     'Emergency Cardiac Procedures — Diagnostic & therapeutic pericardiocentesis for cardiac tamponade, temporary pacemaker, intra-aortic balloon pump (IABP) insertion, central line & arterial line insertions.',
     'Peripheral Vascular Interventions — Catheter-directed thrombolysis (CDT) and peripheral angioplasty (lower limb, upper limb, and carotid).',
     'Congenital Heart Interventions — ASD device closure, VSD device closure, and PDA device closure.',
