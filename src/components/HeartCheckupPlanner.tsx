@@ -169,30 +169,30 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
   const completedPrepCount = PREP_ITEMS.filter((item) => checkedPrep[item.id]).length;
 
   return (
-    <section className="py-16 lg:py-22 bg-[#ECF5FB]/65 border-y border-[#E1EBF1]">
+    <section className="py-16 lg:py-22 bg-[#F4F9FC]/65 border-y border-[#DCE6EE]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#0097B3] text-xs font-bold uppercase tracking-wider border border-[#D3E3EE]">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#118783] text-xs font-bold uppercase tracking-wider border border-[#CBD8E2]">
               <Sparkles className="w-3.5 h-3.5" /> Interactive Patient Tool
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
               Interactive Heart Check-Up &amp; Visit Planner
             </h2>
-            <p className="text-sm text-[#566593] mt-1.5 max-w-2xl">
+            <p className="text-sm text-[#4E6274] mt-1.5 max-w-2xl">
               Explore which outpatient diagnostic tests may fit your consultation needs, or prepare
               your pre-visit checklist—all processed privately in your browser.
             </p>
           </div>
 
-          <div className="inline-flex p-1.5 rounded-2xl bg-white border border-[#E1EBF1] self-start lg:self-auto">
+          <div className="inline-flex p-1.5 rounded-2xl bg-white border border-[#DCE6EE] self-start lg:self-auto">
             <button
               type="button"
               onClick={() => setActiveTab('planner')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                 activeTab === 'planner'
-                  ? 'bg-[#031B4E] text-white shadow-xs'
-                  : 'text-[#566593] hover:text-[#031B4E]'
+                  ? 'bg-[#123B5D] text-white shadow-xs'
+                  : 'text-[#4E6274] hover:text-[#123B5D]'
               }`}
             >
               <HeartPulse className="w-4 h-4" /> Check-Up Finder
@@ -202,8 +202,8 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
               onClick={() => setActiveTab('checklist')}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                 activeTab === 'checklist'
-                  ? 'bg-[#031B4E] text-white shadow-xs'
-                  : 'text-[#566593] hover:text-[#031B4E]'
+                  ? 'bg-[#123B5D] text-white shadow-xs'
+                  : 'text-[#4E6274] hover:text-[#123B5D]'
               }`}
             >
               <ClipboardCheck className="w-4 h-4" /> Visit Checklist ({completedPrepCount}/
@@ -215,9 +215,9 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
         {activeTab === 'planner' ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left Interactive Controls */}
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-6 shadow-sm">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-6 shadow-sm">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0097B3] mb-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#118783] mb-2.5">
                   1. Select Patient Age Group
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -233,8 +233,8 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                       onClick={() => setAgeGroup(item.id as AgeGroup)}
                       className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                         ageGroup === item.id
-                          ? 'bg-[#031B4E] text-white border-[#031B4E]'
-                          : 'bg-[#ECF5FB]/50 text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                          ? 'bg-[#123B5D] text-white border-[#123B5D]'
+                          : 'bg-[#F4F9FC]/50 text-[#123B5D] border-[#DCE6EE] hover:border-[#16A6A1]'
                       }`}
                     >
                       {item.label}
@@ -244,7 +244,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
               </div>
 
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0097B3] mb-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#118783] mb-2.5">
                   2. Primary Consultation Purpose
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -261,8 +261,8 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                       onClick={() => setConcern(item.id as ConcernType)}
                       className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border text-left transition-all cursor-pointer ${
                         concern === item.id
-                          ? 'bg-[#00B0D0] text-white border-[#00B0D0]'
-                          : 'bg-[#ECF5FB]/50 text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                          ? 'bg-[#16A6A1] text-white border-[#16A6A1]'
+                          : 'bg-[#F4F9FC]/50 text-[#123B5D] border-[#DCE6EE] hover:border-[#16A6A1]'
                       }`}
                     >
                       {item.label}
@@ -272,7 +272,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
               </div>
 
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#0097B3] mb-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#118783] mb-2.5">
                   3. Additional Risk Factors or Current Symptoms
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -288,10 +288,10 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                           active
                             ? isEmergency
                               ? 'bg-rose-600 text-white border-rose-600'
-                              : 'bg-[#031B4E] text-white border-[#031B4E]'
+                              : 'bg-[#123B5D] text-white border-[#123B5D]'
                             : isEmergency
                               ? 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
-                              : 'bg-white text-[#566593] border-[#E1EBF1] hover:border-[#00B0D0]'
+                              : 'bg-white text-[#4E6274] border-[#DCE6EE] hover:border-[#16A6A1]'
                         }`}
                       >
                         {active ? '✓ ' : '+ '}
@@ -337,9 +337,9 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                   </div>
                 </div>
               ) : (
-                <div className="w-full rounded-3xl bg-[#031B4E] text-white p-7 sm:p-8 flex flex-col justify-between shadow-xl">
+                <div className="w-full rounded-3xl bg-[#123B5D] text-white p-7 sm:p-8 flex flex-col justify-between shadow-xl">
                   <div className="space-y-4">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#00B0D0]">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#16A6A1]">
                       <Activity className="w-4 h-4" /> Suggested Outpatient Plan
                     </div>
                     <h3 className="font-display text-2xl font-bold leading-snug">
@@ -350,7 +350,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                     </p>
 
                     <div className="space-y-2 pt-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#7CE8FC]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#7EE2DC]">
                         Commonly Advised Tests &amp; Guides
                       </div>
                       {recommendation.tests.map((test) => (
@@ -360,10 +360,10 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                           className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold transition-colors"
                         >
                           <span className="flex items-center gap-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#00B0D0]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A6A1]" />
                             {test.name}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#7CE8FC]" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#7EE2DC]" />
                         </Link>
                       ))}
                     </div>
@@ -373,7 +373,7 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                     <button
                       type="button"
                       onClick={() => onOpenAppointment(recommendation.serviceValue)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white font-semibold text-sm cursor-pointer shadow-lg shadow-[#00B0D0]/25"
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white font-semibold text-sm cursor-pointer shadow-lg shadow-[#16A6A1]/25"
                     >
                       <Calendar className="w-4 h-4" /> Book This Evaluation
                     </button>
@@ -387,26 +387,26 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#031B4E]">
+                <h3 className="font-display text-xl font-bold text-[#123B5D]">
                   Pre-Visit Preparation Checklist (Saved on Your Device)
                 </h3>
-                <p className="text-xs text-[#566593] mt-1">
+                <p className="text-xs text-[#4E6274] mt-1">
                   Tick off items as you pack for Infinity Clinics, Omkar Nagar, Manewada Ring Road.
                   Saved privately on your device.
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <div className="text-xs font-bold text-[#031B4E] bg-[#ECF5FB] px-3.5 py-2 rounded-full tabular-nums">
+                <div className="text-xs font-bold text-[#123B5D] bg-[#F4F9FC] px-3.5 py-2 rounded-full tabular-nums">
                   {completedPrepCount} of {PREP_ITEMS.length} Ready
                 </div>
                 {completedPrepCount > 0 && (
                   <button
                     type="button"
                     onClick={() => setCheckedPrep({})}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#566593] hover:text-[#031B4E] cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#4E6274] hover:text-[#123B5D] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Reset
                   </button>
@@ -414,9 +414,9 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
               </div>
             </div>
 
-            <div className="w-full h-2 rounded-full bg-[#ECF5FB] overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-[#F4F9FC] overflow-hidden">
               <div
-                className="h-full bg-[#00B0D0] transition-all duration-300"
+                className="h-full bg-[#16A6A1] transition-all duration-300"
                 style={{ width: `${(completedPrepCount / PREP_ITEMS.length) * 100}%` }}
               />
             </div>
@@ -429,8 +429,8 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                     key={item.id}
                     className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${
                       isChecked
-                        ? 'bg-[#ECF5FB]/80 border-[#00B0D0]/50'
-                        : 'bg-white border-[#E1EBF1] hover:border-[#00B0D0]/40'
+                        ? 'bg-[#F4F9FC]/80 border-[#16A6A1]/50'
+                        : 'bg-white border-[#DCE6EE] hover:border-[#16A6A1]/40'
                     }`}
                   >
                     <input
@@ -439,17 +439,17 @@ export const HeartCheckupPlanner: React.FC<HeartCheckupPlannerProps> = ({ onOpen
                       onChange={() =>
                         setCheckedPrep((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                       }
-                      className="mt-1 rounded border-[#D3E3EE] text-[#00B0D0] focus:ring-[#00B0D0]"
+                      className="mt-1 rounded border-[#CBD8E2] text-[#16A6A1] focus:ring-[#16A6A1]"
                     />
                     <div>
                       <div
                         className={`text-sm font-semibold ${
-                          isChecked ? 'text-[#031B4E] line-through opacity-75' : 'text-[#031B4E]'
+                          isChecked ? 'text-[#123B5D] line-through opacity-75' : 'text-[#123B5D]'
                         }`}
                       >
                         {item.label}
                       </div>
-                      <div className="text-xs text-[#566593] mt-0.5">{item.tip}</div>
+                      <div className="text-xs text-[#4E6274] mt-0.5">{item.tip}</div>
                     </div>
                   </label>
                 );

@@ -23,6 +23,8 @@ import {
   ExternalLink,
   Navigation,
   MessageCircle,
+  Trophy,
+  X,
 } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import {
@@ -70,7 +72,24 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const [selectedCategory, setSelectedCategory] = useState<'All' | TreatmentCategory>('All');
   const [treatmentSearch, setTreatmentSearch] = useState('');
   const [heroLang, setHeroLang] = useState<'EN' | 'HI' | 'MR'>('EN');
+  const [expandedServiceIds, setExpandedServiceIds] = useState<string[]>([]);
+  const [showDiagrams, setShowDiagrams] = useState(false);
+  const [showAllTreatments, setShowAllTreatments] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [showAllHomeAchievements, setShowAllHomeAchievements] = useState(false);
+  const [activeAchievement, setActiveAchievement] = useState<{
+    title: string;
+    subtitle: string;
+    image: string;
+    description: string;
+  } | null>(null);
   const [openFaqId, setOpenFaqId] = useState<string>(siteData.faqs[0]?.id || '');
+
+  const toggleServiceExpand = (id: string) => {
+    setExpandedServiceIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
   const [activeReviewIdx, setActiveReviewIdx] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
   const clinicStatus = useClinicStatus();
@@ -100,20 +119,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const spotlightReview = reviewsList[safeReviewIdx];
 
   return (
-    <div className="bg-white text-[#031B4E]">
+    <div className="bg-white text-[#123B5D]">
       {siteData.announcementEnabled && siteData.announcementText && (
-        <div className="bg-[#00B0D0] text-white text-xs font-semibold py-2 px-4 text-center">
+        <div className="bg-[#16A6A1] text-white text-xs font-semibold py-2 px-4 text-center">
           {siteData.announcementText}
         </div>
       )}
       {/* 1. CLINICMASTER SIGNATURE HERO WITH FLOATING CARDS */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#ECF5FB]/85 via-white to-[#ECF5FB]/50 py-12 lg:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FC]/85 via-white to-[#F4F9FC]/50 py-12 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Composite Visual (Doctor + Floating Heart Card + Floating Open Hours Widget) */}
             <div className="lg:col-span-6 relative sm:px-8 lg:px-4">
               <div className="relative max-w-md mx-auto lg:mx-0 lg:ml-10">
-                <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#ECF5FB] aspect-[4/4.35]">
+                <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#F4F9FC] aspect-[4/4.35]">
                   <img
                     src={siteData.doctorPhoto}
                     alt={`${siteData.doctorName} — Best Cardiologist in Nagpur`}
@@ -124,10 +143,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 {/* Floating Left Mini 3D Heart Badge with Vertical Strip */}
                 <a
                   href="#heart-3d"
-                  className="hidden sm:flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#E1EBF1] items-stretch gap-2 animate-float group"
+                  className="hidden sm:flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#DCE6EE] items-stretch gap-2 animate-float group"
                 >
                   <div
-                    className="bg-[#031B4E] text-white text-[10px] font-bold uppercase tracking-widest px-2 py-3 rounded-xl flex items-center justify-center"
+                    className="bg-[#123B5D] text-white text-[10px] font-bold uppercase tracking-widest px-2 py-3 rounded-xl flex items-center justify-center"
                     style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
                   >
                     3D Heart Explorer
@@ -138,23 +157,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                       alt="3D Heart Preview"
                       className="w-full h-28 object-cover group-hover:scale-105 transition-transform"
                     />
-                    <div className="absolute inset-x-1.5 bottom-1.5 bg-[#031B4E]/80 backdrop-blur-xs text-white text-[9px] font-semibold px-2 py-1 rounded-full text-center">
+                    <div className="absolute inset-x-1.5 bottom-1.5 bg-[#123B5D]/80 backdrop-blur-xs text-white text-[9px] font-semibold px-2 py-1 rounded-full text-center">
                       Interactive 360°
                     </div>
                   </div>
                 </a>
 
                 {/* Floating Open Hours Cyan Card (ClinicMaster Style) */}
-                <div className="mt-4 sm:mt-0 sm:absolute sm:-right-8 sm:-bottom-6 w-full sm:w-64 rounded-3xl bg-[#00B0D0] text-white p-5 shadow-xl shadow-[#00B0D0]/25 relative">
-                  <div className="hidden sm:flex w-13 h-13 rounded-full bg-[#031B4E] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
+                <div className="mt-4 sm:mt-0 sm:absolute sm:-right-8 sm:-bottom-6 w-full sm:w-64 rounded-3xl bg-[#16A6A1] text-white p-5 shadow-xl shadow-[#16A6A1]/25 relative">
+                  <div className="hidden sm:flex w-13 h-13 rounded-full bg-[#123B5D] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
                     <Clock className="w-6 h-6 text-white" />
                   </div>
                   <h2 className="font-display text-base font-bold mb-1">Infinity Clinics OPD</h2>
                   <div className="text-[11px] font-medium text-white/90 mb-2.5 flex items-center gap-1.5">
                     <span
-                      className={`w-2 h-2 rounded-full ${
-                        clinicStatus.isWithinHours ? 'bg-emerald-300 animate-pulse' : 'bg-white'
-                      }`}
+                      className={`w-2 h-2 rounded-full ${clinicStatus.isWithinHours ? 'bg-emerald-300 animate-pulse' : 'bg-white'
+                        }`}
                     />
                     <span>{clinicStatus.sublabel}</span>
                   </div>
@@ -176,89 +194,107 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </div>
             </div>
 
-            {/* Right Narrative & Signature CTAs */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#E1EBF1] shadow-xs text-xs font-semibold text-[#031B4E]">
-                <HeartPulse className="w-4 h-4 text-[#E11D48]" />
+            {/* Right Narrative & Horizontal CTAs — Clean Editorial Layout */}
+            <div className="lg:col-span-6 space-y-5">
+              {/* Eyebrow */}
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#E85D75]">
+                <HeartPulse className="w-4 h-4 shrink-0" />
                 <span>{siteData.heroBadge}</span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#031B4E] leading-[1.15]">
-                {siteData.heroTitlePrefix}
-                <span className="text-[#00B0D0]">{siteData.heroTitleHighlight}</span>
-                {siteData.heroTitleSuffix}
-              </h1>
-
-              <div>
-                <div className="font-display text-xl sm:text-2xl font-bold text-[#031B4E]">
+              {/* Prominent Doctor Name + Qualifications (directly on canvas, no box) */}
+              <div className="space-y-1.5">
+                <h1 className="font-display text-3xl sm:text-[44px] font-extrabold text-[#123B5D] tracking-tight leading-[1.08]">
                   {siteData.doctorName}
-                </div>
-                <div className="text-sm sm:text-base font-semibold text-[#0097B3] mt-0.5">
-                  {siteData.credentials} • Physician, Intensivist &amp; Director, Infinity Clinics, Nagpur
-                </div>
+                </h1>
+                <p className="text-sm sm:text-base font-bold text-[#118783] tracking-wide">
+                  MBBS <span className="text-[#CBD8E2] mx-1">•</span> MD (General Medicine){' '}
+                  <span className="text-[#CBD8E2] mx-1">•</span> DM (Cardiology)
+                </p>
+                <p className="text-xs sm:text-sm text-[#4E6274] font-medium">
+                  Physician, Intensivist &amp; Director — Infinity Clinics, Nagpur
+                </p>
               </div>
 
-              <p className="text-sm sm:text-base text-[#566593] leading-relaxed">
-                {siteData.intro}
+              {/* Tagline */}
+              <p className="font-display text-xl sm:text-2xl font-bold text-[#123B5D] leading-snug pt-0.5">
+                <span className="text-[#16A6A1]">{siteData.heroTitlePrefix}</span>
+                <span className="underline decoration-[#E85D75]/75 decoration-[3px] underline-offset-4">
+                  {siteData.heroTitleHighlight}
+                </span>
+                {siteData.heroTitleSuffix}
               </p>
 
-              <div className="p-3.5 rounded-2xl bg-white border border-[#E1EBF1] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-xs text-[#031B4E]/85 font-medium leading-relaxed">
+              {/* Borderless Summary + Minimal Language Switcher */}
+              <div className="space-y-2 max-w-xl">
+                <p className="text-sm sm:text-[15px] text-[#4E6274] leading-relaxed">
                   {HERO_GREETINGS[heroLang]}
                 </p>
-                <div className="inline-flex p-1 rounded-xl bg-[#ECF5FB] shrink-0 self-start sm:self-center">
+                <div className="inline-flex items-center gap-3 text-xs font-semibold">
                   {(['EN', 'HI', 'MR'] as const).map((code) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => setHeroLang(code)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`pb-0.5 transition-colors cursor-pointer border-b-2 ${
                         heroLang === code
-                          ? 'bg-[#031B4E] text-white'
-                          : 'text-[#566593] hover:text-[#031B4E]'
+                          ? 'border-[#16A6A1] text-[#123B5D] font-bold'
+                          : 'border-transparent text-[#4E6274]/75 hover:text-[#123B5D]'
                       }`}
                     >
-                      {code === 'EN' ? 'EN' : code === 'HI' ? 'हिन्दी' : 'मराठी'}
+                      {code === 'EN' ? 'English' : code === 'HI' ? 'हिन्दी' : 'मराठी'}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              {/* Horizontal CTA Row with Blinking Appointment Button */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => onOpenAppointment()}
-                  className="inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold shadow-lg shadow-[#00B0D0]/30 transition-all cursor-pointer group"
+                  className="appointment-blink inline-flex items-center gap-2.5 pl-4 pr-1.5 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-bold transition-all cursor-pointer group"
                 >
+                  <span className="w-2 h-2 rounded-full bg-[#E85D75] animate-dot-blink ring-2 ring-white/80 shrink-0" />
                   <span>Book Appointment</span>
-                  <span className="w-9 h-9 rounded-full bg-white text-[#031B4E] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                    <ArrowRight className="w-4 h-4" />
+                  <span className="w-7 h-7 rounded-full bg-white text-[#123B5D] flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </button>
 
                 <a
                   href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-sm font-semibold shadow-md transition-colors tabular-nums"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#123B5D] hover:bg-[#0E314E] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors tabular-nums"
                 >
-                  <Phone className="w-4 h-4 text-[#00B0D0]" />
+                  <Phone className="w-4 h-4 text-[#7EE2DC]" />
                   {siteData.primaryPhone}
+                </a>
+
+                <a
+                  href={`https://wa.me/${siteData.whatsappNumber}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  WhatsApp
                 </a>
               </div>
 
-              <div className="pt-4 border-t border-[#E1EBF1] flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2 text-xs text-[#566593]">
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
-                    MMC {DOCTOR_PROFILE.mmcRegNo}
+              {/* Clean Single-Line Trust Metadata (no pill boxes) */}
+              <div className="pt-4 border-t border-[#DCE6EE] flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4E6274]">
+                  <span className="inline-flex items-center gap-1.5 font-bold text-[#123B5D] tabular-nums">
+                    <ShieldCheck className="w-4 h-4 text-[#16A6A1] shrink-0" />
+                    MMC Reg. {DOCTOR_PROFILE.mmcRegNo}
                   </span>
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
-                    CSI Member
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-white border border-[#E1EBF1] font-medium text-[#031B4E]">
-                    EN / HI / MR / OR
-                  </span>
+                  <span className="text-[#CBD8E2]">•</span>
+                  <span className="font-medium text-[#123B5D]">CSI Member (2018)</span>
+                  <span className="text-[#CBD8E2]">•</span>
+                  <span className="font-medium text-[#123B5D]">IndiaLive 2025 Panellist</span>
                 </div>
-                <div className="w-36">
-                  <EcgWaveform className="w-full h-6" strokeColor="#00B0D0" />
+                <div className="w-20 shrink-0 hidden sm:block">
+                  <EcgWaveform className="w-full h-5" strokeColor="#16A6A1" />
                 </div>
               </div>
             </div>
@@ -267,7 +303,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       </section>
 
       {/* 2. DARK NAVY STATS BAND WITH AVATAR CLUSTER */}
-      <section className="bg-[#031B4E] text-white py-12 lg:py-16">
+      <section className="bg-[#123B5D] text-white py-12 lg:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 space-y-3">
@@ -297,7 +333,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   <div className="font-display text-3xl sm:text-4xl font-bold text-white tabular-nums">
                     <AnimatedCounter value={stat.value} />
                   </div>
-                  <div className="text-xs font-semibold text-[#00B0D0] mt-1">{stat.label}</div>
+                  <div className="text-xs font-semibold text-[#16A6A1] mt-1">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -310,14 +346,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#F4F9FC] text-[#118783] text-xs font-bold uppercase tracking-wider">
                 Interactive 3D Cardiac Anatomy
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
                 Explore Heart Chambers, Arteries & Valves in 3D
               </h2>
             </div>
-            <p className="text-sm text-[#566593] max-w-md">
+            <p className="text-sm text-[#4E6274] max-w-md">
               Rotate the 3D beating heart and select any numbered marker to see Dr. Mahendra
               Maske’s diagnostic and interventional protocols.
             </p>
@@ -326,69 +362,106 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         </div>
       </section>
 
-      {/* 4. SERVICES SHOWCASE ON SOFT ICE-BLUE (#ECF5FB) */}
-      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+      {/* 4. SERVICES SHOWCASE ON SOFT ICE-BLUE (#F4F9FC) */}
+      <section className="py-16 lg:py-22 bg-[#F4F9FC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#118783] text-xs font-bold uppercase tracking-wider">
                 Our Cardiology Services
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
                 Start Feeling Your Best — Services at Infinity Clinics
               </h2>
             </div>
             <Link
               to="/services"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#031B4E] hover:text-[#00B0D0]"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#123B5D] hover:text-[#16A6A1]"
             >
               All Services <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICE_PILLARS.map((pillar, i) => (
-              <div
-                key={pillar.id}
-                className="group bg-white hover:bg-[#031B4E] rounded-3xl p-7 border border-[#E1EBF1] hover:border-[#031B4E] shadow-sm transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="w-11 h-11 rounded-2xl bg-[#ECF5FB] group-hover:bg-[#00B0D0] text-[#031B4E] group-hover:text-white flex items-center justify-center font-display font-bold text-sm transition-colors">
-                      0{i + 1}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#0097B3] group-hover:text-[#7CE8FC]">
-                      {pillar.subtitle}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-[#031B4E] group-hover:text-white transition-colors">
-                    {pillar.title}
-                  </h3>
-                  <p className="text-xs text-[#566593] group-hover:text-white/75 mt-2 leading-relaxed transition-colors">
-                    {pillar.description}
-                  </p>
-                  <ul className="mt-5 space-y-2 border-t border-[#E1EBF1] group-hover:border-white/15 pt-4">
-                    {pillar.items.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2 text-xs text-[#031B4E]/85 group-hover:text-white/90"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#00B0D0] shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onOpenAppointment(pillar.title)}
-                  className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-[#00B0D0] group-hover:text-white cursor-pointer"
+            {SERVICE_PILLARS.map((pillar, i) => {
+              const isExpanded = expandedServiceIds.includes(pillar.id);
+              const visibleItems = isExpanded ? pillar.items : pillar.items.slice(0, 2);
+              return (
+                <div
+                  key={pillar.id}
+                  className="group bg-white rounded-3xl overflow-hidden border border-[#DCE6EE] hover:border-[#16A6A1] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
                 >
-                  Book Consultation <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <div className="relative aspect-[16/9] overflow-hidden bg-[#F4F9FC]">
+                      <img
+                        src={pillar.image}
+                        alt={pillar.title}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#123B5D]/88 backdrop-blur-xs text-white text-[11px] font-bold">
+                        0{i + 1}
+                      </span>
+                    </div>
+
+                    <div className="p-5 sm:p-6">
+                      <div className="text-[11px] font-bold text-[#118783] uppercase tracking-wider">
+                        {pillar.subtitle}
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-[#123B5D] mt-1">
+                        {pillar.title}
+                      </h3>
+                      <p className="text-xs text-[#4E6274] mt-1.5 leading-relaxed line-clamp-2">
+                        {pillar.description}
+                      </p>
+
+                      <ul className="mt-4 space-y-1.5 border-t border-[#DCE6EE] pt-3">
+                        {visibleItems.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2 text-xs text-[#123B5D]/90"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A6A1] shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      {pillar.items.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() => toggleServiceExpand(pillar.id)}
+                          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#118783] hover:text-[#123B5D] cursor-pointer"
+                        >
+                          {isExpanded
+                            ? 'Show Less'
+                            : `View More (${pillar.items.length - 2} more)`}
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''
+                              }`}
+                          />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="px-5 sm:px-6 pb-5 pt-0 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenAppointment(pillar.title)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold cursor-pointer transition-colors"
+                    >
+                      Book Visit <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <Link
+                      to="/services"
+                      className="text-xs font-semibold text-[#4E6274] hover:text-[#123B5D]"
+                    >
+                      Learn More →
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -397,32 +470,32 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       <HeartCheckupPlanner onOpenAppointment={onOpenAppointment} />
 
       {/* 5. WHY CHOOSE DR. MAHENDRA MASKE — ORBITAL RINGS SECTION */}
-      <section className="py-16 lg:py-24 bg-[#031B4E] text-white relative overflow-hidden">
+      <section className="py-16 lg:py-24 bg-[#123B5D] text-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
           {/* Left Portrait with Concentric Spinning Orbital Rings */}
           <div className="lg:col-span-5 relative flex items-center justify-center py-6">
             <div className="relative w-72 h-72 sm:w-88 sm:h-88">
               {/* Orbital Ring 1 */}
               <div className="absolute left-1/2 top-1/2 w-[108%] h-[108%] rounded-full border-2 border-dashed border-white/15 animate-orbit pointer-events-none">
-                <span className="w-3 h-3 rounded-full bg-[#00B0D0] absolute -top-1.5 left-1/2 -translate-x-1/2" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E11D48] absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
+                <span className="w-3 h-3 rounded-full bg-[#16A6A1] absolute -top-1.5 left-1/2 -translate-x-1/2" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E85D75] absolute -bottom-1.5 left-1/2 -translate-x-1/2" />
               </div>
               {/* Orbital Ring 2 */}
               <div className="absolute left-1/2 top-1/2 w-[88%] h-[88%] rounded-full border border-white/15 animate-orbit-slow pointer-events-none">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#00B0D0] absolute top-1/2 -right-1 -translate-y-1/2" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16A6A1] absolute top-1/2 -right-1 -translate-y-1/2" />
               </div>
 
-              <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/20 shadow-2xl">
+              <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/25 shadow-2xl">
                 <img
-                  src={assetUrl('images/dr-mahendra-patient.jpg')}
-                  alt="Dr. Mahendra Maske consulting with a patient and explaining ECG reports"
-                  className="w-full h-full object-cover object-center"
+                  src={DOCTOR_PROFILE.cathLabPhotoPath}
+                  alt="Dr. Mahendra Maske in the Cath Lab performing interventional cardiology"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
 
               {/* Floating Experience Pill */}
-              <div className="absolute -bottom-3 -left-2 sm:left-0 bg-white/95 backdrop-blur-md text-[#031B4E] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-float">
-                <span className="font-display text-3xl font-extrabold text-[#00B0D0] tabular-nums">
+              <div className="absolute -bottom-3 -left-2 sm:left-0 bg-white/95 backdrop-blur-md text-[#123B5D] px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-float">
+                <span className="font-display text-3xl font-extrabold text-[#16A6A1] tabular-nums">
                   15+
                 </span>
                 <span className="text-xs font-bold leading-tight">
@@ -437,7 +510,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           {/* Right 4-Pillar Reasons */}
           <div className="lg:col-span-7 space-y-8">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#16A6A1]">
                 Why Choose Us
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2">
@@ -449,40 +522,53 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 {
                   icon: Stethoscope,
+                  img: assetUrl('images/dr-mahendra-maske.jpg'),
                   title: 'More Experience',
-                  desc: 'MD Medicine + DM Cardiology + ex-Assistant Professor at GMC-SSH Nagpur with 500+ angioplasties & 100+ valvuloplasties.',
+                  desc: '500+ angioplasties, 100+ valvuloplasties & GMC-SSH Nagpur faculty.',
                 },
                 {
                   icon: Activity,
+                  img: assetUrl('images/echo-diagnostics.jpg'),
                   title: 'Diagnostics Under One Roof',
-                  desc: '12-Lead ECG, Adult/Paediatric/3D/TEE/Fetal Echo, TMT, X-ray, blood sugar & pharmacy at Infinity Clinics.',
+                  desc: 'ECG, 2D/3D/TEE/Fetal Echo, TMT, X-ray & pharmacy on-site.',
                 },
                 {
                   icon: ShieldCheck,
+                  img: assetUrl('images/coronary-stent-model.jpg'),
                   title: 'Evidence-Based Decisions',
-                  desc: 'CSI member with 7 peer-reviewed publications and honest guidance on medicines vs. stenting.',
+                  desc: 'CSI member, 7 publications & transparent guidance.',
                 },
                 {
                   icon: HeartPulse,
+                  img: assetUrl('images/cardiology-consult-patient.jpg'),
                   title: 'Adult & Paediatric Care',
-                  desc: 'From congenital device closures (ASD/VSD/PDA) and Fetal Echo to emergency heart attack interventions.',
+                  desc: 'Congenital closures, Fetal Echo & emergency heart care.',
                 },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
                   <div
                     key={item.title}
-                    className="p-5 rounded-2xl bg-white/10 border border-white/10 hover:bg-white/15 transition-colors"
+                    className="rounded-2xl bg-white/10 border border-white/15 hover:bg-white/15 transition-colors overflow-hidden flex items-stretch"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#00B0D0] text-white flex items-center justify-center mb-3">
-                      <Icon className="w-5 h-5" />
+                    <div className="w-24 shrink-0 hidden sm:block">
+                      <img
+                        src={item.img}
+                        alt={item.title}
+                        className="w-full h-full object-cover object-top"
+                      />
                     </div>
-                    <h3 className="font-display font-bold text-base text-white">{item.title}</h3>
-                    <p className="text-xs text-white/75 mt-1.5 leading-relaxed">{item.desc}</p>
+                    <div className="p-4 flex flex-col justify-center">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Icon className="w-4 h-4 text-[#7EE2DC] shrink-0" />
+                        <h3 className="font-display font-bold text-sm text-white">{item.title}</h3>
+                      </div>
+                      <p className="text-xs text-white/80 leading-relaxed">{item.desc}</p>
+                    </div>
                   </div>
                 );
               })}
@@ -491,7 +577,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/about-doctor"
-                className="px-6 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold transition-colors"
+                className="px-6 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold transition-colors"
               >
                 Full Doctor Profile
               </Link>
@@ -506,18 +592,120 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         </div>
       </section>
 
+      {/* 5B. COMPACT ACHIEVEMENTS, PRESS & CERTIFICATES STRIP */}
+      <section className="py-10 bg-[#F4F9FC] border-y border-[#DCE6EE]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-[#E85D75]/12 text-[#E85D75] flex items-center justify-center shrink-0">
+                <Trophy className="w-4.5 h-4.5" />
+              </span>
+              <div>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#123B5D] leading-tight">
+                  Achievements, Press &amp; Certificates
+                </h2>
+                <p className="text-xs text-[#4E6274]">
+                  Click any milestone to view full clipping or certificate
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowAllHomeAchievements((p) => !p)}
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer"
+              >
+                {showAllHomeAchievements ? 'Show Less' : 'View More'}
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#16A6A1] transition-transform ${showAllHomeAchievements ? 'rotate-180' : ''
+                    }`}
+                />
+              </button>
+              <Link
+                to="/certificates-awards"
+                className="text-xs font-bold text-[#118783] hover:text-[#123B5D] whitespace-nowrap"
+              >
+                View All →
+              </Link>
+            </div>
+          </div>
+
+          {(() => {
+            const highlights = [
+              ...DOCTOR_PROFILE.achievements.map((a) => ({
+                title: a.title,
+                subtitle: `${a.subtitle} • ${a.year}`,
+                badge: a.year,
+                description: a.description,
+                image: a.image || '',
+              })),
+              ...DOCTOR_PROFILE.certificates.map((c) => ({
+                title: c.title,
+                subtitle: `${c.issuer} • ${c.date}`,
+                badge: 'Certificate',
+                description: c.detail,
+                image: c.image,
+              })),
+            ];
+            const visible = showAllHomeAchievements ? highlights : highlights.slice(0, 4);
+            return (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {visible.map((item) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() =>
+                      item.image &&
+                      setActiveAchievement({
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        image: item.image,
+                        description: item.description,
+                      })
+                    }
+                    className="group text-left bg-white rounded-2xl border border-[#DCE6EE] hover:border-[#16A6A1] overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                  >
+                    {item.image && (
+                      <div className="relative aspect-[16/9] bg-[#F4F9FC] overflow-hidden border-b border-[#DCE6EE]">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#123B5D]/88 text-white text-[10px] font-bold">
+                          {item.badge}
+                        </span>
+                      </div>
+                    )}
+                    <div className="p-3">
+                      <h3 className="font-display font-bold text-xs sm:text-[13px] text-[#123B5D] line-clamp-2 leading-snug group-hover:text-[#16A6A1] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-[11px] text-[#4E6274] mt-0.5 line-clamp-1">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
+        </div>
+      </section>
+
       {/* 6. HOW IT WORKS — 4-STEP RIPPLE TIMELINE + CLINIC SHOWCASE */}
       <section className="py-16 lg:py-22 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-6">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#16A6A1]">
                 Patient Care Journey
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2">
                 How Care Works at Infinity Clinics
               </h2>
-              <p className="text-sm text-[#566593] mt-2 leading-relaxed">
+              <p className="text-sm text-[#4E6274] mt-2 leading-relaxed">
                 Streamlined outpatient cardiac assessment and interventional care coordination in
                 Omkar Nagar, Manewada Ring Road, Nagpur.
               </p>
@@ -547,12 +735,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 },
               ].map((s) => (
                 <div key={s.step} className="flex items-center gap-4 group">
-                  <div className="w-14 h-14 rounded-full bg-[#ECF5FB] text-[#00B0D0] group-hover:bg-[#00B0D0] group-hover:text-white flex items-center justify-center font-display font-bold text-base shrink-0 transition-all duration-300 shadow-xs">
+                  <div className="w-14 h-14 rounded-full bg-[#F4F9FC] text-[#16A6A1] group-hover:bg-[#16A6A1] group-hover:text-white flex items-center justify-center font-display font-bold text-base shrink-0 transition-all duration-300 shadow-xs">
                     {s.step}
                   </div>
                   <div>
-                    <h3 className="font-display font-bold text-base text-[#031B4E]">{s.title}</h3>
-                    <p className="text-xs text-[#566593]">{s.sub}</p>
+                    <h3 className="font-display font-bold text-base text-[#123B5D]">{s.title}</h3>
+                    <p className="text-xs text-[#4E6274]">{s.sub}</p>
                   </div>
                 </div>
               ))}
@@ -561,13 +749,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/infinity-clinics"
-                className="px-5 py-2.5 rounded-full bg-[#031B4E] hover:bg-[#052870] text-white text-xs font-semibold"
+                className="px-5 py-2.5 rounded-full bg-[#123B5D] hover:bg-[#0E314E] text-white text-xs font-semibold"
               >
                 Explore Infinity Clinics
               </Link>
               <Link
                 to="/cardiac-care-center"
-                className="px-5 py-2.5 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] text-xs font-semibold"
+                className="px-5 py-2.5 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-[#123B5D] text-xs font-semibold"
               >
                 Cath Lab Coordination
               </Link>
@@ -609,8 +797,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   />
                 </div>
                 <div className="p-4">
-                  <div className="font-display font-bold text-sm text-[#031B4E]">{card.title}</div>
-                  <div className="text-xs text-[#566593] mt-0.5">{card.sub}</div>
+                  <div className="font-display font-bold text-sm text-[#123B5D]">{card.title}</div>
+                  <div className="text-xs text-[#4E6274] mt-0.5">{card.sub}</div>
                 </div>
               </div>
             ))}
@@ -619,42 +807,58 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       </section>
 
       {/* 7. PROCEDURES & TREATMENTS AT A GLANCE */}
-      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+      <section className="py-16 lg:py-22 bg-[#F4F9FC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-white text-[#118783] text-xs font-bold uppercase tracking-wider">
                 Clinical Directory
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
                 Procedures & Treatments at a Glance
               </h2>
             </div>
             <Link
               to="/treatments"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0097B3] hover:text-[#031B4E]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#118783] hover:text-[#123B5D]"
             >
               View All {TREATMENTS_LIST.length} Guides <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <CardiacProcedureDiagram variant="coronary" />
-            <CardiacProcedureDiagram variant="valve" />
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={() => setShowDiagrams((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer shadow-xs transition-colors"
+            >
+              <Activity className="w-4 h-4 text-[#16A6A1]" />
+              {showDiagrams ? 'Hide Visual Procedure Diagrams' : 'View Visual Procedure Diagrams'}
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[#16A6A1] transition-transform ${showDiagrams ? 'rotate-180' : ''
+                  }`}
+              />
+            </button>
           </div>
 
+          {showDiagrams && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+              <CardiacProcedureDiagram variant="coronary" />
+              <CardiacProcedureDiagram variant="valve" />
+            </div>
+          )}
+
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
-            <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-[#E1EBF1]">
+            <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-white border border-[#DCE6EE]">
               {TREATMENT_CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-[#031B4E] text-white shadow-xs'
-                      : 'text-[#566593] hover:text-[#031B4E]'
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${selectedCategory === cat
+                    ? 'bg-[#123B5D] text-white shadow-xs'
+                    : 'text-[#4E6274] hover:text-[#123B5D]'
+                    }`}
                 >
                   {cat}
                 </button>
@@ -662,21 +866,21 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
 
             <div className="relative w-full lg:w-72">
-              <Search className="w-4 h-4 text-[#566593] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#4E6274] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 value={treatmentSearch}
                 onChange={(e) => setTreatmentSearch(e.target.value)}
                 placeholder="Search Echo, Angioplasty, BP..."
                 aria-label="Search cardiac treatments and conditions"
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#E1EBF1] text-xs font-medium text-[#031B4E] placeholder:text-[#566593]/70 focus:outline-none focus:border-[#00B0D0]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#DCE6EE] text-xs font-medium text-[#123B5D] placeholder:text-[#4E6274]/70 focus:outline-none focus:border-[#16A6A1]"
               />
             </div>
           </div>
 
           {filteredTreatments.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E1EBF1] p-8 text-center space-y-2">
-              <p className="text-sm font-semibold text-[#031B4E]">
+            <div className="bg-white rounded-2xl border border-[#DCE6EE] p-8 text-center space-y-2">
+              <p className="text-sm font-semibold text-[#123B5D]">
                 No procedures matched &ldquo;{treatmentSearch}&rdquo;.
               </p>
               <button
@@ -685,46 +889,72 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   setTreatmentSearch('');
                   setSelectedCategory('All');
                 }}
-                className="text-xs font-semibold text-[#00B0D0] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#16A6A1] hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredTreatments.slice(0, 15).map((item) => (
-                <Link
-                  key={item.slug}
-                  to={`/treatments/${item.slug}`}
-                  className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
-                >
-                  <div>
-                    <span className="inline-block text-[11px] font-semibold text-[#0097B3] bg-[#ECF5FB] px-2.5 py-0.5 rounded-full">
-                      {item.category}
-                    </span>
-                    <h3 className="font-display text-base font-bold text-[#031B4E] mt-2.5 group-hover:text-[#00B0D0] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-[#566593] mt-1.5 leading-relaxed line-clamp-2">
-                      {item.shortDesc}
-                    </p>
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#031B4E] group-hover:text-[#00B0D0]">
-                    Read Guide <ArrowRight className="w-3.5 h-3.5" />
-                  </div>
-                </Link>
-              ))}
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {(showAllTreatments ? filteredTreatments.slice(0, 15) : filteredTreatments.slice(0, 6)).map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={`/treatments/${item.slug}`}
+                    className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
+                  >
+                    <div>
+                      <span className="inline-block text-[11px] font-semibold text-[#118783] bg-[#F4F9FC] px-2.5 py-0.5 rounded-full">
+                        {item.category}
+                      </span>
+                      <h3 className="font-display text-base font-bold text-[#123B5D] mt-2 group-hover:text-[#16A6A1] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-[#4E6274] mt-1 leading-relaxed line-clamp-2">
+                        {item.shortDesc}
+                      </p>
+                    </div>
+                    <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#118783] group-hover:text-[#123B5D]">
+                      Read More <ArrowRight className="w-3.5 h-3.5" />
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              {filteredTreatments.length > 6 && (
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowAllTreatments((p) => !p)}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer shadow-xs"
+                  >
+                    {showAllTreatments
+                      ? 'Show Fewer Treatments'
+                      : `View More Treatments (${Math.min(filteredTreatments.length, 15) - 6} more)`}
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#16A6A1] transition-transform ${showAllTreatments ? 'rotate-180' : ''
+                        }`}
+                    />
+                  </button>
+                  <Link
+                    to="/treatments"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#118783] hover:text-[#123B5D]"
+                  >
+                    Full Directory ({TREATMENTS_LIST.length}) <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
             </div>
           )}
         </div>
       </section>
 
       {/* 8. REAL PATIENTS, REAL STORIES (TESTIMONIALS ON DEEP NAVY) */}
-      <section className="py-16 lg:py-22 bg-[#031B4E] text-white">
+      <section className="py-16 lg:py-22 bg-[#123B5D] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#00B0D0]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#16A6A1]">
                 Patient Testimonials
               </span>
               <h2 className="font-display text-3xl sm:text-4xl font-bold mt-2">
@@ -733,14 +963,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
             <Link
               to="/patient-reviews"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#00B0D0] hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A6A1] hover:text-white"
             >
               Read All Google Reviews <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
           {/* Interactive Spotlight Carousel */}
-          <div className="mb-8 rounded-3xl bg-[#072668] border border-white/20 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
+          <div className="mb-8 rounded-3xl bg-[#16466E] border border-white/20 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
             <div className="space-y-3 max-w-3xl">
               <div className="flex items-center gap-3 text-xs">
                 <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
@@ -748,14 +978,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                     <Star key={i} className="w-4 h-4 fill-current" />
                   ))}
                 </span>
-                <span className="text-[#7CE8FC] font-semibold">
+                <span className="text-[#7EE2DC] font-semibold">
                   Featured Review ({safeReviewIdx + 1} / {reviewsList.length})
                 </span>
               </div>
               <p className="text-base sm:text-lg text-white leading-relaxed font-medium">
                 “{spotlightReview.comment}”
               </p>
-              <div className="text-xs text-[#BAE6FD] font-semibold">
+              <div className="text-xs text-[#CBEAE8] font-semibold">
                 — {spotlightReview.author} • {spotlightReview.date} • Verified {spotlightReview.source} Review
               </div>
             </div>
@@ -769,7 +999,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   )
                 }
                 aria-label="Previous review"
-                className="p-2.5 rounded-full bg-white/15 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-[#16A6A1] text-white transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -785,7 +1015,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 type="button"
                 onClick={() => setActiveReviewIdx((prev) => (prev + 1) % reviewsList.length)}
                 aria-label="Next review"
-                className="p-2.5 rounded-full bg-white/15 hover:bg-[#00B0D0] text-white transition-colors cursor-pointer"
+                className="p-2.5 rounded-full bg-white/15 hover:bg-[#16A6A1] text-white transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -799,9 +1029,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 type="button"
                 onClick={() => setActiveReviewIdx(idx)}
                 aria-label={`View review ${idx + 1}`}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === safeReviewIdx ? 'w-7 bg-[#00B0D0]' : 'w-2 bg-white/30 hover:bg-white/60'
-                }`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${idx === safeReviewIdx ? 'w-7 bg-[#16A6A1]' : 'w-2 bg-white/30 hover:bg-white/60'
+                  }`}
               />
             ))}
           </div>
@@ -813,16 +1042,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#F4F9FC] text-[#118783] text-xs font-bold uppercase tracking-wider">
                 Stay Informed
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
                 Heart Health Blog, News & Case Studies
               </h2>
             </div>
             <Link
               to="/articles"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0097B3] hover:text-[#031B4E]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#118783] hover:text-[#123B5D]"
             >
               All Articles <ArrowRight className="w-4 h-4" />
             </Link>
@@ -837,7 +1066,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               >
                 <div>
                   {post.image && (
-                    <div className="overflow-hidden aspect-[16/9] bg-[#ECF5FB]">
+                    <div className="overflow-hidden aspect-[16/9] bg-[#F4F9FC]">
                       <img
                         src={post.image}
                         alt={post.title}
@@ -846,18 +1075,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                     </div>
                   )}
                   <div className="p-6">
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#0097B3] mb-2">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#118783] mb-2">
                       <span>{post.category}</span>
-                      <span className="text-[#566593] font-normal">{post.readTime}</span>
+                      <span className="text-[#4E6274] font-normal">{post.readTime}</span>
                     </div>
-                    <h3 className="font-display text-lg font-bold text-[#031B4E] group-hover:text-[#00B0D0] leading-snug transition-colors">
+                    <h3 className="font-display text-lg font-bold text-[#123B5D] group-hover:text-[#16A6A1] leading-snug transition-colors">
                       {post.title}
                     </h3>
-                    <p className="text-xs text-[#566593] mt-2 leading-relaxed">{post.excerpt}</p>
+                    <p className="text-xs text-[#4E6274] mt-2 leading-relaxed">{post.excerpt}</p>
                   </div>
                 </div>
-                <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#031B4E]">
-                  <BookOpen className="w-3.5 h-3.5 text-[#00B0D0]" /> Read Article
+                <div className="px-6 pb-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B5D]">
+                  <BookOpen className="w-3.5 h-3.5 text-[#16A6A1]" /> Read Article
                 </div>
               </Link>
             ))}
@@ -866,19 +1095,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       </section>
 
       {/* 10. INFORMATIVE VIDEOS & PHOTO GALLERY */}
-      <section className="py-16 lg:py-22 bg-[#ECF5FB]">
+      <section className="py-16 lg:py-22 bg-[#F4F9FC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10">
           <div>
             <div className="flex items-center justify-between mb-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#118783]">
                   Patient Education
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#031B4E]">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#123B5D]">
                   Informative Videos
                 </h2>
               </div>
-              <Link to="/video-gallery" className="text-xs font-semibold text-[#0097B3] hover:underline">
+              <Link to="/video-gallery" className="text-xs font-semibold text-[#118783] hover:underline">
                 View All →
               </Link>
             </div>
@@ -889,17 +1118,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   to="/video-gallery"
                   className="card-modern rounded-2xl flex items-start gap-4 p-4 hover:-translate-y-0.5"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#ECF5FB] text-[#00B0D0] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#F4F9FC] text-[#16A6A1] flex items-center justify-center shrink-0">
                     <PlayCircle className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-[#0097B3]">
+                    <div className="text-[11px] font-semibold text-[#118783]">
                       {vid.topic} • {vid.duration}
                     </div>
-                    <h3 className="font-display text-sm sm:text-base font-bold text-[#031B4E] mt-0.5">
+                    <h3 className="font-display text-sm sm:text-base font-bold text-[#123B5D] mt-0.5">
                       {vid.title}
                     </h3>
-                    <p className="text-xs text-[#566593] mt-1 line-clamp-2">{vid.summary}</p>
+                    <p className="text-xs text-[#4E6274] mt-1 line-clamp-2">{vid.summary}</p>
                   </div>
                 </Link>
               ))}
@@ -909,14 +1138,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           <div>
             <div className="flex items-center justify-between mb-6">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#118783]">
                   Inside Infinity Clinics
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#031B4E]">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#123B5D]">
                   Photo Gallery
                 </h2>
               </div>
-              <Link to="/photo-gallery" className="text-xs font-semibold text-[#0097B3] hover:underline">
+              <Link to="/photo-gallery" className="text-xs font-semibold text-[#118783] hover:underline">
                 View More →
               </Link>
             </div>
@@ -937,10 +1166,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                     </div>
                   )}
                   <div className="p-3.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#00B0D0]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#16A6A1]">
                       {photo.tag}
                     </div>
-                    <div className="text-xs font-bold text-[#031B4E] mt-0.5 line-clamp-1">
+                    <div className="text-xs font-bold text-[#123B5D] mt-0.5 line-clamp-1">
                       {photo.title}
                     </div>
                   </div>
@@ -955,38 +1184,37 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       <section className="py-16 lg:py-22 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10">
-            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#F4F9FC] text-[#118783] text-xs font-bold uppercase tracking-wider">
               Patient Answers
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#031B4E] mt-2.5">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#123B5D] mt-2.5">
               Frequently Asked Questions
             </h2>
           </div>
 
           <div className="space-y-3">
-            {siteData.faqs.slice(0, 6).map((faq) => {
+            {(showAllFaqs ? siteData.faqs.slice(0, 10) : siteData.faqs.slice(0, 4)).map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div
                   key={faq.id}
-                  className="rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/45 overflow-hidden"
+                  className="rounded-2xl border border-[#DCE6EE] bg-[#F4F9FC]/45 overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqId(isOpen ? '' : faq.id)}
                     className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <span className="font-display text-sm sm:text-base font-bold text-[#031B4E]">
+                    <span className="font-display text-sm sm:text-base font-bold text-[#123B5D]">
                       {faq.question}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#00B0D0] shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
+                      className={`w-4 h-4 text-[#16A6A1] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''
+                        }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-sm text-[#566593] space-y-2.5 border-t border-[#E1EBF1] bg-white">
+                    <div className="px-6 pb-5 pt-1 text-sm text-[#4E6274] space-y-2.5 border-t border-[#DCE6EE] bg-white">
                       {faq.answer.map((p, i) => (
                         <p key={i} className="leading-relaxed">
                           {p}
@@ -1006,10 +1234,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             })}
           </div>
 
-          <div className="mt-8 text-center">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {siteData.faqs.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAllFaqs((p) => !p)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer"
+              >
+                {showAllFaqs ? 'Show Fewer FAQs' : `View More FAQs (${Math.min(siteData.faqs.length, 10) - 4} more)`}
+                <ChevronDown
+                  className={`w-4 h-4 text-[#16A6A1] transition-transform ${showAllFaqs ? 'rotate-180' : ''
+                    }`}
+                />
+              </button>
+            )}
             <Link
               to="/faq"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-sm font-semibold text-[#031B4E]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-xs font-semibold text-[#118783]"
             >
               Read All FAQs <ArrowRight className="w-4 h-4" />
             </Link>
@@ -1018,10 +1259,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       </section>
 
       {/* 12. CLINIC LOCATION MAP & QUICK NAVIGATION HUB */}
-      <section className="py-16 bg-[#031B4E] text-white">
+      <section className="py-16 bg-[#123B5D] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Embedded Google Map + Direct Navigation Actions */}
-          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-[#072668] border border-white/15 flex flex-col shadow-xl">
+          <div className="lg:col-span-6 rounded-3xl overflow-hidden bg-[#16466E] border border-white/15 flex flex-col shadow-xl">
             <div className="relative flex-1 min-h-[260px]">
               <iframe
                 title="Infinity Clinics Manewada Ring Road Nagpur Map"
@@ -1030,9 +1271,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 loading="lazy"
               />
             </div>
-            <div className="p-4 bg-[#051E54] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 bg-[#0D2C47] border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="text-xs text-white/90 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#16A6A1] shrink-0" />
                 <span>55, Omkar Nagar, Manewada Ring Road, Nagpur</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1040,7 +1281,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   href={`https://www.google.com/maps/dir/?api=1&destination=${DOCTOR_PROFILE.clinic.coordinates.lat},${DOCTOR_PROFILE.clinic.coordinates.lng}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold transition-colors"
                 >
                   <Navigation className="w-3.5 h-3.5" /> Get Directions
                 </a>
@@ -1059,7 +1300,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           {/* Right: Visit CTA + Quick Navigation Links */}
           <div className="lg:col-span-6 rounded-3xl bg-white/5 border border-white/15 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7CE8FC]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#7EE2DC]">
                 <MapPin className="w-3.5 h-3.5" /> Visit Infinity Clinics, Nagpur
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
@@ -1068,12 +1309,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               <p className="text-sm text-white/85 leading-relaxed">
                 {siteData.clinicAddress}
               </p>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#BAE6FD] font-semibold tabular-nums">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#CBEAE8] font-semibold tabular-nums">
                 <a href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-white">
-                  <Phone className="w-3.5 h-3.5 text-[#00B0D0]" /> {siteData.primaryPhone}
+                  <Phone className="w-3.5 h-3.5 text-[#16A6A1]" /> {siteData.primaryPhone}
                 </a>
                 <a href={`tel:${siteData.secondaryPhone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1.5 hover:text-white">
-                  <Phone className="w-3.5 h-3.5 text-[#00B0D0]" /> {siteData.secondaryPhone}
+                  <Phone className="w-3.5 h-3.5 text-[#16A6A1]" /> {siteData.secondaryPhone}
                 </a>
                 <a
                   href={`https://wa.me/${siteData.whatsappNumber}`}
@@ -1089,7 +1330,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 <button
                   type="button"
                   onClick={() => onOpenAppointment()}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer shadow-lg shadow-[#00B0D0]/25"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer shadow-lg shadow-[#16A6A1]/25"
                 >
                   <Calendar className="w-4 h-4" /> Book Appointment
                 </button>
@@ -1103,7 +1344,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
 
             <div className="pt-5 border-t border-white/15 space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#7CE8FC]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#7EE2DC]">
                 Quick Navigation
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1123,7 +1364,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   <Link
                     key={nav.to}
                     to={nav.to}
-                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#00B0D0] text-white text-xs font-medium transition-colors"
+                    className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#16A6A1] text-white text-xs font-medium transition-colors"
                   >
                     {nav.label}
                   </Link>
@@ -1133,6 +1374,54 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
         </div>
       </section>
+
+      {activeAchievement && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setActiveAchievement(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-3xl w-full overflow-hidden border border-[#DCE6EE] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 p-4 border-b border-[#DCE6EE]">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#123B5D]">
+                  {activeAchievement.title}
+                </h3>
+                <p className="text-xs text-[#4E6274]">{activeAchievement.subtitle}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveAchievement(null)}
+                aria-label="Close achievement preview"
+                className="p-2 rounded-full hover:bg-[#F4F9FC] text-[#123B5D] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-[#F4F9FC] p-3 flex items-center justify-center">
+              <img
+                src={activeAchievement.image}
+                alt={activeAchievement.title}
+                className="max-h-[65vh] w-auto object-contain rounded-lg"
+              />
+            </div>
+            <div className="p-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DCE6EE]">
+              <p className="text-xs text-[#4E6274] flex-1 min-w-[200px]">
+                {activeAchievement.description}
+              </p>
+              <Link
+                to="/certificates-awards"
+                onClick={() => setActiveAchievement(null)}
+                className="px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold shrink-0"
+              >
+                All Certificates &amp; Press
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

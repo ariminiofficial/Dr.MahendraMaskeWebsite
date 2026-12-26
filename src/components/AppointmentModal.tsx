@@ -128,11 +128,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#031B4E]/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#E1EBF1]">
-        <div className="bg-[#031B4E] text-white px-6 py-5 flex items-start justify-between gap-4 sticky top-0 z-10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#123B5D]/60 backdrop-blur-sm p-4">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#DCE6EE]">
+        <div className="bg-[#123B5D] text-white px-6 py-5 flex items-start justify-between gap-4 sticky top-0 z-10">
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-[#00B0D0] font-semibold">
+            <p className="text-[11px] uppercase tracking-wider text-[#16A6A1] font-semibold">
               Infinity Clinics • Nagpur
             </p>
             <h3 className="font-display text-xl font-bold mt-0.5">Make An Appointment</h3>
@@ -142,7 +142,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSaved((prev) => !prev)}
-                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#7CE8FC] cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#7EE2DC] cursor-pointer"
               >
                 {showSaved ? 'Booking Form' : `Saved (${savedAppointments.length})`}
               </button>
@@ -163,10 +163,10 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-display text-base font-bold text-[#031B4E]">
+                  <h4 className="font-display text-base font-bold text-[#123B5D]">
                     Saved Requests on This Device
                   </h4>
-                  <p className="text-[11px] text-[#566593]">
+                  <p className="text-[11px] text-[#4E6274]">
                     Saved privately on your device only.
                   </p>
                 </div>
@@ -185,13 +185,13 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 {savedAppointments.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3.5 rounded-2xl bg-[#ECF5FB]/70 border border-[#E1EBF1] text-xs space-y-1"
+                    className="p-3.5 rounded-2xl bg-[#F4F9FC]/70 border border-[#DCE6EE] text-xs space-y-1"
                   >
-                    <div className="flex items-center justify-between font-bold text-[#031B4E]">
+                    <div className="flex items-center justify-between font-bold text-[#123B5D]">
                       <span>{item.service}</span>
-                      <span className="text-[10px] font-normal text-[#566593]">{item.savedAt}</span>
+                      <span className="text-[10px] font-normal text-[#4E6274]">{item.savedAt}</span>
                     </div>
-                    <div className="text-[#566593]">
+                    <div className="text-[#4E6274]">
                       {item.name} • {item.preferredDate} • {item.timeSlot}
                     </div>
                   </div>
@@ -200,18 +200,18 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             </div>
           ) : submitted ? (
             <div className="text-center py-4 space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#ECF5FB] text-[#00B0D0] flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-[#F4F9FC] text-[#16A6A1] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h4 className="font-display text-xl font-bold text-[#031B4E]">
+              <h4 className="font-display text-xl font-bold text-[#123B5D]">
                 Appointment Request Ready
               </h4>
-              <p className="text-sm text-[#566593] leading-relaxed">
+              <p className="text-sm text-[#4E6274] leading-relaxed">
                 Confirm your <strong>{timeSlot}</strong> slot via WhatsApp or call the clinic desk
                 at{' '}
                 <a
                   href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
-                  className="font-semibold text-[#00B0D0]"
+                  className="font-semibold text-[#16A6A1]"
                 >
                   {siteData.primaryPhone}
                 </a>
@@ -232,7 +232,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 </a>
                 <a
                   href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] font-semibold text-sm"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-[#123B5D] font-semibold text-sm"
                 >
                   <Phone className="w-4 h-4" />
                   Call Clinic Now
@@ -243,7 +243,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Patient Name *
                   </label>
                   <input
@@ -252,11 +252,11 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/50 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Mobile Number *
                   </label>
                   <input
@@ -265,20 +265,20 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98XXXXXXXX"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/50 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Consultation / Test
                   </label>
                   <select
                     value={service}
                     onChange={(e) => setService(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/50 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                   >
                     {SERVICE_OPTIONS.map((opt) => (
                       <option key={opt} value={opt}>
@@ -288,7 +288,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Preferred Date
                   </label>
                   <input
@@ -296,14 +296,14 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                     min={new Date().toISOString().split('T')[0]}
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/50 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#031B4E] mb-1.5 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#00B0D0]" /> Preferred OPD / Diagnostic Slot
+                <label className="block text-xs font-semibold text-[#123B5D] mb-1.5 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#16A6A1]" /> Preferred OPD / Diagnostic Slot
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {TIME_SLOTS.map((slot) => (
@@ -313,8 +313,8 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                       onClick={() => setTimeSlot(slot)}
                       className={`px-3 py-2 rounded-xl text-[11px] font-semibold border text-left transition-all cursor-pointer ${
                         timeSlot === slot
-                          ? 'bg-[#031B4E] text-white border-[#031B4E]'
-                          : 'bg-[#ECF5FB]/50 text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                          ? 'bg-[#123B5D] text-white border-[#123B5D]'
+                          : 'bg-[#F4F9FC]/50 text-[#123B5D] border-[#DCE6EE] hover:border-[#16A6A1]'
                       }`}
                     >
                       {slot}
@@ -324,7 +324,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                   Symptoms or Notes (Optional)
                 </label>
                 <textarea
@@ -332,29 +332,29 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="E.g. chest discomfort, BP review, Echo/TMT..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/50 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                 />
               </div>
 
-              <label className="flex items-start gap-2.5 text-[11px] text-[#566593] leading-relaxed cursor-pointer">
+              <label className="flex items-start gap-2.5 text-[11px] text-[#4E6274] leading-relaxed cursor-pointer">
                 <input
                   required
                   type="checkbox"
                   checked={consentChecked}
                   onChange={(e) => setConsentChecked(e.target.checked)}
-                  className="mt-0.5 rounded border-[#D3E3EE] text-[#00B0D0] focus:ring-[#00B0D0]"
+                  className="mt-0.5 rounded border-[#CBD8E2] text-[#16A6A1] focus:ring-[#16A6A1]"
                 />
                 <span>
                   I consent to Infinity Clinics processing my details solely to schedule my
                   consultation under the{' '}
-                  <Link to="/privacy-policy" onClick={onClose} className="text-[#00B0D0] underline">
+                  <Link to="/privacy-policy" onClick={onClose} className="text-[#16A6A1] underline">
                     Privacy Policy
                   </Link>{' '}
                   (DPDP Act, 2023) &amp;{' '}
                   <Link
                     to="/terms-and-conditions"
                     onClick={onClose}
-                    className="text-[#00B0D0] underline"
+                    className="text-[#16A6A1] underline"
                   >
                     Terms
                   </Link>
@@ -366,7 +366,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
                 >
                   <Calendar className="w-4 h-4" />
                   {submitting ? 'Submitting...' : 'Book Appointment'}
@@ -375,7 +375,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   href={DOCTOR_PROFILE.social.ekaCare}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#E1EBF1] hover:bg-[#ECF5FB] text-[#031B4E] font-semibold text-sm"
+                  className="inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-[#123B5D] font-semibold text-sm"
                 >
                   Eka Care
                 </a>

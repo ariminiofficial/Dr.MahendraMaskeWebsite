@@ -46,7 +46,7 @@ export const App: React.FC = () => {
       <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollProgressBar />
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-white text-[#031B4E]">
+      <div className="min-h-screen flex flex-col bg-white text-[#123B5D]">
         <Navbar onOpenAppointment={openAppointment} />
         <main className="flex-1">
           <Routes>

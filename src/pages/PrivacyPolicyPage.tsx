@@ -19,13 +19,13 @@ export const PrivacyPolicyPage: React.FC = () => {
       <section className="py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Regulatory Summary Banner */}
-          <div className="rounded-2xl bg-[#ECF5FB]/80 border border-[#D3E3EE] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#F4F9FC]/80 border border-[#CBD8E2] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#118783]">
                 <ShieldCheck className="w-4 h-4" />
                 Indian Statutory Compliance
               </div>
-              <p className="text-xs sm:text-sm text-[#031B4E]/85">
+              <p className="text-xs sm:text-sm text-[#123B5D]/85">
                 Framed in accordance with the{' '}
                 <strong>Digital Personal Data Protection Act, 2023 (DPDP Act)</strong>,{' '}
                 <strong>Information Technology Act, 2000</strong>,{' '}
@@ -33,15 +33,15 @@ export const PrivacyPolicyPage: React.FC = () => {
                 <strong>NMC / IMC Medical Confidentiality Norms</strong>.
               </p>
             </div>
-            <div className="text-xs font-semibold text-[#031B4E] bg-white px-3.5 py-2 rounded-xl border border-[#E1EBF1] shrink-0">
+            <div className="text-xs font-semibold text-[#123B5D] bg-white px-3.5 py-2 rounded-xl border border-[#DCE6EE] shrink-0">
               Last Updated: {effectiveDate}
             </div>
           </div>
 
-          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-8 text-[#031B4E]/85 leading-relaxed text-sm sm:text-base">
+          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-8 text-[#123B5D]/85 leading-relaxed text-sm sm:text-base">
             {/* 1 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 1. Data Fiduciary &amp; Clinical Practice Identity
               </h2>
               <p>
@@ -58,7 +58,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 2 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 2. Personal Data &amp; Sensitive Personal Data (SPDI) We Collect
               </h2>
               <p>
@@ -98,7 +98,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 3 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 3. Purpose Limitation &amp; Lawful Basis (DPDP Act, 2023)
               </h2>
               <p>
@@ -117,7 +117,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 4 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 4. Medical Confidentiality &amp; Non-Disclosure
               </h2>
               <p>
@@ -136,7 +136,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 5 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 5. Children&apos;s &amp; Minor Patient Data (Section 9, DPDP Act, 2023)
               </h2>
               <p>
@@ -150,7 +150,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 6 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 6. Third-Party Platforms &amp; External Links
               </h2>
               <p>
@@ -165,7 +165,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 7 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 7. Data Security &amp; Retention Period
               </h2>
               <p>
@@ -181,7 +181,7 @@ export const PrivacyPolicyPage: React.FC = () => {
 
             {/* 8 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 8. Your Rights as a Data Principal (DPDP Act, 2023)
               </h2>
               <p>Subject to applicable Indian law, you have the right to:</p>
@@ -213,9 +213,9 @@ export const PrivacyPolicyPage: React.FC = () => {
             </section>
 
             {/* 9 */}
-            <section className="space-y-3 rounded-2xl bg-[#ECF5FB]/70 border border-[#D3E3EE] p-6">
-              <h2 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                <Lock className="w-5 h-5 text-[#00B0D0]" />
+            <section className="space-y-3 rounded-2xl bg-[#F4F9FC]/70 border border-[#CBD8E2] p-6">
+              <h2 className="font-display text-xl font-bold text-[#123B5D] flex items-center gap-2">
+                <Lock className="w-5 h-5 text-[#16A6A1]" />
                 9. Grievance Officer &amp; Data Protection Contact
               </h2>
               <p className="text-sm">
@@ -225,33 +225,33 @@ export const PrivacyPolicyPage: React.FC = () => {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm pt-1">
                 <div className="space-y-1">
-                  <div className="font-bold text-[#031B4E]">
+                  <div className="font-bold text-[#123B5D]">
                     Grievance Officer: {DOCTOR_PROFILE.name}
                   </div>
-                  <div className="text-xs text-[#566593]">
+                  <div className="text-xs text-[#4E6274]">
                     Director, {DOCTOR_PROFILE.clinic.name} (MMC Reg. No. {DOCTOR_PROFILE.mmcRegNo})
                   </div>
-                  <div className="flex items-start gap-2 text-xs text-[#566593] pt-1">
-                    <MapPin className="w-4 h-4 text-[#00B0D0] shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 text-xs text-[#4E6274] pt-1">
+                    <MapPin className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
                     <span>{DOCTOR_PROFILE.clinic.fullAddress}</span>
                   </div>
                 </div>
                 <div className="space-y-2 text-xs">
                   <a
                     href={`mailto:${DOCTOR_PROFILE.emails[0]}?subject=Privacy%20%2F%20DPDP%20Grievance`}
-                    className="flex items-center gap-2 font-semibold text-[#031B4E] hover:text-[#00B0D0]"
+                    className="flex items-center gap-2 font-semibold text-[#123B5D] hover:text-[#16A6A1]"
                   >
-                    <Mail className="w-4 h-4 text-[#00B0D0]" />
+                    <Mail className="w-4 h-4 text-[#16A6A1]" />
                     {DOCTOR_PROFILE.emails[0]}
                   </a>
                   <a
                     href={`tel:${DOCTOR_PROFILE.primaryPhone.replace(/\s+/g, '')}`}
-                    className="flex items-center gap-2 font-semibold text-[#031B4E] hover:text-[#00B0D0] tabular-nums"
+                    className="flex items-center gap-2 font-semibold text-[#123B5D] hover:text-[#16A6A1] tabular-nums"
                   >
-                    <Phone className="w-4 h-4 text-[#00B0D0]" />
+                    <Phone className="w-4 h-4 text-[#16A6A1]" />
                     {DOCTOR_PROFILE.primaryPhone}
                   </a>
-                  <div className="text-[#566593]">
+                  <div className="text-[#4E6274]">
                     Grievances are acknowledged promptly and resolved within the statutory timeline
                     (within 30 days).
                   </div>
@@ -269,11 +269,11 @@ export const PrivacyPolicyPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E1EBF1] flex flex-wrap gap-4 text-xs font-semibold">
-              <Link to="/terms-and-conditions" className="inline-flex items-center gap-1.5 text-[#00B0D0] hover:underline">
+            <div className="pt-2 border-t border-[#DCE6EE] flex flex-wrap gap-4 text-xs font-semibold">
+              <Link to="/terms-and-conditions" className="inline-flex items-center gap-1.5 text-[#16A6A1] hover:underline">
                 <FileText className="w-3.5 h-3.5" /> View Terms &amp; Conditions
               </Link>
-              <Link to="/disclaimer" className="inline-flex items-center gap-1.5 text-[#031B4E] hover:text-[#00B0D0]">
+              <Link to="/disclaimer" className="inline-flex items-center gap-1.5 text-[#123B5D] hover:text-[#16A6A1]">
                 <ShieldCheck className="w-3.5 h-3.5" /> View Medical &amp; Website Disclaimer
               </Link>
             </div>

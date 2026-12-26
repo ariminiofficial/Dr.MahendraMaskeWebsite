@@ -18,28 +18,28 @@ export const TermsConditionsPage: React.FC = () => {
 
       <section className="py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="rounded-2xl bg-[#ECF5FB]/80 border border-[#D3E3EE] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-[#F4F9FC]/80 border border-[#CBD8E2] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0097B3]">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#118783]">
                 <Scale className="w-4 h-4" />
                 Governing Framework (India)
               </div>
-              <p className="text-xs sm:text-sm text-[#031B4E]/85">
+              <p className="text-xs sm:text-sm text-[#123B5D]/85">
                 Subject to the <strong>Information Technology Act, 2000</strong>,{' '}
                 <strong>Telemedicine Practice Guidelines, 2020 (MoHFW)</strong>,{' '}
                 <strong>NMC / IMC Professional Conduct Regulations</strong>, and{' '}
                 <strong>Consumer Protection Act, 2019</strong>.
               </p>
             </div>
-            <div className="text-xs font-semibold text-[#031B4E] bg-white px-3.5 py-2 rounded-xl border border-[#E1EBF1] shrink-0">
+            <div className="text-xs font-semibold text-[#123B5D] bg-white px-3.5 py-2 rounded-xl border border-[#DCE6EE] shrink-0">
               Effective: {effectiveDate}
             </div>
           </div>
 
-          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-8 text-[#031B4E]/85 leading-relaxed text-sm sm:text-base">
+          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-8 text-[#123B5D]/85 leading-relaxed text-sm sm:text-base">
             {/* 1 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 1. Acceptance of Terms &amp; Practice Credentials
               </h2>
               <p>
@@ -48,11 +48,11 @@ export const TermsConditionsPage: React.FC = () => {
                 <strong>{DOCTOR_PROFILE.mmcRegNo}</strong>) and{' '}
                 <strong>{DOCTOR_PROFILE.clinic.name}</strong>, Nagpur, you agree to be bound by
                 these Terms &amp; Conditions, our{' '}
-                <Link to="/privacy-policy" className="text-[#00B0D0] font-semibold hover:underline">
+                <Link to="/privacy-policy" className="text-[#16A6A1] font-semibold hover:underline">
                   Privacy Policy
                 </Link>
                 , and our{' '}
-                <Link to="/disclaimer" className="text-[#00B0D0] font-semibold hover:underline">
+                <Link to="/disclaimer" className="text-[#16A6A1] font-semibold hover:underline">
                   Medical Disclaimer
                 </Link>
                 . If you do not agree with any part of these terms, please discontinue use of this
@@ -62,8 +62,8 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 2 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                <Stethoscope className="w-5 h-5 text-[#00B0D0]" />
+              <h2 className="font-display text-xl font-bold text-[#123B5D] flex items-center gap-2">
+                <Stethoscope className="w-5 h-5 text-[#16A6A1]" />
                 2. Educational Content &amp; No Automatic Doctor-Patient Relationship
               </h2>
               <p>
@@ -95,7 +95,7 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 4 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 4. Appointments, Telemedicine &amp; Statutory Medical Compliance
               </h2>
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
@@ -125,7 +125,7 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 5 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 5. Diagnostics, Interventional Procedures &amp; Fees
               </h2>
               <p>
@@ -141,7 +141,7 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 6 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 6. Acceptable Website Use &amp; IT Act, 2000 Compliance
               </h2>
               <p>
@@ -158,7 +158,7 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 7 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 7. Intellectual Property Rights
               </h2>
               <p>
@@ -173,7 +173,7 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 8 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-xl font-bold text-[#123B5D]">
                 8. Third-Party Services &amp; Limitation of Liability
               </h2>
               <p>
@@ -188,8 +188,8 @@ export const TermsConditionsPage: React.FC = () => {
 
             {/* 9 */}
             <section className="space-y-2.5">
-              <h2 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                <FileCheck2 className="w-5 h-5 text-[#00B0D0]" />
+              <h2 className="font-display text-xl font-bold text-[#123B5D] flex items-center gap-2">
+                <FileCheck2 className="w-5 h-5 text-[#16A6A1]" />
                 9. Governing Law, Amendments &amp; Jurisdiction
               </h2>
               <p>
@@ -201,11 +201,11 @@ export const TermsConditionsPage: React.FC = () => {
               </p>
             </section>
 
-            <div className="pt-3 border-t border-[#E1EBF1] flex flex-wrap gap-4 text-xs font-semibold">
-              <Link to="/privacy-policy" className="inline-flex items-center gap-1.5 text-[#00B0D0] hover:underline">
+            <div className="pt-3 border-t border-[#DCE6EE] flex flex-wrap gap-4 text-xs font-semibold">
+              <Link to="/privacy-policy" className="inline-flex items-center gap-1.5 text-[#16A6A1] hover:underline">
                 <Lock className="w-3.5 h-3.5" /> Read Privacy Policy
               </Link>
-              <Link to="/disclaimer" className="inline-flex items-center gap-1.5 text-[#031B4E] hover:text-[#00B0D0]">
+              <Link to="/disclaimer" className="inline-flex items-center gap-1.5 text-[#123B5D] hover:text-[#16A6A1]">
                 <ShieldAlert className="w-3.5 h-3.5" /> Read Medical Disclaimer
               </Link>
             </div>

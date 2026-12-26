@@ -24,7 +24,7 @@ export const DisclaimerPage: React.FC = () => {
       />
       <section className="py-14">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-5 text-[#031B4E]/85 leading-relaxed text-sm sm:text-base">
+          <div className="card-modern rounded-2xl p-7 sm:p-10 space-y-5 text-[#123B5D]/85 leading-relaxed text-sm sm:text-base">
             <div className="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3 text-xs sm:text-sm text-rose-900">
               <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
@@ -39,11 +39,11 @@ export const DisclaimerPage: React.FC = () => {
               <p key={idx}>{p}</p>
             ))}
 
-            <div className="pt-3 border-t border-[#E1EBF1] flex flex-wrap gap-4 text-xs font-semibold">
-              <Link to="/privacy-policy" className="inline-flex items-center gap-1.5 text-[#00B0D0] hover:underline">
+            <div className="pt-3 border-t border-[#DCE6EE] flex flex-wrap gap-4 text-xs font-semibold">
+              <Link to="/privacy-policy" className="inline-flex items-center gap-1.5 text-[#16A6A1] hover:underline">
                 <Lock className="w-3.5 h-3.5" /> Privacy Policy (DPDP Act, 2023)
               </Link>
-              <Link to="/terms-and-conditions" className="inline-flex items-center gap-1.5 text-[#031B4E] hover:text-[#00B0D0]">
+              <Link to="/terms-and-conditions" className="inline-flex items-center gap-1.5 text-[#123B5D] hover:text-[#16A6A1]">
                 <Scale className="w-3.5 h-3.5" /> Terms &amp; Conditions
               </Link>
             </div>

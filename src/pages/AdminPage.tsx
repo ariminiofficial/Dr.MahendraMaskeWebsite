@@ -1,24 +1,31 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  ArrowLeft,
   Calendar,
   CheckCircle2,
+  Clock,
   CloudUpload,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   FolderOpen,
   HelpCircle,
   Image as ImageIcon,
   KeyRound,
+  LayoutDashboard,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   Megaphone,
   MessageSquarePlus,
   Phone,
   Plus,
   ShieldAlert,
+  ShieldCheck,
   Star,
   Trash2,
   Upload,
@@ -54,8 +61,51 @@ import { PageHeader } from '../components/PageHeader';
 const ADMIN_PIN_KEY = 'infinity_admin_pin_v1';
 const ADMIN_SESSION_KEY = 'infinity_admin_unlocked_v1';
 const ADMIN_SESSION_PASS_KEY = 'infinity_admin_pass_v1';
+const ADMIN_LOGIN_GUARD_KEY = 'infinity_admin_login_guard_v1';
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_SHORT_MS = 60 * 1000; // 60 seconds after 5 failed attempts
+const LOCKOUT_LONG_MS = 5 * 60 * 1000; // 5 minutes after 8+ failed attempts
+const SESSION_IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15 minutes idle auto-logout
+const SESSION_WARNING_MS = 2 * 60 * 1000; // Show warning banner 2 minutes before expiry
+
+interface LoginGuardState {
+  attempts: number;
+  lockedUntil: number;
+}
+
+function readLoginGuard(): LoginGuardState {
+  try {
+    const raw = window.localStorage.getItem(ADMIN_LOGIN_GUARD_KEY);
+    if (!raw) return { attempts: 0, lockedUntil: 0 };
+    const parsed = JSON.parse(raw) as Partial<LoginGuardState>;
+    return {
+      attempts: typeof parsed.attempts === 'number' ? parsed.attempts : 0,
+      lockedUntil: typeof parsed.lockedUntil === 'number' ? parsed.lockedUntil : 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+}
+
+function writeLoginGuard(state: LoginGuardState): void {
+  try {
+    window.localStorage.setItem(ADMIN_LOGIN_GUARD_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+type AuthViewMode = 'login' | 'forgot' | 'recovery';
 
 type AdminTab =
+  | 'overview'
   | 'hero'
   | 'contact'
   | 'media'
@@ -88,6 +138,21 @@ export const AdminPage: React.FC = () => {
   const [adminEmail, setAdminEmail] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthViewMode>('login');
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryPassword, setRecoveryPassword] = useState('');
+  const [recoveryConfirm, setRecoveryConfirm] = useState('');
+  const [sendingRecovery, setSendingRecovery] = useState(false);
+  const [loginGuard, setLoginGuard] = useState<LoginGuardState>(() => readLoginGuard());
+  const [lockRemainingMs, setLockRemainingMs] = useState<number>(() =>
+    Math.max(0, readLoginGuard().lockedUntil - Date.now())
+  );
+  const [sessionRemainingMs, setSessionRemainingMs] = useState<number>(SESSION_IDLE_TIMEOUT_MS);
+  const lastActivityRef = useRef<number>(Date.now());
+  const lastTouchWriteRef = useRef<number>(0);
   const [checkingLogin, setCheckingLogin] = useState(false);
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [uploadingFileName, setUploadingFileName] = useState('');
@@ -127,6 +192,8 @@ export const AdminPage: React.FC = () => {
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
       if (isSupabaseAdmin(data.session)) {
+        lastActivityRef.current = Date.now();
+        setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
         setUnlocked(true);
         setAdminEmail(data.session?.user?.email || '');
         void loadSupabaseAdminData();
@@ -134,9 +201,18 @@ export const AdminPage: React.FC = () => {
     });
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setUnlocked(false);
+        setAuthMode('recovery');
+        setAuthNotice('Recovery link verified. Set your new admin password below.');
+        setPinError('');
+        return;
+      }
       if (isSupabaseAdmin(session)) {
+        lastActivityRef.current = Date.now();
+        setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
         setUnlocked(true);
         setAdminEmail(session?.user?.email || '');
       } else {
@@ -148,7 +224,26 @@ export const AdminPage: React.FC = () => {
       subscription.unsubscribe();
     };
   }, []);
-  const [activeTab, setActiveTab] = useState<AdminTab>('hero');
+
+  // Rate-limit countdown timer
+  useEffect(() => {
+    if (loginGuard.lockedUntil <= Date.now()) {
+      setLockRemainingMs(0);
+      return;
+    }
+    const tick = () => {
+      const rem = Math.max(0, loginGuard.lockedUntil - Date.now());
+      setLockRemainingMs(rem);
+      if (rem === 0) {
+        setPinError('');
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [loginGuard.lockedUntil]);
+
+  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [statusNotice, setStatusNotice] = useState('');
   const [newPin, setNewPin] = useState('');
   const [publishing, setPublishing] = useState(false);
@@ -212,12 +307,102 @@ export const AdminPage: React.FC = () => {
     }
   };
 
+  const recordFailedAttempt = () => {
+    const nextAttempts = loginGuard.attempts + 1;
+    let lockedUntil = 0;
+    if (nextAttempts >= 8) {
+      lockedUntil = Date.now() + LOCKOUT_LONG_MS;
+    } else if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
+      lockedUntil = Date.now() + LOCKOUT_SHORT_MS;
+    }
+    const nextState = { attempts: nextAttempts, lockedUntil };
+    setLoginGuard(nextState);
+    writeLoginGuard(nextState);
+    if (lockedUntil > Date.now()) {
+      setLockRemainingMs(lockedUntil - Date.now());
+    }
+    return nextState;
+  };
+
+  const resetLoginGuard = () => {
+    const cleared = { attempts: 0, lockedUntil: 0 };
+    setLoginGuard(cleared);
+    setLockRemainingMs(0);
+    writeLoginGuard(cleared);
+  };
+
+  const performLogout = useCallback(async (reason?: string) => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setUnlocked(false);
+    setPinInput('');
+    setSessionPassword('');
+    setAppointments([]);
+    setMediaFiles([]);
+    setAuthMode('login');
+    setActiveTab('overview');
+    setPinError('');
+    setAuthNotice(reason || 'You have been signed out safely.');
+    try {
+      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      window.sessionStorage.removeItem(ADMIN_SESSION_PASS_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const handleStaySignedIn = () => {
+    lastActivityRef.current = Date.now();
+    setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
+  };
+
+  // Auto-logout session timeout tracker
+  useEffect(() => {
+    if (!unlocked) return;
+    lastActivityRef.current = Date.now();
+    setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
+
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastTouchWriteRef.current > 2000) {
+        lastTouchWriteRef.current = now;
+        lastActivityRef.current = now;
+      }
+    };
+
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'] as const;
+    events.forEach((ev) => window.addEventListener(ev, onActivity, { passive: true }));
+
+    const timer = window.setInterval(() => {
+      const remaining = SESSION_IDLE_TIMEOUT_MS - (Date.now() - lastActivityRef.current);
+      if (remaining <= 0) {
+        setSessionRemainingMs(0);
+        void performLogout('Your session timed out after 15 minutes of inactivity.');
+      } else {
+        setSessionRemainingMs(remaining);
+      }
+    }, 1000);
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, onActivity));
+      window.clearInterval(timer);
+    };
+  }, [unlocked, performLogout]);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loginGuard.lockedUntil > Date.now()) {
+      setLockRemainingMs(loginGuard.lockedUntil - Date.now());
+      setPinError(`Too many failed attempts. Try again in ${formatCountdown(loginGuard.lockedUntil - Date.now())}.`);
+      return;
+    }
+
     const entered = pinInput.trim();
     if (!entered) return;
     setCheckingLogin(true);
     setPinError('');
+    setAuthNotice('');
 
     if (isSupabaseConfigured && supabase) {
       const email = adminEmail.trim();
@@ -232,7 +417,17 @@ export const AdminPage: React.FC = () => {
       });
       setCheckingLogin(false);
       if (error || !data.session) {
-        setPinError(error?.message || 'Invalid email or password.');
+        const nextGuard = recordFailedAttempt();
+        if (nextGuard.lockedUntil > Date.now()) {
+          setPinError(
+            `Too many failed attempts. Login locked for ${formatCountdown(nextGuard.lockedUntil - Date.now())}.`
+          );
+        } else {
+          const left = Math.max(0, MAX_FAILED_ATTEMPTS - nextGuard.attempts);
+          setPinError(
+            `${error?.message || 'Invalid email or password.'}${left <= 3 && left > 0 ? ` (${left} attempts remaining)` : ''}`
+          );
+        }
         return;
       }
       if (!isSupabaseAdmin(data.session)) {
@@ -240,6 +435,10 @@ export const AdminPage: React.FC = () => {
         setPinError('This account does not have admin permission (app_metadata.role = "admin").');
         return;
       }
+      resetLoginGuard();
+      lastActivityRef.current = Date.now();
+      setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
+      setActiveTab('overview');
       setUnlocked(true);
       void loadSupabaseAdminData();
       return;
@@ -252,6 +451,10 @@ export const AdminPage: React.FC = () => {
       workerCheck === 'ok' || (workerCheck === 'unavailable' && entered === storedPin);
 
     if (allowed) {
+      resetLoginGuard();
+      lastActivityRef.current = Date.now();
+      setSessionRemainingMs(SESSION_IDLE_TIMEOUT_MS);
+      setActiveTab('overview');
       setUnlocked(true);
       setSessionPassword(entered);
       setStoredPin(entered);
@@ -263,25 +466,86 @@ export const AdminPage: React.FC = () => {
         // Ignore
       }
     } else {
-      setPinError('Incorrect clinic passcode. Try again.');
+      const nextGuard = recordFailedAttempt();
+      if (nextGuard.lockedUntil > Date.now()) {
+        setPinError(
+          `Too many failed attempts. Login locked for ${formatCountdown(nextGuard.lockedUntil - Date.now())}.`
+        );
+      } else {
+        const left = Math.max(0, MAX_FAILED_ATTEMPTS - nextGuard.attempts);
+        setPinError(
+          `Incorrect clinic passcode.${left <= 3 && left > 0 ? ` ${left} attempt${left === 1 ? '' : 's'} remaining.` : ' Please try again.'}`
+        );
+      }
     }
   };
 
-  const handleLock = async () => {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetEmail = recoveryEmail.trim();
+    if (!targetEmail) {
+      setPinError('Please enter your admin email address.');
+      return;
     }
-    setUnlocked(false);
-    setPinInput('');
-    setSessionPassword('');
-    setAppointments([]);
-    setMediaFiles([]);
+    setPinError('');
+    setAuthNotice('');
+
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthNotice(
+        'Email password recovery requires Supabase Auth. In passcode mode, update the ADMIN_PASSWORD secret in your Cloudflare Worker dashboard.'
+      );
+      return;
+    }
+
+    setSendingRecovery(true);
     try {
-      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      window.sessionStorage.removeItem(ADMIN_SESSION_PASS_KEY);
-    } catch {
-      // Ignore
+      const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}admin`;
+      const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo });
+      if (error) {
+        setPinError(error.message || 'Could not send recovery email.');
+      } else {
+        setAuthNotice(
+          `Password recovery link sent to ${targetEmail}. Open the email and follow the link to reset your password.`
+        );
+      }
+    } catch (err) {
+      setPinError(err instanceof Error ? err.message : 'Could not send recovery email.');
+    } finally {
+      setSendingRecovery(false);
     }
+  };
+
+  const handleCompleteRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPinError('');
+    setAuthNotice('');
+    if (recoveryPassword.trim().length < 8) {
+      setPinError('New password must be at least 8 characters.');
+      return;
+    }
+    if (recoveryPassword !== recoveryConfirm) {
+      setPinError('Passwords do not match.');
+      return;
+    }
+    if (!supabase) return;
+    setSendingRecovery(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: recoveryPassword.trim() });
+      if (error) {
+        setPinError(error.message || 'Could not update password.');
+        return;
+      }
+      setRecoveryPassword('');
+      setRecoveryConfirm('');
+      setAuthMode('login');
+      setAuthNotice('Password updated successfully! Sign in with your new password.');
+    } finally {
+      setSendingRecovery(false);
+    }
+  };
+
+  const handleLock = () => {
+    void performLogout('Signed out of Clinic Admin Panel.');
   };
 
   const handleUpdatePin = async (e: React.FormEvent) => {
@@ -580,109 +844,312 @@ export const AdminPage: React.FC = () => {
   };
 
   if (!unlocked) {
+    const isLockedOut = lockRemainingMs > 0;
     return (
-      <div className="bg-white">
-        <PageHeader
-          eyebrow="Infinity Clinics Management"
-          title="Clinic Admin Panel"
-          subtitle="Manage Infinity Clinics website content, images, videos, reviews, and articles."
-          breadcrumbLabel="Admin Panel"
-        />
-
-        <section className="py-14">
-          <div className="max-w-md mx-auto px-4">
-            <form
-              onSubmit={handleLogin}
-              className="card-modern rounded-3xl p-7 sm:p-8 space-y-5 border border-[#E1EBF1]"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-[#031B4E] text-[#00B0D0] flex items-center justify-center">
-                <Lock className="w-6 h-6" />
+      <div className="min-h-[calc(100vh-120px)] bg-gradient-to-br from-[#F4F9FC] via-white to-[#E6F7F6]/60 flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-[390px] space-y-4">
+          <div className="card-modern rounded-2xl p-6 border border-[#DCE6EE] bg-white shadow-lg shadow-[#123B5D]/8">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-[#123B5D] text-[#16A6A1] flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
               </div>
-              <div>
-                <h2 className="font-display text-xl font-bold text-[#031B4E]">
-                  {isSupabaseConfigured ? 'Sign in to Clinic Admin' : 'Unlock Clinic Content Editor'}
-                </h2>
-                <p className="text-xs text-[#566593] mt-1 leading-relaxed">
-                  {isSupabaseConfigured
-                    ? 'Sign in with your Supabase admin email and password to manage website content, files, and appointments.'
-                    : 'Enter your clinic passcode to edit headings, announcement banners, reviews, FAQs, and articles.'}
+              <div className="min-w-0">
+                <h1 className="font-display text-lg font-bold text-[#123B5D] leading-tight">
+                  {authMode === 'forgot'
+                    ? 'Password Recovery'
+                    : authMode === 'recovery'
+                      ? 'Set New Password'
+                      : 'Clinic Admin Login'}
+                </h1>
+                <p className="text-xs text-[#4E6274] truncate">
+                  Infinity Clinics • Dr. Mahendra Maske
                 </p>
               </div>
+            </div>
 
-              {isSupabaseConfigured && (
+            {authNotice && (
+              <div className="mb-4 rounded-xl bg-[#E6F7F6] border border-[#16A6A1]/30 px-3.5 py-2.5 text-xs text-[#123B5D] leading-relaxed flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
+                <span>{authNotice}</span>
+              </div>
+            )}
+
+            {pinError && (
+              <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 leading-relaxed flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-[#E85D75] shrink-0 mt-0.5" />
+                <span>{pinError}</span>
+              </div>
+            )}
+
+            {authMode === 'login' && (
+              <form onSubmit={handleLogin} className="space-y-3.5">
+                {isSupabaseConfigured && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#123B5D] mb-1">
+                      Admin Email
+                    </label>
+                    <input
+                      required
+                      type="email"
+                      autoComplete="username"
+                      disabled={isLockedOut}
+                      value={adminEmail}
+                      onChange={(e) => setAdminEmail(e.target.value)}
+                      placeholder="admin@clinic.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/60 text-sm text-[#123B5D] focus:outline-none focus:bg-white focus:border-[#16A6A1] disabled:opacity-60"
+                    />
+                  </div>
+                )}
+
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1.5">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-[#123B5D]">
+                      {isSupabaseConfigured ? 'Password' : 'Admin Passcode'}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRecoveryEmail(adminEmail);
+                        setPinError('');
+                        setAuthNotice('');
+                        setAuthMode('forgot');
+                      }}
+                      className="text-[11px] font-semibold text-[#118783] hover:text-[#123B5D] cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      required
+                      type={showLoginPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      disabled={isLockedOut}
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      placeholder={isSupabaseConfigured ? 'Enter password' : 'Enter passcode'}
+                      className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/60 text-sm text-[#123B5D] focus:outline-none focus:bg-white focus:border-[#16A6A1] disabled:opacity-60"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((prev) => !prev)}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#4E6274] hover:text-[#123B5D] cursor-pointer"
+                    >
+                      {showLoginPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={checkingLogin || isLockedOut}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm cursor-pointer transition-colors shadow-sm"
+                >
+                  {isLockedOut ? (
+                    <>
+                      <Clock className="w-4 h-4" /> Locked ({formatCountdown(lockRemainingMs)})
+                    </>
+                  ) : checkingLogin ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Signing in...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4" /> Sign In
+                    </>
+                  )}
+                </button>
+
+                <div className="pt-2 border-t border-[#DCE6EE] flex items-center justify-between text-[11px] text-[#4E6274]">
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#16A6A1]" />
+                    Rate-limit protected
+                  </span>
+                  <span>15 min auto-logout</span>
+                </div>
+              </form>
+            )}
+
+            {authMode === 'forgot' && (
+              <form onSubmit={handleForgotPassword} className="space-y-3.5">
+                <p className="text-xs text-[#4E6274] leading-relaxed">
+                  {isSupabaseConfigured
+                    ? 'Enter your registered admin email and we will send a secure password recovery link.'
+                    : 'Supabase Auth is not enabled on this deployment. Enter your email to see recovery guidance.'}
+                </p>
+                <div>
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Admin Email
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#4E6274] absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      required
+                      type="email"
+                      value={recoveryEmail}
+                      onChange={(e) => setRecoveryEmail(e.target.value)}
+                      placeholder="admin@clinic.com"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/60 text-sm text-[#123B5D] focus:outline-none focus:bg-white focus:border-[#16A6A1]"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={sendingRecovery}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer transition-colors"
+                >
+                  {sendingRecovery ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="w-4 h-4" /> Send Recovery Link
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinError('');
+                    setAuthNotice('');
+                    setAuthMode('login');
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-xs font-semibold text-[#4E6274] hover:text-[#123B5D] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+                </button>
+              </form>
+            )}
+
+            {authMode === 'recovery' && (
+              <form onSubmit={handleCompleteRecovery} className="space-y-3.5">
+                <p className="text-xs text-[#4E6274]">
+                  Choose a strong new password (minimum 8 characters).
+                </p>
+                <div>
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      required
+                      minLength={8}
+                      type={showNewPassword ? 'text' : 'password'}
+                      value={recoveryPassword}
+                      onChange={(e) => setRecoveryPassword(e.target.value)}
+                      placeholder="New password"
+                      className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/60 text-sm text-[#123B5D] focus:outline-none focus:bg-white focus:border-[#16A6A1]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((p) => !p)}
+                      aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#4E6274] hover:text-[#123B5D] cursor-pointer"
+                    >
+                      {showNewPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
+                    Confirm New Password
                   </label>
                   <input
                     required
-                    type="email"
-                    value={adminEmail}
-                    onChange={(e) => setAdminEmail(e.target.value)}
-                    placeholder="admin@yourclinic.com"
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
+                    minLength={8}
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={recoveryConfirm}
+                    onChange={(e) => setRecoveryConfirm(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/60 text-sm text-[#123B5D] focus:outline-none focus:bg-white focus:border-[#16A6A1]"
                   />
                 </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-semibold text-[#031B4E] mb-1.5">
-                  {isSupabaseConfigured ? 'Password' : 'Admin Passcode'}
-                </label>
-                <input
-                  required
-                  type="password"
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  placeholder={isSupabaseConfigured ? 'Enter password' : 'Enter passcode'}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/50 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
-                />
-                {pinError && <p className="text-xs text-rose-600 mt-1.5 font-medium">{pinError}</p>}
-              </div>
-
-              <button
-                type="submit"
-                disabled={checkingLogin}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
-              >
-                {checkingLogin ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Checking...
-                  </>
-                ) : (
-                  <>
-                    <KeyRound className="w-4 h-4" /> Unlock Admin Panel
-                  </>
-                )}
-              </button>
-
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-[11px] text-amber-900 flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <span>
-                  <strong>Clinic Admin Access:</strong> Enter your clinic passcode to edit content
-                  and publish live updates.
-                </span>
-              </div>
-            </form>
+                <button
+                  type="submit"
+                  disabled={sendingRecovery}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
+                >
+                  {sendingRecovery ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Updating...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-4 h-4" /> Update Password
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
-        </section>
+
+          <div className="text-center">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4E6274] hover:text-[#123B5D]"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Return to Infinity Clinics Website
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
 
+  const newAppointmentsCount = appointments.filter((a) => a.status === 'new').length;
+  const sessionWarningActive = sessionRemainingMs <= SESSION_WARNING_MS;
+
   return (
-    <div className="bg-[#ECF5FB]/45 min-h-screen">
+    <div className="bg-[#F4F9FC] min-h-screen">
       <PageHeader
         eyebrow="Infinity Clinics Management"
         title="Clinic Admin Dashboard"
-        subtitle="Edit website content below and click Publish Live to update the public website for all visitors."
+        subtitle="Manage appointments, doctor & clinic content, media, reviews, articles, and security from one place."
         breadcrumbLabel="Admin Dashboard"
       />
 
-      <section className="py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          {/* Session Timeout Warning Banner */}
+          {sessionWarningActive && (
+            <div className="rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950 shadow-xs">
+              <div className="flex items-center gap-2 font-semibold">
+                <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>
+                  Auto-logout in <span className="tabular-nums font-bold">{formatCountdown(sessionRemainingMs)}</span> due to inactivity.
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleStaySignedIn}
+                  className="px-3.5 py-1.5 rounded-full bg-[#123B5D] text-white font-semibold cursor-pointer"
+                >
+                  Stay Signed In
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLock}
+                  className="px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-amber-900 font-semibold cursor-pointer"
+                >
+                  Logout Now
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Top Action Bar */}
-          <div className="bg-white rounded-2xl border border-[#E1EBF1] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="bg-white rounded-2xl border border-[#DCE6EE] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
@@ -698,14 +1165,30 @@ export const AdminPage: React.FC = () => {
                 />
                 {hasLocalOverrides ? 'Draft Edits (Click Publish Live)' : 'Synced with Live Website'}
               </span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium tabular-nums ${
+                  sessionWarningActive
+                    ? 'bg-amber-100 text-amber-900'
+                    : 'bg-[#F4F9FC] text-[#4E6274] border border-[#DCE6EE]'
+                }`}
+                title="Automatic logout timer resets on any activity"
+              >
+                <Clock className="w-3.5 h-3.5 text-[#16A6A1]" />
+                Session: {formatCountdown(sessionRemainingMs)}
+              </span>
+              {adminEmail && (
+                <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-full bg-[#F4F9FC] text-[11px] font-medium text-[#123B5D]">
+                  {adminEmail}
+                </span>
+              )}
               {isUploading && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECF5FB] text-xs font-semibold text-[#0097B3]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F9FC] text-xs font-semibold text-[#118783]">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   Uploading {uploadingFileName || 'file'}...
                 </span>
               )}
               {statusNotice && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0097B3]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#118783]">
                   <CheckCircle2 className="w-4 h-4" /> {statusNotice}
                 </span>
               )}
@@ -714,15 +1197,15 @@ export const AdminPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F4F9FC] hover:bg-[#123B5D] hover:text-white text-xs font-semibold text-[#123B5D] transition-colors"
               >
-                Preview Live Site <ExternalLink className="w-3.5 h-3.5" />
+                Preview Site <ExternalLink className="w-3.5 h-3.5" />
               </Link>
               <button
                 type="button"
                 disabled={publishing}
                 onClick={handlePublishLive}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shadow-sm"
               >
                 {publishing ? (
                   <>
@@ -737,9 +1220,9 @@ export const AdminPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLock}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#E1EBF1] hover:bg-rose-50 hover:text-rose-700 text-xs font-semibold text-[#566593] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#DCE6EE] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-semibold text-[#4E6274] cursor-pointer transition-colors"
               >
-                <LogOut className="w-3.5 h-3.5" /> Lock
+                <LogOut className="w-3.5 h-3.5" /> Logout
               </button>
             </div>
           </div>
@@ -772,6 +1255,7 @@ export const AdminPage: React.FC = () => {
           {/* Navigation Tabs */}
           <div className="flex flex-wrap gap-2">
             {[
+              { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
               { id: 'hero', label: 'Hero & Notice Banner', icon: Megaphone },
               { id: 'contact', label: 'Clinic Info & Stats', icon: Phone },
               {
@@ -791,7 +1275,7 @@ export const AdminPage: React.FC = () => {
               { id: 'reviews', label: `Reviews (${siteData.reviews.length})`, icon: Star },
               { id: 'articles', label: `Articles (${siteData.articles.length})`, icon: FileText },
               { id: 'faqs', label: `FAQs (${siteData.faqs.length})`, icon: HelpCircle },
-              { id: 'password', label: 'Change Password', icon: KeyRound },
+              { id: 'password', label: 'Security & Password', icon: KeyRound },
             ].map((tab) => {
               const Icon = tab.icon;
               return (
@@ -801,8 +1285,8 @@ export const AdminPage: React.FC = () => {
                   onClick={() => setActiveTab(tab.id as AdminTab)}
                   className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-semibold border cursor-pointer transition-all ${
                     activeTab === tab.id
-                      ? 'bg-[#031B4E] text-white border-[#031B4E] shadow-sm'
-                      : 'bg-white text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0]'
+                      ? 'bg-[#123B5D] text-white border-[#123B5D] shadow-sm'
+                      : 'bg-white text-[#123B5D] border-[#DCE6EE] hover:border-[#16A6A1]'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -812,16 +1296,267 @@ export const AdminPage: React.FC = () => {
             })}
           </div>
 
+          {/* TAB 0: DASHBOARD OVERVIEW */}
+          {activeTab === 'overview' && (
+            <div className="space-y-6">
+              {/* KPI Summary Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                {isSupabaseConfigured && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('appointments')}
+                    className="card-modern rounded-2xl p-5 text-left cursor-pointer hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="w-9 h-9 rounded-xl bg-[#E6F7F6] text-[#16A6A1] flex items-center justify-center">
+                        <Calendar className="w-4.5 h-4.5" />
+                      </span>
+                      {newAppointmentsCount > 0 && (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E85D75]/15 text-[#E85D75]">
+                          {newAppointmentsCount} new
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-display text-2xl font-bold text-[#123B5D] tabular-nums">
+                      {appointments.length}
+                    </div>
+                    <div className="text-xs font-medium text-[#4E6274] mt-0.5">Appointments</div>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('reviews')}
+                  className="card-modern rounded-2xl p-5 text-left cursor-pointer hover:-translate-y-0.5"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center mb-3">
+                    <Star className="w-4.5 h-4.5" />
+                  </div>
+                  <div className="font-display text-2xl font-bold text-[#123B5D] tabular-nums">
+                    {siteData.reviews.length}
+                  </div>
+                  <div className="text-xs font-medium text-[#4E6274] mt-0.5">Patient Reviews</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('articles')}
+                  className="card-modern rounded-2xl p-5 text-left cursor-pointer hover:-translate-y-0.5"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-[#F4F9FC] text-[#123B5D] flex items-center justify-center mb-3">
+                    <FileText className="w-4.5 h-4.5" />
+                  </div>
+                  <div className="font-display text-2xl font-bold text-[#123B5D] tabular-nums">
+                    {siteData.articles.length}
+                  </div>
+                  <div className="text-xs font-medium text-[#4E6274] mt-0.5">Articles & Guides</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('media')}
+                  className="card-modern rounded-2xl p-5 text-left cursor-pointer hover:-translate-y-0.5"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-[#E6F7F6] text-[#118783] flex items-center justify-center mb-3">
+                    <ImageIcon className="w-4.5 h-4.5" />
+                  </div>
+                  <div className="font-display text-2xl font-bold text-[#123B5D] tabular-nums">
+                    {siteData.photos.length + siteData.videos.length}
+                  </div>
+                  <div className="text-xs font-medium text-[#4E6274] mt-0.5">Photos & Videos</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('faqs')}
+                  className="card-modern rounded-2xl p-5 text-left cursor-pointer hover:-translate-y-0.5"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-[#E85D75]/10 text-[#E85D75] flex items-center justify-center mb-3">
+                    <HelpCircle className="w-4.5 h-4.5" />
+                  </div>
+                  <div className="font-display text-2xl font-bold text-[#123B5D] tabular-nums">
+                    {siteData.faqs.length}
+                  </div>
+                  <div className="text-xs font-medium text-[#4E6274] mt-0.5">Published FAQs</div>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Quick Actions */}
+                <div className="lg:col-span-7 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-[#123B5D]">
+                      Quick Actions
+                    </h2>
+                    <p className="text-xs text-[#4E6274]">
+                      Jump straight into common clinic website updates.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      {
+                        tab: 'hero' as AdminTab,
+                        title: 'Update Hero & Banner',
+                        desc: 'Edit announcement bar & intro',
+                        icon: Megaphone,
+                      },
+                      {
+                        tab: 'contact' as AdminTab,
+                        title: 'Clinic Info & Timings',
+                        desc: 'Phone, WhatsApp, address & stats',
+                        icon: Phone,
+                      },
+                      {
+                        tab: 'media' as AdminTab,
+                        title: 'Upload Photos & Files',
+                        desc: 'Doctor portrait, gallery & PDFs',
+                        icon: Upload,
+                      },
+                      {
+                        tab: 'articles' as AdminTab,
+                        title: 'Publish Heart Article',
+                        desc: 'Blog, news or case of the month',
+                        icon: FileText,
+                      },
+                      {
+                        tab: 'reviews' as AdminTab,
+                        title: 'Add Patient Review',
+                        desc: 'Feature Google reviews on Home',
+                        icon: Star,
+                      },
+                      {
+                        tab: 'password' as AdminTab,
+                        title: 'Password & Security',
+                        desc: 'Update admin password & check guard',
+                        icon: KeyRound,
+                      },
+                    ].map((action) => {
+                      const Icon = action.icon;
+                      return (
+                        <button
+                          key={action.title}
+                          type="button"
+                          onClick={() => setActiveTab(action.tab)}
+                          className="flex items-start gap-3 p-4 rounded-2xl border border-[#DCE6EE] bg-[#F4F9FC]/50 hover:bg-white hover:border-[#16A6A1] text-left transition-all cursor-pointer"
+                        >
+                          <div className="w-9 h-9 rounded-xl bg-white border border-[#DCE6EE] text-[#16A6A1] flex items-center justify-center shrink-0">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <div className="font-display font-bold text-sm text-[#123B5D]">
+                              {action.title}
+                            </div>
+                            <div className="text-xs text-[#4E6274] mt-0.5">{action.desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Security & Recent Activity */}
+                <div className="lg:col-span-5 space-y-5">
+                  <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4">
+                    <div className="flex items-center gap-2.5">
+                      <ShieldCheck className="w-5 h-5 text-[#16A6A1]" />
+                      <h2 className="font-display text-lg font-bold text-[#123B5D]">
+                        Security & Session Status
+                      </h2>
+                    </div>
+                    <ul className="space-y-2.5 text-xs text-[#4E6274]">
+                      <li className="flex items-center justify-between py-2 border-b border-[#DCE6EE]/70">
+                        <span>Authentication Mode</span>
+                        <strong className="text-[#123B5D]">
+                          {isSupabaseConfigured ? 'Supabase Auth (Admin)' : 'Passcode / Worker'}
+                        </strong>
+                      </li>
+                      <li className="flex items-center justify-between py-2 border-b border-[#DCE6EE]/70">
+                        <span>Login Rate Limiting</span>
+                        <strong className="text-emerald-700">Active (5 attempts / lockout)</strong>
+                      </li>
+                      <li className="flex items-center justify-between py-2 border-b border-[#DCE6EE]/70">
+                        <span>Idle Auto-Logout</span>
+                        <strong className="text-[#123B5D] tabular-nums">
+                          {formatCountdown(sessionRemainingMs)} left
+                        </strong>
+                      </li>
+                      <li className="flex items-center justify-between py-2">
+                        <span>Website Content State</span>
+                        <strong className={hasLocalOverrides ? 'text-amber-700' : 'text-emerald-700'}>
+                          {hasLocalOverrides ? 'Unpublished Draft' : 'Live & Synced'}
+                        </strong>
+                      </li>
+                    </ul>
+                  </div>
+
+                  {isSupabaseConfigured && (
+                    <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display font-bold text-base text-[#123B5D]">
+                          Recent Appointments
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('appointments')}
+                          className="text-xs font-semibold text-[#118783] hover:underline cursor-pointer"
+                        >
+                          View all →
+                        </button>
+                      </div>
+                      {loadingAdminData ? (
+                        <div className="text-xs text-[#4E6274] flex items-center gap-2 py-2">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading appointments...
+                        </div>
+                      ) : appointments.length === 0 ? (
+                        <p className="text-xs text-[#4E6274] py-2">
+                          No appointment requests yet.
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-[#DCE6EE]/70">
+                          {appointments.slice(0, 4).map((appt) => (
+                            <div key={appt.id} className="py-2.5 flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-[#123B5D] truncate">
+                                  {appt.patient_name}
+                                </div>
+                                <div className="text-[11px] text-[#4E6274] truncate">
+                                  {appt.service} • {appt.phone}
+                                </div>
+                              </div>
+                              <span
+                                className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                                  appt.status === 'new'
+                                    ? 'bg-[#E85D75]/15 text-[#E85D75]'
+                                    : appt.status === 'confirmed'
+                                      ? 'bg-[#E6F7F6] text-[#118783]'
+                                      : appt.status === 'completed'
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-slate-100 text-slate-600'
+                                }`}
+                              >
+                                {appt.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* TAB 1: HERO & ANNOUNCEMENT BANNER */}
           {activeTab === 'hero' && (
-            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-6">
-              <div className="p-4 rounded-2xl bg-[#ECF5FB]/70 border border-[#D3E3EE] space-y-3">
+            <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-6">
+              <div className="p-4 rounded-2xl bg-[#F4F9FC]/70 border border-[#CBD8E2] space-y-3">
                 <label className="flex items-center justify-between gap-4 cursor-pointer">
                   <div>
-                    <div className="font-display font-bold text-sm text-[#031B4E]">
+                    <div className="font-display font-bold text-sm text-[#123B5D]">
                       Live Top Announcement Banner
                     </div>
-                    <div className="text-xs text-[#566593]">
+                    <div className="text-xs text-[#4E6274]">
                       Display a clinic notice (e.g., holiday timings, health camp, or echo slot
                       updates) above the hero section.
                     </div>
@@ -835,7 +1570,7 @@ export const AdminPage: React.FC = () => {
                         announcementEnabled: e.target.checked,
                       }))
                     }
-                    className="w-5 h-5 accent-[#00B0D0]"
+                    className="w-5 h-5 accent-[#16A6A1]"
                   />
                 </label>
                 <input
@@ -845,13 +1580,13 @@ export const AdminPage: React.FC = () => {
                     updateSiteData((prev) => ({ ...prev, announcementText: e.target.value }))
                   }
                   placeholder="Enter banner message..."
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-white text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-white text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Hero Badge Text
                   </label>
                   <input
@@ -860,11 +1595,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, heroBadge: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Doctor Display Name
                   </label>
                   <input
@@ -873,14 +1608,14 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, doctorName: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Hero H1 Prefix
                   </label>
                   <input
@@ -889,11 +1624,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, heroTitlePrefix: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Hero H1 Highlight (Cyan)
                   </label>
                   <input
@@ -902,11 +1637,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, heroTitleHighlight: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Hero H1 Suffix
                   </label>
                   <input
@@ -915,14 +1650,14 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, heroTitleSuffix: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Medical Qualifications
                   </label>
                   <input
@@ -931,11 +1666,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, credentials: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Clinical Title
                   </label>
                   <input
@@ -944,20 +1679,20 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, title: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                   Doctor Intro Paragraph
                 </label>
                 <textarea
                   rows={3}
                   value={siteData.intro}
                   onChange={(e) => updateSiteData((prev) => ({ ...prev, intro: e.target.value }))}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
               </div>
             </div>
@@ -965,10 +1700,10 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB 2: CLINIC INFO & STATS */}
           {activeTab === 'contact' && (
-            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-6">
+            <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Primary Appointment Phone
                   </label>
                   <input
@@ -977,11 +1712,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, primaryPhone: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Secondary Phone
                   </label>
                   <input
@@ -990,11 +1725,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, secondaryPhone: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     WhatsApp Number (Country code, no +)
                   </label>
                   <input
@@ -1003,11 +1738,11 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, whatsappNumber: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                  <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                     Primary Contact Email
                   </label>
                   <input
@@ -1016,13 +1751,13 @@ export const AdminPage: React.FC = () => {
                     onChange={(e) =>
                       updateSiteData((prev) => ({ ...prev, primaryEmail: e.target.value }))
                     }
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#031B4E] mb-1">
+                <label className="block text-xs font-semibold text-[#123B5D] mb-1">
                   Clinic Address
                 </label>
                 <input
@@ -1031,19 +1766,19 @@ export const AdminPage: React.FC = () => {
                   onChange={(e) =>
                     updateSiteData((prev) => ({ ...prev, clinicAddress: e.target.value }))
                   }
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-[#E1EBF1]">
-                <h3 className="font-display font-bold text-base text-[#031B4E]">
+              <div className="space-y-3 pt-2 border-t border-[#DCE6EE]">
+                <h3 className="font-display font-bold text-base text-[#123B5D]">
                   Key Clinical Stats Band
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {siteData.stats.map((stat, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-2xl bg-[#ECF5FB]/50 border border-[#E1EBF1] space-y-2.5"
+                      className="p-4 rounded-2xl bg-[#F4F9FC]/50 border border-[#DCE6EE] space-y-2.5"
                     >
                       <div className="grid grid-cols-3 gap-2">
                         <input
@@ -1057,7 +1792,7 @@ export const AdminPage: React.FC = () => {
                             })
                           }
                           placeholder="500+"
-                          className="px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-sm font-bold"
+                          className="px-3 py-2 rounded-xl border border-[#DCE6EE] bg-white text-sm font-bold"
                         />
                         <input
                           type="text"
@@ -1070,7 +1805,7 @@ export const AdminPage: React.FC = () => {
                             })
                           }
                           placeholder="Label"
-                          className="col-span-2 px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-sm"
+                          className="col-span-2 px-3 py-2 rounded-xl border border-[#DCE6EE] bg-white text-sm"
                         />
                       </div>
                       <input
@@ -1083,7 +1818,7 @@ export const AdminPage: React.FC = () => {
                             return { ...prev, stats: nextStats };
                           })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[#E1EBF1] bg-white text-xs text-[#566593]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#DCE6EE] bg-white text-xs text-[#4E6274]"
                       />
                     </div>
                   ))}
@@ -1096,34 +1831,34 @@ export const AdminPage: React.FC = () => {
           {activeTab === 'media' && (
             <div className="space-y-6">
               {/* Doctor Portrait Updater */}
-              <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6">
+              <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 flex flex-col md:flex-row md:items-center gap-6">
                 <div className="relative w-28 h-28 shrink-0">
                   <img
                     src={siteData.doctorPhoto}
                     alt={siteData.doctorName}
-                    className={`w-28 h-28 rounded-2xl object-cover object-top border border-[#E1EBF1] ${
+                    className={`w-28 h-28 rounded-2xl object-cover object-top border border-[#DCE6EE] ${
                       uploadingTarget === 'doctor' ? 'opacity-50' : ''
                     }`}
                   />
                   {uploadingTarget === 'doctor' && (
-                    <div className="absolute inset-0 rounded-2xl bg-[#031B4E]/45 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-2xl bg-[#123B5D]/45 flex items-center justify-center">
                       <Loader2 className="w-6 h-6 text-white animate-spin" />
                     </div>
                   )}
                 </div>
                 <div className="flex-1 space-y-3">
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#031B4E]">
+                    <h3 className="font-display text-lg font-bold text-[#123B5D]">
                       Doctor Profile &amp; Hero Photo
                     </h3>
-                    <p className="text-xs text-[#566593]">
+                    <p className="text-xs text-[#4E6274]">
                       Upload a photo from your device or paste an image link, then click Publish
                       Live.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
                     <label
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold ${
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold ${
                         uploadingTarget === 'doctor'
                           ? 'opacity-70 cursor-wait pointer-events-none'
                           : 'cursor-pointer'
@@ -1154,7 +1889,7 @@ export const AdminPage: React.FC = () => {
                           doctorPhoto: DOCTOR_PROFILE.photoPath,
                         }))
                       }
-                      className="px-4 py-2 rounded-full border border-[#E1EBF1] text-xs font-semibold text-[#031B4E] hover:bg-[#ECF5FB] cursor-pointer"
+                      className="px-4 py-2 rounded-full border border-[#DCE6EE] text-xs font-semibold text-[#123B5D] hover:bg-[#F4F9FC] cursor-pointer"
                     >
                       Restore Original Photo
                     </button>
@@ -1166,7 +1901,7 @@ export const AdminPage: React.FC = () => {
                       updateSiteData((prev) => ({ ...prev, doctorPhoto: e.target.value }))
                     }
                     placeholder="Or paste image URL..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                   />
                 </div>
               </div>
@@ -1175,15 +1910,15 @@ export const AdminPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <form
                   onSubmit={handleAddPhoto}
-                  className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                  className="lg:col-span-5 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4 h-fit"
                 >
-                  <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                    <ImageIcon className="w-5 h-5 text-[#00B0D0]" /> Add Gallery Photo
+                  <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-[#16A6A1]" /> Add Gallery Photo
                   </h3>
                   <select
                     value={photoCategory}
                     onChange={(e) => setPhotoCategory(e.target.value as GalleryItem['category'])}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   >
                     <option value="Clinic & Diagnostics">Clinic &amp; Diagnostics</option>
                     <option value="Patient Care">Patient Care</option>
@@ -1196,14 +1931,14 @@ export const AdminPage: React.FC = () => {
                       value={photoTitle}
                       onChange={(e) => setPhotoTitle(e.target.value)}
                       placeholder="Photo title"
-                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                     />
                     <input
                       type="text"
                       value={photoTag}
                       onChange={(e) => setPhotoTag(e.target.value)}
                       placeholder="Tag (e.g. Echo Suite)"
-                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                     />
                   </div>
                   <input
@@ -1211,11 +1946,11 @@ export const AdminPage: React.FC = () => {
                     value={photoCaption}
                     onChange={(e) => setPhotoCaption(e.target.value)}
                     placeholder="Short caption..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <div className="space-y-2">
                     <label
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] transition-colors ${
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F4F9FC] hover:bg-[#123B5D] hover:text-white text-xs font-semibold text-[#123B5D] transition-colors ${
                         uploadingTarget === 'gallery'
                           ? 'opacity-70 cursor-wait pointer-events-none'
                           : 'cursor-pointer'
@@ -1251,12 +1986,12 @@ export const AdminPage: React.FC = () => {
                       value={photoUrl}
                       onChange={(e) => setPhotoUrl(e.target.value)}
                       placeholder="Or paste Image URL..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer"
                   >
                     <Plus className="w-4 h-4" /> Add Photo to Gallery
                   </button>
@@ -1266,7 +2001,7 @@ export const AdminPage: React.FC = () => {
                   {siteData.photos.map((photo) => (
                     <div
                       key={photo.id}
-                      className="bg-white rounded-2xl border border-[#E1EBF1] overflow-hidden flex flex-col justify-between"
+                      className="bg-white rounded-2xl border border-[#DCE6EE] overflow-hidden flex flex-col justify-between"
                     >
                       {photo.image && (
                         <img
@@ -1277,10 +2012,10 @@ export const AdminPage: React.FC = () => {
                       )}
                       <div className="p-4 flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <span className="text-[10px] font-bold uppercase text-[#0097B3]">
+                          <span className="text-[10px] font-bold uppercase text-[#118783]">
                             {photo.tag} • {photo.category}
                           </span>
-                          <div className="font-display font-bold text-xs text-[#031B4E] line-clamp-1">
+                          <div className="font-display font-bold text-xs text-[#123B5D] line-clamp-1">
                             {photo.title}
                           </div>
                         </div>
@@ -1307,10 +2042,10 @@ export const AdminPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <form
                   onSubmit={handleAddVideo}
-                  className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                  className="lg:col-span-5 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4 h-fit"
                 >
-                  <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                    <Video className="w-5 h-5 text-[#00B0D0]" /> Add Patient Education Video
+                  <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                    <Video className="w-5 h-5 text-[#16A6A1]" /> Add Patient Education Video
                   </h3>
                   <input
                     required
@@ -1318,7 +2053,7 @@ export const AdminPage: React.FC = () => {
                     value={vidTitle}
                     onChange={(e) => setVidTitle(e.target.value)}
                     placeholder="Video title"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <input
@@ -1326,14 +2061,14 @@ export const AdminPage: React.FC = () => {
                       value={vidTopic}
                       onChange={(e) => setVidTopic(e.target.value)}
                       placeholder="Topic (e.g. Echo)"
-                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                     />
                     <input
                       type="text"
                       value={vidDuration}
                       onChange={(e) => setVidDuration(e.target.value)}
                       placeholder="Duration (04:30)"
-                      className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                      className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                     />
                   </div>
                   <input
@@ -1341,7 +2076,7 @@ export const AdminPage: React.FC = () => {
                     value={vidUrl}
                     onChange={(e) => setVidUrl(e.target.value)}
                     placeholder="YouTube, Vimeo, or .mp4 URL (recommended)"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <textarea
                     required
@@ -1349,18 +2084,18 @@ export const AdminPage: React.FC = () => {
                     value={vidSummary}
                     onChange={(e) => setVidSummary(e.target.value)}
                     placeholder="Short video description..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <textarea
                     rows={2}
                     value={vidHighlights}
                     onChange={(e) => setVidHighlights(e.target.value)}
                     placeholder="Key bullet highlights (one per line)..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer"
                   >
                     <Plus className="w-4 h-4" /> Add Video
                   </button>
@@ -1370,14 +2105,14 @@ export const AdminPage: React.FC = () => {
                   {siteData.videos.map((vid) => (
                     <div
                       key={vid.id}
-                      className="bg-white rounded-2xl border border-[#E1EBF1] p-5 space-y-2.5"
+                      className="bg-white rounded-2xl border border-[#DCE6EE] p-5 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-[#0097B3]">
+                          <span className="text-[10px] font-bold uppercase text-[#118783]">
                             {vid.topic} • {vid.duration}
                           </span>
-                          <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                          <h4 className="font-display font-bold text-sm text-[#123B5D]">
                             {vid.title}
                           </h4>
                         </div>
@@ -1407,7 +2142,7 @@ export const AdminPage: React.FC = () => {
                           }))
                         }
                         placeholder="Paste YouTube / Vimeo / .mp4 link for this video..."
-                        className="w-full px-3 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                        className="w-full px-3 py-2 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                       />
                     </div>
                   ))}
@@ -1415,14 +2150,14 @@ export const AdminPage: React.FC = () => {
               </div>
               {/* Supabase Storage: Uploaded Images & Small Files Manager */}
               {isSupabaseConfigured && (
-                <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-4">
+                <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                        <FolderOpen className="w-5 h-5 text-[#00B0D0]" /> Uploaded Files &amp;
+                      <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                        <FolderOpen className="w-5 h-5 text-[#16A6A1]" /> Uploaded Files &amp;
                         Small Documents (Supabase Storage)
                       </h3>
-                      <p className="text-xs text-[#566593] mt-0.5">
+                      <p className="text-xs text-[#4E6274] mt-0.5">
                         Upload images (JPG, PNG, WebP, GIF) or small files (PDF, TXT) up to 10 MB
                         into bucket <code>clinic-media</code>.
                       </p>
@@ -1433,10 +2168,10 @@ export const AdminPage: React.FC = () => {
                         value={fileTitleInput}
                         onChange={(e) => setFileTitleInput(e.target.value)}
                         placeholder="Optional label / title"
-                        className="px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                        className="px-3.5 py-2 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                       />
                       <label
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold ${
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold ${
                           uploadingTarget === 'document'
                             ? 'opacity-70 cursor-wait pointer-events-none'
                             : 'cursor-pointer'
@@ -1463,9 +2198,9 @@ export const AdminPage: React.FC = () => {
                   </div>
 
                   {loadingAdminData ? (
-                    <p className="text-xs text-[#566593]">Loading uploaded files...</p>
+                    <p className="text-xs text-[#4E6274]">Loading uploaded files...</p>
                   ) : mediaFiles.length === 0 ? (
-                    <p className="text-xs text-[#566593] bg-[#ECF5FB]/50 rounded-2xl p-4">
+                    <p className="text-xs text-[#4E6274] bg-[#F4F9FC]/50 rounded-2xl p-4">
                       No files uploaded to Supabase Storage yet.
                     </p>
                   ) : (
@@ -1473,24 +2208,24 @@ export const AdminPage: React.FC = () => {
                       {mediaFiles.map((file) => (
                         <div
                           key={file.id}
-                          className="rounded-2xl border border-[#E1EBF1] bg-[#ECF5FB]/30 p-3.5 flex items-center gap-3"
+                          className="rounded-2xl border border-[#DCE6EE] bg-[#F4F9FC]/30 p-3.5 flex items-center gap-3"
                         >
                           {file.category === 'image' ? (
                             <img
                               src={file.public_url}
                               alt={file.title}
-                              className="w-12 h-12 rounded-xl object-cover border border-[#E1EBF1] shrink-0"
+                              className="w-12 h-12 rounded-xl object-cover border border-[#DCE6EE] shrink-0"
                             />
                           ) : (
-                            <div className="w-12 h-12 rounded-xl bg-[#031B4E] text-[#7CE8FC] flex items-center justify-center shrink-0">
+                            <div className="w-12 h-12 rounded-xl bg-[#123B5D] text-[#7EE2DC] flex items-center justify-center shrink-0">
                               <FileText className="w-5 h-5" />
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <div className="font-display font-bold text-xs text-[#031B4E] truncate">
+                            <div className="font-display font-bold text-xs text-[#123B5D] truncate">
                               {file.title}
                             </div>
-                            <div className="text-[11px] text-[#566593]">
+                            <div className="text-[11px] text-[#4E6274]">
                               {file.mime_type} • {formatBytes(file.size_bytes)}
                             </div>
                           </div>
@@ -1502,7 +2237,7 @@ export const AdminPage: React.FC = () => {
                                 flashNotice('Public file URL copied!');
                               }}
                               title="Copy public URL"
-                              className="p-2 rounded-lg text-[#031B4E] hover:bg-white cursor-pointer"
+                              className="p-2 rounded-lg text-[#123B5D] hover:bg-white cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
@@ -1511,7 +2246,7 @@ export const AdminPage: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               title="Open file"
-                              className="p-2 rounded-lg text-[#0097B3] hover:bg-white"
+                              className="p-2 rounded-lg text-[#118783] hover:bg-white"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
                             </a>
@@ -1535,29 +2270,29 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB: APPOINTMENTS INBOX (SUPABASE) */}
           {activeTab === 'appointments' && isSupabaseConfigured && (
-            <div className="bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+            <div className="bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-[#00B0D0]" /> Patient Appointment Requests
+                  <h3 className="font-display text-xl font-bold text-[#123B5D] flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-[#16A6A1]" /> Patient Appointment Requests
                   </h3>
-                  <p className="text-xs text-[#566593] mt-0.5">
+                  <p className="text-xs text-[#4E6274] mt-0.5">
                     Protected by Row Level Security — visible only to authenticated clinic admins.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => void loadSupabaseAdminData()}
-                  className="px-4 py-2 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-xs font-semibold text-[#031B4E] cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#F4F9FC] hover:bg-[#123B5D] hover:text-white text-xs font-semibold text-[#123B5D] cursor-pointer"
                 >
                   Refresh
                 </button>
               </div>
 
               {loadingAdminData ? (
-                <p className="text-xs text-[#566593]">Loading appointment requests...</p>
+                <p className="text-xs text-[#4E6274]">Loading appointment requests...</p>
               ) : appointments.length === 0 ? (
-                <p className="text-xs text-[#566593] bg-[#ECF5FB]/50 rounded-2xl p-5">
+                <p className="text-xs text-[#4E6274] bg-[#F4F9FC]/50 rounded-2xl p-5">
                   No appointment requests yet. Bookings submitted from the website modal will
                   appear here automatically.
                 </p>
@@ -1566,29 +2301,29 @@ export const AdminPage: React.FC = () => {
                   {appointments.map((appt) => (
                     <div
                       key={appt.id}
-                      className="rounded-2xl border border-[#E1EBF1] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-2xl border border-[#DCE6EE] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display font-bold text-sm text-[#031B4E]">
+                          <span className="font-display font-bold text-sm text-[#123B5D]">
                             {appt.patient_name}
                           </span>
                           <a
                             href={`tel:${appt.phone.replace(/\s+/g, '')}`}
-                            className="text-xs font-semibold text-[#0097B3] hover:underline"
+                            className="text-xs font-semibold text-[#118783] hover:underline"
                           >
                             {appt.phone}
                           </a>
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#ECF5FB] text-[#031B4E]">
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#F4F9FC] text-[#123B5D]">
                             {appt.status}
                           </span>
                         </div>
-                        <div className="text-xs text-[#566593]">
+                        <div className="text-xs text-[#4E6274]">
                           {appt.service} • {appt.preferred_date || 'Earliest available'} •{' '}
                           {appt.time_slot || 'Any slot'}
                         </div>
                         {appt.notes && (
-                          <div className="text-xs text-[#566593] italic">Notes: {appt.notes}</div>
+                          <div className="text-xs text-[#4E6274] italic">Notes: {appt.notes}</div>
                         )}
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -1600,7 +2335,7 @@ export const AdminPage: React.FC = () => {
                               e.target.value as AppointmentStatus
                             )
                           }
-                          className="px-3 py-1.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs font-semibold"
+                          className="px-3 py-1.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs font-semibold"
                         >
                           <option value="new">New</option>
                           <option value="confirmed">Confirmed</option>
@@ -1628,10 +2363,10 @@ export const AdminPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <form
                 onSubmit={handleAddReview}
-                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4 h-fit"
               >
-                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                  <MessageSquarePlus className="w-5 h-5 text-[#00B0D0]" /> Add Patient Review
+                <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                  <MessageSquarePlus className="w-5 h-5 text-[#16A6A1]" /> Add Patient Review
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
                   <input
@@ -1640,20 +2375,20 @@ export const AdminPage: React.FC = () => {
                     value={revAuthor}
                     onChange={(e) => setRevAuthor(e.target.value)}
                     placeholder="Patient / Doctor Name"
-                    className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                   <input
                     type="text"
                     value={revDate}
                     onChange={(e) => setRevDate(e.target.value)}
                     placeholder="Month Year"
-                    className="px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                    className="px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                   />
                 </div>
                 <select
                   value={revRating}
                   onChange={(e) => setRevRating(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 >
                   {[5, 4, 3].map((r) => (
                     <option key={r} value={r}>
@@ -1667,18 +2402,18 @@ export const AdminPage: React.FC = () => {
                   value={revComment}
                   onChange={(e) => setRevComment(e.target.value)}
                   placeholder="Patient feedback text..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <textarea
                   rows={2}
                   value={revReply}
                   onChange={(e) => setRevReply(e.target.value)}
                   placeholder="Optional Infinity Clinics reply..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Review
                 </button>
@@ -1688,17 +2423,17 @@ export const AdminPage: React.FC = () => {
                 {siteData.reviews.map((rev) => (
                   <div
                     key={rev.id}
-                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                    className="bg-white rounded-2xl border border-[#DCE6EE] p-5 flex items-start justify-between gap-4"
                   >
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-2 text-xs font-bold text-[#031B4E]">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#123B5D]">
                         <span>{rev.author}</span>
                         <span className="text-amber-500">{'★'.repeat(rev.rating)}</span>
-                        <span className="text-[#566593] font-normal">{rev.date}</span>
+                        <span className="text-[#4E6274] font-normal">{rev.date}</span>
                       </div>
-                      <p className="text-xs text-[#566593] leading-relaxed">{rev.comment}</p>
+                      <p className="text-xs text-[#4E6274] leading-relaxed">{rev.comment}</p>
                       {rev.doctorReply && (
-                        <p className="text-[11px] text-[#0097B3] bg-[#ECF5FB] px-3 py-1.5 rounded-lg">
+                        <p className="text-[11px] text-[#118783] bg-[#F4F9FC] px-3 py-1.5 rounded-lg">
                           Reply: {rev.doctorReply}
                         </p>
                       )}
@@ -1727,15 +2462,15 @@ export const AdminPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <form
                 onSubmit={handleAddArticle}
-                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4 h-fit"
               >
-                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-[#00B0D0]" /> New Article / Case Study
+                <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-[#16A6A1]" /> New Article / Case Study
                 </h3>
                 <select
                   value={artCategory}
                   onChange={(e) => setArtCategory(e.target.value as ArticlePost['category'])}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 >
                   <option value="Blog">Blog</option>
                   <option value="News & Events">News & Events</option>
@@ -1747,15 +2482,15 @@ export const AdminPage: React.FC = () => {
                   value={artTitle}
                   onChange={(e) => setArtTitle(e.target.value)}
                   placeholder="Article headline"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[#031B4E]">
+                    <span className="text-xs font-semibold text-[#123B5D]">
                       Cover Image (Optional)
                     </span>
                     <label
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-[11px] font-semibold text-[#031B4E] transition-colors ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F9FC] hover:bg-[#123B5D] hover:text-white text-[11px] font-semibold text-[#123B5D] transition-colors ${
                         uploadingTarget === 'article-new'
                           ? 'opacity-70 cursor-wait pointer-events-none'
                           : 'cursor-pointer'
@@ -1784,13 +2519,13 @@ export const AdminPage: React.FC = () => {
                     value={artImage}
                     onChange={(e) => setArtImage(e.target.value)}
                     placeholder="Or paste cover image URL..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                   />
                   {artImage && (
                     <img
                       src={artImage}
                       alt="Cover preview"
-                      className="w-full aspect-[16/9] object-cover rounded-xl border border-[#E1EBF1]"
+                      className="w-full aspect-[16/9] object-cover rounded-xl border border-[#DCE6EE]"
                     />
                   )}
                 </div>
@@ -1800,7 +2535,7 @@ export const AdminPage: React.FC = () => {
                   value={artExcerpt}
                   onChange={(e) => setArtExcerpt(e.target.value)}
                   placeholder="Short summary..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <textarea
                   required
@@ -1808,11 +2543,11 @@ export const AdminPage: React.FC = () => {
                   value={artContent}
                   onChange={(e) => setArtContent(e.target.value)}
                   placeholder="Full article paragraphs (press Enter between paragraphs)..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Publish Article
                 </button>
@@ -1822,7 +2557,7 @@ export const AdminPage: React.FC = () => {
                 {siteData.articles.map((art) => (
                   <div
                     key={art.slug}
-                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 space-y-3"
+                    className="bg-white rounded-2xl border border-[#DCE6EE] p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3.5 min-w-0">
@@ -1830,17 +2565,17 @@ export const AdminPage: React.FC = () => {
                           <img
                             src={art.image}
                             alt={art.title}
-                            className="w-20 h-14 rounded-xl object-cover border border-[#E1EBF1] shrink-0"
+                            className="w-20 h-14 rounded-xl object-cover border border-[#DCE6EE] shrink-0"
                           />
                         )}
                         <div className="space-y-1 min-w-0">
-                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4F9FC] text-[#118783]">
                             {art.category} • {art.date}
                           </span>
-                          <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                          <h4 className="font-display font-bold text-sm text-[#123B5D]">
                             {art.title}
                           </h4>
-                          <p className="text-xs text-[#566593]">{art.excerpt}</p>
+                          <p className="text-xs text-[#4E6274]">{art.excerpt}</p>
                         </div>
                       </div>
                       <button
@@ -1857,7 +2592,7 @@ export const AdminPage: React.FC = () => {
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E1EBF1]">
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#DCE6EE]">
                       <input
                         type="text"
                         value={art.image || ''}
@@ -1870,10 +2605,10 @@ export const AdminPage: React.FC = () => {
                           }))
                         }
                         placeholder="Cover image URL (optional)..."
-                        className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-xs"
+                        className="flex-1 min-w-[180px] px-3 py-1.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-xs"
                       />
                       <label
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECF5FB] hover:bg-[#031B4E] hover:text-white text-[11px] font-semibold text-[#031B4E] transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F9FC] hover:bg-[#123B5D] hover:text-white text-[11px] font-semibold text-[#123B5D] transition-colors ${
                           uploadingTarget === `article-${art.slug}`
                             ? 'opacity-70 cursor-wait pointer-events-none'
                             : 'cursor-pointer'
@@ -1908,15 +2643,15 @@ export const AdminPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <form
                 onSubmit={handleAddFaq}
-                className="lg:col-span-5 bg-white rounded-3xl border border-[#E1EBF1] p-6 space-y-4 h-fit"
+                className="lg:col-span-5 bg-white rounded-3xl border border-[#DCE6EE] p-6 space-y-4 h-fit"
               >
-                <h3 className="font-display text-lg font-bold text-[#031B4E] flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-[#00B0D0]" /> Add Patient FAQ
+                <h3 className="font-display text-lg font-bold text-[#123B5D] flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-[#16A6A1]" /> Add Patient FAQ
                 </h3>
                 <select
                   value={faqCategory}
                   onChange={(e) => setFaqCategory(e.target.value as FaqItem['category'])}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 >
                   <option value="General">General</option>
                   <option value="Symptoms & Emergency">Symptoms & Emergency</option>
@@ -1929,7 +2664,7 @@ export const AdminPage: React.FC = () => {
                   value={faqQuestion}
                   onChange={(e) => setFaqQuestion(e.target.value)}
                   placeholder="Patient question..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <textarea
                   required
@@ -1937,11 +2672,11 @@ export const AdminPage: React.FC = () => {
                   value={faqAnswer}
                   onChange={(e) => setFaqAnswer(e.target.value)}
                   placeholder="Clear, evidence-based answer..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm"
                 />
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-sm font-semibold cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-sm font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add FAQ
                 </button>
@@ -1951,16 +2686,16 @@ export const AdminPage: React.FC = () => {
                 {siteData.faqs.map((faq) => (
                   <div
                     key={faq.id}
-                    className="bg-white rounded-2xl border border-[#E1EBF1] p-5 flex items-start justify-between gap-4"
+                    className="bg-white rounded-2xl border border-[#DCE6EE] p-5 flex items-start justify-between gap-4"
                   >
                     <div className="space-y-1">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#ECF5FB] text-[#0097B3]">
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F4F9FC] text-[#118783]">
                         {faq.category}
                       </span>
-                      <h4 className="font-display font-bold text-sm text-[#031B4E]">
+                      <h4 className="font-display font-bold text-sm text-[#123B5D]">
                         {faq.question}
                       </h4>
-                      <p className="text-xs text-[#566593]">{faq.answer[0]}</p>
+                      <p className="text-xs text-[#4E6274]">{faq.answer[0]}</p>
                     </div>
                     <button
                       type="button"
@@ -1983,37 +2718,51 @@ export const AdminPage: React.FC = () => {
 
           {/* TAB 6: CHANGE PASSWORD ONLY */}
           {activeTab === 'password' && (
-            <div className="max-w-lg bg-white rounded-3xl border border-[#E1EBF1] p-6 sm:p-8 space-y-5">
+            <div className="max-w-lg bg-white rounded-3xl border border-[#DCE6EE] p-6 sm:p-8 space-y-5">
               <div>
-                <h3 className="font-display text-xl font-bold text-[#031B4E] flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-[#00B0D0]" /> Change Admin Password
+                <h3 className="font-display text-xl font-bold text-[#123B5D] flex items-center gap-2">
+                  <KeyRound className="w-5 h-5 text-[#16A6A1]" /> Change Admin Password
                 </h3>
-                <p className="text-xs text-[#566593] mt-1">
+                <p className="text-xs text-[#4E6274] mt-1">
                   Update the clinic admin passcode.
                 </p>
               </div>
 
               <form onSubmit={handleUpdatePin} className="space-y-3">
-                <label className="block text-xs font-bold text-[#031B4E]">
+                <label className="block text-xs font-bold text-[#123B5D]">
                   New Admin Password
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    required
-                    minLength={isSupabaseConfigured ? 8 : 4}
-                    type="password"
-                    value={newPin}
-                    onChange={(e) => setNewPin(e.target.value)}
-                    placeholder={
-                      isSupabaseConfigured
-                        ? 'Enter new password (min 8 chars)'
-                        : 'Enter new password (min 4 chars)'
-                    }
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-[#E1EBF1] bg-[#ECF5FB]/40 text-sm focus:outline-none focus:bg-white focus:border-[#00B0D0]"
-                  />
+                  <div className="relative flex-1">
+                    <input
+                      required
+                      minLength={isSupabaseConfigured ? 8 : 4}
+                      type={showNewPassword ? 'text' : 'password'}
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value)}
+                      placeholder={
+                        isSupabaseConfigured
+                          ? 'Enter new password (min 8 chars)'
+                          : 'Enter new password (min 4 chars)'
+                      }
+                      className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-[#DCE6EE] bg-[#F4F9FC]/40 text-sm focus:outline-none focus:bg-white focus:border-[#16A6A1]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((prev) => !prev)}
+                      aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#4E6274] hover:text-[#123B5D] cursor-pointer"
+                    >
+                      {showNewPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+                    className="px-5 py-2.5 rounded-full bg-[#16A6A1] hover:bg-[#118783] text-white text-xs font-semibold cursor-pointer"
                   >
                     Update Password
                   </button>

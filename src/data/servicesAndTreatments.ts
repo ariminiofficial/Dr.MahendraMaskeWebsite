@@ -1,8 +1,11 @@
+import { assetUrl } from '../utils/asset';
+
 export interface ServicePillar {
   id: string;
   title: string;
   subtitle: string;
   description: string;
+  image: string;
   items: string[];
 }
 
@@ -41,6 +44,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Comprehensive Outpatient Heart Evaluation',
     description:
       'Accurate, same-day cardiac screening and specialist consultations at Infinity Clinics, Omkar Nagar, Manewada Ring Road.',
+    image: assetUrl('images/echo-diagnostics.jpg'),
     items: [
       'Senior Interventional Cardiologist & Physician OPD Consultation',
       '12-Lead ECG & Rhythm Screening',
@@ -56,6 +60,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Minimally Invasive Catheter-Based Procedures',
     description:
       'Over 500 coronary angioplasties, 100+ valvuloplasties, and 50+ permanent pacemakers performed with precision and safety.',
+    image: assetUrl('images/cath-lab.jpg'),
     items: [
       'Coronary Angiography (Radial & Femoral Approach)',
       'Simple & Complex Coronary Angioplasty (Bifurcation & Left Main)',
@@ -71,6 +76,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Intensivist Expertise & Acute Interventions',
     description:
       'Rapid stabilization and ICU management for acute cardiac emergencies, shock, tamponade, and life-threatening arrhythmias.',
+    image: assetUrl('images/dr-mahendra-cathlab.jpg'),
     items: [
       'Acute Myocardial Infarction (Heart Attack) Emergency Stabilization',
       'Diagnostic & Therapeutic Pericardiocentesis for Cardiac Tamponade',
@@ -86,6 +92,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Early Risk Detection & Metabolic Control',
     description:
       'Proactive management of blood pressure, cholesterol, diabetes, and lifestyle risks to prevent heart attacks before they occur.',
+    image: assetUrl('images/tmt-stress-lab.jpg'),
     items: [
       'Comprehensive Preventive Heart Check-up Packages',
       'Hypertension (High BP) & Resistant BP Clinic',
@@ -101,6 +108,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Structured Recovery After Cardiac Events',
     description:
       'Long-term clinical guidance after angioplasty, stenting, valve procedures, or heart failure hospitalization.',
+    image: assetUrl('images/dr-mahendra-patient.jpg'),
     items: [
       'Post-Heart Attack & Post-Angioplasty Recovery Plans',
       'Medication Optimization & Antiplatelet Monitoring',
@@ -115,6 +123,7 @@ export const SERVICE_PILLARS: ServicePillar[] = [
     subtitle: 'Integrated Care Under One Roof',
     description:
       'Designed for elderly and cardiac patients with accessible, streamlined testing, reporting, and pharmacy convenience.',
+    image: assetUrl('images/clinic-consultation.jpg'),
     items: [
       'In-House Pharmacy for Prescribed Cardiac Medications',
       'Blood Sugar, BP & Pathology Sample Coordination',

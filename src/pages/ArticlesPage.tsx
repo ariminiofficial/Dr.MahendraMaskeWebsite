@@ -55,40 +55,40 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
               <button
                 type="button"
                 onClick={() => setSearchParams({})}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00B0D0] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A6A1] hover:underline cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Back to All Articles
               </button>
               <div className="flex items-center gap-3 text-xs">
-                <span className="px-2.5 py-1 rounded-full bg-[#ECF5FB] font-semibold text-[#0097B3]">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F9FC] font-semibold text-[#118783]">
                   {activePost.category}
                 </span>
-                <span className="text-[#566593]/80">• {activePost.date}</span>
-                <span className="text-[#566593]/80">• {activePost.readTime}</span>
+                <span className="text-[#4E6274]/80">• {activePost.date}</span>
+                <span className="text-[#4E6274]/80">• {activePost.readTime}</span>
               </div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#031B4E]">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#123B5D]">
                 {activePost.title}
               </h2>
               {activePost.image && (
                 <img
                   src={activePost.image}
                   alt={activePost.title}
-                  className="w-full aspect-[16/9] object-cover rounded-2xl border border-[#E1EBF1]"
+                  className="w-full aspect-[16/9] object-cover rounded-2xl border border-[#DCE6EE]"
                 />
               )}
-              <div className="space-y-4 text-[#031B4E]/85 leading-relaxed text-sm sm:text-base">
+              <div className="space-y-4 text-[#123B5D]/85 leading-relaxed text-sm sm:text-base">
                 {activePost.content.map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
               </div>
-              <div className="p-5 rounded-2xl bg-[#ECF5FB]/60 border border-[#E1EBF1] space-y-2.5">
-                <h3 className="font-display text-sm font-bold text-[#031B4E]">
+              <div className="p-5 rounded-2xl bg-[#F4F9FC]/60 border border-[#DCE6EE] space-y-2.5">
+                <h3 className="font-display text-sm font-bold text-[#123B5D]">
                   Key Clinical Takeaways
                 </h3>
-                <ul className="space-y-2 text-sm text-[#031B4E]/85">
+                <ul className="space-y-2 text-sm text-[#123B5D]/85">
                   {activePost.keyTakeaways.map((kt) => (
                     <li key={kt} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#00B0D0] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
                       <span>{kt}</span>
                     </li>
                   ))}
@@ -97,7 +97,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
             </div>
           ) : (
             <div className="space-y-8">
-              <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#ECF5FB]">
+              <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#F4F9FC]">
                 {(['All', 'Blog', 'Case of the Month', 'News & Events'] as const).map((cat) => (
                   <button
                     key={cat}
@@ -105,8 +105,8 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
                     onClick={() => setCategory(cat)}
                     className={`px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
                       category === cat
-                        ? 'bg-white text-[#031B4E] shadow-xs'
-                        : 'text-[#566593] hover:text-[#031B4E]'
+                        ? 'bg-white text-[#123B5D] shadow-xs'
+                        : 'text-[#4E6274] hover:text-[#123B5D]'
                     }`}
                   >
                     {cat}
@@ -122,7 +122,7 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
                   >
                     <div>
                       {post.image && (
-                        <div className="overflow-hidden aspect-[16/9] bg-[#ECF5FB]">
+                        <div className="overflow-hidden aspect-[16/9] bg-[#F4F9FC]">
                           <img
                             src={post.image}
                             alt={post.title}
@@ -131,21 +131,21 @@ export const ArticlesPage: React.FC<ArticlesPageProps> = ({ defaultCategory = 'A
                         </div>
                       )}
                       <div className="p-6">
-                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#00B0D0] mb-2">
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#16A6A1] mb-2">
                           <span>{post.category}</span>
-                          <span className="text-[#566593]/80 font-normal">{post.readTime}</span>
+                          <span className="text-[#4E6274]/80 font-normal">{post.readTime}</span>
                         </div>
-                        <h2 className="font-display text-lg font-bold text-[#031B4E] leading-snug">
+                        <h2 className="font-display text-lg font-bold text-[#123B5D] leading-snug">
                           {post.title}
                         </h2>
-                        <p className="text-xs text-[#566593] mt-2 leading-relaxed">{post.excerpt}</p>
+                        <p className="text-xs text-[#4E6274] mt-2 leading-relaxed">{post.excerpt}</p>
                       </div>
                     </div>
                     <div className="px-6 pb-6">
                       <button
                         type="button"
                         onClick={() => setSearchParams({ post: post.slug })}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00B0D0] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A6A1] hover:underline cursor-pointer"
                       >
                         <BookOpen className="w-3.5 h-3.5" /> Read Full Article →
                       </button>

@@ -246,6 +246,83 @@ export const CARDIOLOGY_FAQS: FaqItem[] = [
 
 export const ARTICLES_AND_POSTS: ArticlePost[] = [
   {
+    slug: 'peripheral-artery-disease-nvaf-world-heart-rhythm-week-2026',
+    category: 'News & Events',
+    title: 'Peripheral Artery Disease in the NVAF Patient (World Heart Rhythm Week)',
+    date: 'June 2026',
+    readTime: '3 min read',
+    image: assetUrl('images/article-world-heart-rhythm-2026.jpg'),
+    excerpt:
+      'Published in the World Heart Rhythm Week June 2026 awareness edition, Dr. Mahendra Maske explains why PAD and non-valvular atrial fibrillation (NVAF) require coordinated anticoagulation and vascular care.',
+    content: [
+      'Peripheral Artery Disease (PAD) develops when atherosclerotic plaque narrows arteries supplying the legs and arms. Because PAD and Non-Valvular Atrial Fibrillation (NVAF) share common risk factors—diabetes, high blood pressure, high cholesterol, and smoking—patients frequently face both conditions simultaneously.',
+      'The primary clinical challenge is balancing clot prevention: NVAF requires anticoagulants to reduce stroke risk, while PAD often calls for antiplatelet therapy and vascular follow-up. Combining medications indiscriminately can increase bleeding risk.',
+      'Early recognition of leg pain on walking (claudication), careful individualized blood-thinner selection, and structured cardiology follow-up help protect both limbs and brain from embolic events.',
+    ],
+    keyTakeaways: [
+      'PAD and NVAF share major risk factors like hypertension, diabetes, and smoking.',
+      'Patients with leg pain on walking and irregular pulse need individualized blood-thinner review.',
+      'Featured in the MSN World Heart Rhythm Week June 2026 Public Awareness Initiative.',
+    ],
+  },
+  {
+    slug: 'beyond-breathlessness-understanding-pulmonary-hypertension',
+    category: 'Blog',
+    title: 'Beyond Breathlessness: Understanding Pulmonary Hypertension (PH)',
+    date: 'Awareness Feature',
+    readTime: '3 min read',
+    image: assetUrl('images/article-pulmonary-hypertension.jpg'),
+    excerpt:
+      'When breathlessness persists or worsens during routine activity, Pulmonary Hypertension (PH)—high pressure in the lung arteries—needs timely echocardiography and evaluation.',
+    content: [
+      'Breathlessness is often dismissed as ageing, low fitness, or asthma. However, when shortness of breath is persistent, progressive, or limits previously easy activities, Pulmonary Hypertension (PH) should be ruled out.',
+      'PH raises pressure inside the pulmonary arteries, forcing the right side of the heart to work harder against resistance. Over time, this right-heart strain can progress to right-heart failure if undiagnosed.',
+      'Evaluation starts with a clinical exam, ECG, blood tests (BNP/NT-proBNP), pulmonary function tests, and Echocardiography—and when strongly suspected, right heart catheterization confirms the exact pressures to guide targeted treatment.',
+    ],
+    keyTakeaways: [
+      'Persistent exertional breathlessness, ankle swelling, dizziness, or fatigue warrant evaluation.',
+      'Echocardiography estimates pulmonary artery pressure and right-heart function non-invasively.',
+      'Early diagnosis protects both lung circulation and heart health.',
+    ],
+  },
+  {
+    slug: 'central-india-first-non-surgical-mitral-valve-replacement',
+    category: 'News & Events',
+    title: 'Central India’s First Non-Surgical Mitral Valve Replacement — Nagpur Press Feature',
+    date: 'Feb 2020',
+    readTime: '3 min read',
+    image: assetUrl('images/news-mitral-valve-2020.jpg'),
+    excerpt:
+      'Featured in Navabharat Nagpur Metro Edition (21 Feb 2020): the interventional team including Dr. Mahendra Maske replaced a failing mitral valve via catheter without open-heart surgery.',
+    content: [
+      'A 70-year-old patient with a prior open-heart mitral valve replacement developed valve failure, making repeat open-chest surgery high risk. Using minimally invasive angiography-guided catheter technology, the Nagpur interventional cardiology team performed Central India’s first Made-in-India transcatheter mitral valve replacement.',
+      'Featured across Navabharat Nagpur Metro Edition and regional Hindi press, the milestone demonstrated how structural heart interventions bring safer recovery options to elderly patients across Vidarbha and Central India.',
+    ],
+    keyTakeaways: [
+      'Covered in Navabharat Nagpur Metro Edition (21 Feb 2020, Page 2).',
+      'Dr. Mahendra Maske served as part of the interventional cardiology team.',
+      'Catheter-based valve replacement avoids repeat open-chest surgery in high-risk elderly patients.',
+    ],
+  },
+  {
+    slug: 'free-cardiac-screening-camp-300-patients-pandhurna',
+    category: 'News & Events',
+    title: 'Free Cardiac Check-Up Camp: 300+ Residents Screened in Pandhurna',
+    date: 'Community Camp',
+    readTime: '2 min read',
+    image: assetUrl('images/news-free-cardiac-camp-300.jpg'),
+    excerpt:
+      'Covered by Dainik Jagran: Dr. Mahendra Maske and specialist doctors conducted free ECG, BP, sugar screening, and cardiac consultations for 300+ citizens.',
+    content: [
+      'In association with Shri Gurudev Seva Mandal, Pandhurna, Nagpur super-specialists led by Cardiologist Dr. Mahendra Maske conducted a one-day free heart screening camp offering ECG, blood pressure measurement, blood sugar testing, and guidance on angioplasty, pacemaker, bypass, and valve care.',
+      'Over 300 residents availed free screening and preventive heart health counseling during the outreach initiative.',
+    ],
+    keyTakeaways: [
+      '300+ citizens received free ECG, BP, sugar tests, and cardiac consultation.',
+      'Preventive community outreach strengthens early heart disease detection across Vidarbha.',
+    ],
+  },
+  {
     slug: 'evaluating-bifurcation-stenting-central-india',
     category: 'Case of the Month',
     title: 'Complex Bifurcation Stenting & Left Main Coronary Care in Central India',
@@ -365,6 +442,70 @@ export const ARTICLES_AND_POSTS: ArticlePost[] = [
 ];
 
 export const PHOTO_GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'gal-indialive-panel',
+    category: 'Academic & Conferences',
+    title: 'Panellist — 14th IndiaLive 2025, Mumbai',
+    caption: 'Session 10: Drug Coated Balloon — Strength without Metal, Main Arena 1, Jio World Convention Centre (21 March 2025).',
+    tag: 'IndiaLive 2025',
+    image: assetUrl('images/indialive-2025-panel.jpg'),
+  },
+  {
+    id: 'gal-indialive-photo',
+    category: 'Academic & Conferences',
+    title: 'Dr. Mahendra Maske at 14th IndiaLive 2025',
+    caption: 'Representing Nagpur at India’s premier national interventional cardiology summit.',
+    tag: 'Conference',
+    image: assetUrl('images/indialive-2025-dr-maske.jpg'),
+  },
+  {
+    id: 'gal-cathlab-portrait',
+    category: 'Patient Care',
+    title: 'Dr. Mahendra Maske — Interventional Cath Lab',
+    caption: 'Consultant Interventional Cardiologist with live coronary angiography workstation.',
+    tag: 'Cath Lab',
+    image: assetUrl('images/dr-mahendra-cathlab-portrait.jpg'),
+  },
+  {
+    id: 'gal-valve-procedure',
+    category: 'Patient Care',
+    title: 'Transcatheter Mitral Valve Procedure in Progress',
+    caption: 'Nagpur interventional team performing minimally invasive valve replacement via catheter.',
+    tag: 'Valve Procedure',
+    image: assetUrl('images/cathlab-valve-procedure.jpg'),
+  },
+  {
+    id: 'gal-valve-implant',
+    category: 'Patient Care',
+    title: 'Artificial Mitral Valve Implant Preparation',
+    caption: 'Close-up of the transcatheter valve prosthesis prior to deployment.',
+    tag: 'Device Care',
+    image: assetUrl('images/mitral-valve-implant.jpg'),
+  },
+  {
+    id: 'gal-press-mitral-navabharat',
+    category: 'Academic & Conferences',
+    title: 'Navabharat Feature — Non-Surgical Mitral Valve Transplant',
+    caption: '21 Feb 2020 Nagpur Metro Edition coverage of Central India’s first Made-in-India mitral valve replacement.',
+    tag: 'Press Coverage',
+    image: assetUrl('images/news-mitral-valve-2020.jpg'),
+  },
+  {
+    id: 'gal-press-camp',
+    category: 'Patient Care',
+    title: 'Free Cardiac Screening Camp — 300+ Residents',
+    caption: 'Dainik Jagran coverage of the Pandhurna heart camp offering ECG, BP, sugar tests & consultations.',
+    tag: 'Health Camp',
+    image: assetUrl('images/news-free-cardiac-camp-300.jpg'),
+  },
+  {
+    id: 'gal-cert-nutrition',
+    category: 'Academic & Conferences',
+    title: 'World Nutrition Day Certificate (May 2021)',
+    caption: 'Certificate of Participation — "Nutrition and Immunity" webinar delegate.',
+    tag: 'Certificate',
+    image: assetUrl('images/cert-world-nutrition-day-2021.jpg'),
+  },
   {
     id: 'gal-1',
     category: 'Clinic & Diagnostics',

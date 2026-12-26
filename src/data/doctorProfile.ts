@@ -31,6 +31,21 @@ export interface PresentationItem {
   date: string;
 }
 
+export interface SpecialisationCard {
+  title: string;
+  summary: string;
+  metric?: string;
+  slug: string;
+}
+
+export interface AchievementItem {
+  title: string;
+  subtitle: string;
+  year: string;
+  description: string;
+  image?: string;
+}
+
 export const DOCTOR_PROFILE = {
   name: 'Dr. Mahendra M. Maske',
   shortName: 'Dr. Mahendra Maske',
@@ -40,9 +55,11 @@ export const DOCTOR_PROFILE = {
   mmcRegNo: '2011/05/1726',
   csiMembership: 'Member, Cardiological Society of India (CSI) — Since 2018',
   experienceYears: '15+ Years',
-  ekaExperienceYears: '21 Years Medical Experience',
+  verifiedExperienceNote: 'Clinical practice since April 2010 • Cardiology specialist since September 2015',
+  ekaExperienceYears: '15+ Years',
   languages: ['English', 'Hindi (हिंदी)', 'Marathi (मराठी)', 'Odia (ଓଡ଼ିଆ)'],
   photoPath: assetUrl('images/dr-mahendra-maske.jpg'),
+  cathLabPhotoPath: assetUrl('images/dr-mahendra-cathlab.jpg'),
   intro:
     'Dr. Mahendra M. Maske is recognized as the Best Cardiologist in Nagpur—a Consultant Interventional Cardiologist, Physician, and Intensivist based in Nagpur, Maharashtra. As the Director of Infinity Clinics — Heart & Multispeciality Diagnostic Research Centre, he combines academic rigor from Government Medical College & Super Speciality Hospital, Nagpur with compassionate, evidence-based adult and paediatric cardiac care.',
   careerObjective:
@@ -278,5 +295,121 @@ export const DOCTOR_PROFILE = {
     { name: 'Back to Basics Cardiology Workshop', location: 'Pune', year: 'Jan 2017' },
     { name: 'Research Methodology Workshop', location: 'Nagpur', year: 'Sep 2016' },
     { name: 'Echocardiography (ECHO) Workshop', location: 'Nagpur', year: '2016' },
+  ],
+  specialisations: [
+    {
+      title: 'Coronary Angiography & Angioplasty',
+      summary: 'Simple to complex coronary interventions including bifurcation stenting and primary angioplasty for acute heart attacks.',
+      metric: '500+ Cases',
+      slug: 'angioplasty',
+    },
+    {
+      title: 'Balloon Valvuloplasty',
+      summary: 'Catheter-based opening of narrowed mitral, aortic, and pulmonary heart valves including Inoue balloon technique.',
+      metric: '100+ Cases',
+      slug: 'balloon-valvuloplasty',
+    },
+    {
+      title: 'Pacemaker & ICD Implantation',
+      summary: 'Permanent and temporary pacemaker implants plus defibrillator/resynchronization therapy for rhythm disorders.',
+      metric: '50+ Implants',
+      slug: 'pacemaker-implantation',
+    },
+    {
+      title: 'Congenital Heart Device Closures',
+      summary: 'Non-surgical ASD, VSD, and PDA device closures for children and adults under Echo and fluoroscopic guidance.',
+      slug: 'device-closure',
+    },
+    {
+      title: 'Peripheral Vascular & CDT',
+      summary: 'Lower limb, upper limb, and carotid angioplasty alongside catheter-directed thrombolysis for acute vascular clots.',
+      slug: 'peripheral-arterial-disease',
+    },
+    {
+      title: 'Advanced Echocardiography',
+      summary: 'Adult & Paediatric 2D Colour Doppler, 3D Echo, Transesophageal Echo (TEE), and prenatal Fetal Echocardiography.',
+      slug: 'echocardiogram',
+    },
+    {
+      title: 'Non-Invasive Cardiac Testing',
+      summary: '12-Lead ECG, Treadmill Stress Testing (TMT), Dobutamine Stress Echo (DSE), and 24-hour Holter rhythm monitoring.',
+      slug: 'stress-testing',
+    },
+    {
+      title: 'ICU & Emergency Cardiac Care',
+      summary: 'Pericardiocentesis for cardiac tamponade, IABP support, acute heart failure, pulmonary embolism, and shock management.',
+      slug: 'heart-attack',
+    },
+  ] as SpecialisationCard[],
+  memberships: [
+    {
+      title: 'Maharashtra Medical Council (MMC)',
+      detail: 'Registered Medical Practitioner • Reg. No. 2011/05/1726',
+      since: 'Verified Registration',
+    },
+    {
+      title: 'Cardiological Society of India (CSI)',
+      detail: 'Active Member • National & Vidarbha Chapter Presenter',
+      since: 'Since 2018',
+    },
+  ],
+  achievements: [
+    {
+      title: 'Panellist — 14th IndiaLive 2025',
+      subtitle: 'Jio World Convention Centre, Mumbai',
+      year: 'March 2025',
+      description:
+        'Invited national panellist for Session 10: "Drug Coated Balloon: Strength without Metal" at Main Arena 1, IndiaLive 2025.',
+      image: assetUrl('images/indialive-2025-panel.jpg'),
+    },
+    {
+      title: 'Central India’s First Non-Surgical Mitral Valve Transplant Team',
+      subtitle: 'Featured in Navabharat Nagpur Metro Edition',
+      year: 'Feb 2020',
+      description:
+        'Part of the interventional cardiology team at New Era Hospital, Lakadganj performing Central India’s first catheter-based artificial mitral valve replacement without open-heart surgery.',
+      image: assetUrl('images/news-mitral-valve-2020.jpg'),
+    },
+    {
+      title: 'World Heart Rhythm Week Feature Author',
+      subtitle: 'MSN Public Awareness Initiative',
+      year: 'June 2026',
+      description:
+        'Authored "Peripheral Artery Disease in the NVAF Patient" in the World Heart Rhythm Week June 2026 clinical awareness edition.',
+      image: assetUrl('images/article-world-heart-rhythm-2026.jpg'),
+    },
+    {
+      title: 'Pulmonary Hypertension Awareness Columnist',
+      subtitle: 'MSN Pulmonary Hypertension Awareness Month',
+      year: 'Awareness Feature',
+      description:
+        'Authored "Beyond Breathlessness: Understanding PH", highlighting early diagnosis and echocardiography evaluation for pulmonary hypertension.',
+      image: assetUrl('images/article-pulmonary-hypertension.jpg'),
+    },
+    {
+      title: 'Free Cardiac Check-up Camp — 300+ Residents Screened',
+      subtitle: 'Dainik Jagran Coverage • Pandhurna',
+      year: 'Community Outreach',
+      description:
+        'Led free heart screening (ECG, BP, blood sugar & specialist consultation) for 300+ patients organized by Shri Gurudev Seva Mandal, Pandhurna.',
+      image: assetUrl('images/news-free-cardiac-camp-300.jpg'),
+    },
+    {
+      title: 'Mitral Valve Replacement — Regional Press Feature',
+      subtitle: 'Hindi Daily Feature Coverage, Nagpur',
+      year: 'Feb 2020',
+      description:
+        'Additional press coverage recognizing the Nagpur interventional team for performing Central India’s first Made-in-India non-surgical mitral valve replacement.',
+      image: assetUrl('images/news-mitral-valve-hindi.jpg'),
+    },
+  ] as AchievementItem[],
+  certificates: [
+    {
+      title: 'World Nutrition Day — Certificate of Participation',
+      issuer: 'Mumbai Diet and Health Centre & Alkem Laboratories (ACE ALTIS)',
+      date: '28 May 2021',
+      detail: 'Delegate participation in the webinar on "Nutrition and Immunity".',
+      image: assetUrl('images/cert-world-nutrition-day-2021.jpg'),
+    },
   ],
 };
