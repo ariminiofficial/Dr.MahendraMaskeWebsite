@@ -62,19 +62,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
               <span className="font-semibold text-white">{siteData.primaryPhone}</span>
             </a>
 
-            {/* Map Icon right after Mobile Number (Mobile + Desktop) */}
+            {/* Map Icon + Get Directions right after Mobile Number */}
             <a
-              href={DOCTOR_PROFILE.clinic.googleMapsUrl}
+              href={`https://www.google.com/maps/dir/?api=1&destination=${DOCTOR_PROFILE.clinic.coordinates.lat},${DOCTOR_PROFILE.clinic.coordinates.lng}`}
               target="_blank"
               rel="noreferrer"
-              aria-label="Open Infinity Clinics on Google Maps"
-              title="Open Infinity Clinics Location on Google Maps"
-              className="inline-flex items-center gap-1.5 hover:text-[#7EE2DC] transition-colors shrink-0 text-[11.5px] sm:text-xs"
+              aria-label="Get directions to Infinity Clinics on Google Maps"
+              title="Get directions to Infinity Clinics, Nagpur"
+              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#7EE2DC] transition-colors shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-medium"
             >
-              <span className="w-6 h-6 lg:w-auto lg:h-auto rounded-full lg:rounded-none bg-white/10 lg:bg-transparent flex items-center justify-center">
-                <MapPin className="w-3.5 h-3.5 text-[#7EE2DC] shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#7EE2DC] shrink-0" />
+              <span className="lg:hidden">Get Directions</span>
+              <span className="hidden lg:inline">
+                55, Omkar Nagar, Nagpur <span className="text-[#7EE2DC] font-semibold ml-1">• Get Directions</span>
               </span>
-              <span className="hidden lg:inline">55, Omkar Nagar, Manewada Ring Road, Nagpur</span>
             </a>
 
             <a
@@ -86,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
             </a>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] sm:text-[11.5px] shrink-0">
+          <div className="hidden sm:flex items-center gap-3 text-[11px] sm:text-[11.5px] shrink-0">
             <span className="hidden xl:inline text-white/70">
               MMC Reg. No: <strong className="text-white">{DOCTOR_PROFILE.mmcRegNo}</strong>
             </span>
