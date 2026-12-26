@@ -52,13 +52,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
     <header className="sticky top-0 z-40 w-full">
       {/* Top Info Header Bar */}
       <div className="bg-[#123B5D] text-white/85 text-xs border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 sm:gap-5 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-1.5 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
             <a
               href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-1.5 hover:text-[#16A6A1] transition-colors tabular-nums whitespace-nowrap shrink-0 text-[11.5px] sm:text-xs"
+              className="inline-flex items-center gap-1 hover:text-[#16A6A1] transition-colors tabular-nums whitespace-nowrap shrink-0 text-[10.5px] sm:text-xs"
             >
-              <Phone className="w-3.5 h-3.5 text-[#7EE2DC] shrink-0" />
+              <Phone className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7EE2DC] shrink-0" />
               <span className="font-semibold text-white">{siteData.primaryPhone}</span>
             </a>
 
@@ -69,9 +69,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
               rel="noreferrer"
               aria-label="Get directions to Infinity Clinics on Google Maps"
               title="Get directions to Infinity Clinics, Nagpur"
-              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#7EE2DC] transition-colors shrink-0 whitespace-nowrap text-[11px] sm:text-xs font-medium"
+              className="inline-flex items-center gap-1 text-white/90 hover:text-[#7EE2DC] transition-colors shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs font-medium"
             >
-              <MapPin className="w-3.5 h-3.5 text-[#7EE2DC] shrink-0" />
+              <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7EE2DC] shrink-0" />
               <span className="lg:hidden">Get Directions</span>
               <span className="hidden lg:inline">
                 55, Omkar Nagar, Nagpur <span className="text-[#7EE2DC] font-semibold ml-1">• Get Directions</span>
@@ -87,12 +87,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
             </a>
           </div>
 
-          <div className="hidden sm:flex items-center gap-3 text-[11px] sm:text-[11.5px] shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11.5px] shrink-0">
             <span className="hidden xl:inline text-white/70">
               MMC Reg. No: <strong className="text-white">{DOCTOR_PROFILE.mmcRegNo}</strong>
             </span>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-medium whitespace-nowrap ${
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full font-medium whitespace-nowrap ${
                 clinicStatus.isWithinHours
                   ? 'bg-emerald-500/20 text-emerald-300'
                   : 'bg-[#16A6A1]/20 text-[#7EE2DC]'
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
                   clinicStatus.isWithinHours ? 'bg-emerald-400 animate-pulse' : 'bg-[#16A6A1]'
                 }`}
               />
-              <span className="sm:hidden">{clinicStatus.isWithinHours ? 'Open Now' : 'OPD Mon–Sat'}</span>
+              <span className="sm:hidden">{clinicStatus.isWithinHours ? 'OPD Open' : 'OPD'}</span>
               <span className="hidden sm:inline">{clinicStatus.label}</span>
               <span className="hidden md:inline text-white/60 font-normal">
                 • {clinicStatus.istTime} IST
