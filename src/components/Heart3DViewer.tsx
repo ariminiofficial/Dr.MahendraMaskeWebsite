@@ -552,7 +552,7 @@ export const Heart3DViewer: React.FC = () => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
       {/* ClinicMaster Deep Navy 3D Studio Viewport */}
-      <div className="lg:col-span-7 rounded-3xl bg-[#123B5D] border border-[#0E314E] overflow-hidden shadow-2xl relative flex flex-col justify-between">
+      <div className="lg:col-span-7 rounded-3xl bg-[#031B4E] border border-[#052870] overflow-hidden shadow-2xl relative flex flex-col justify-between">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -563,7 +563,7 @@ export const Heart3DViewer: React.FC = () => {
 
         <div className="px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 relative z-10">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16A6A1]/20 border border-[#16A6A1]/35 text-[11px] font-semibold text-[#7EE2DC]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00B0D0]/20 border border-[#00B0D0]/35 text-[11px] font-semibold text-[#7CE8FC]">
               <Activity className="w-3 h-3" /> 3D Cardiac Studio
             </span>
             <span className="text-xs text-white/65 hidden sm:inline">
@@ -577,7 +577,7 @@ export const Heart3DViewer: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-white cursor-pointer transition-colors"
             >
               {isBeating ? (
-                <Pause className="w-3 h-3 text-[#16A6A1]" />
+                <Pause className="w-3 h-3 text-[#00B0D0]" />
               ) : (
                 <Play className="w-3 h-3 text-emerald-400" />
               )}
@@ -609,8 +609,8 @@ export const Heart3DViewer: React.FC = () => {
                   style={{ left: `${p.x}px`, top: `${p.y}px` }}
                   className={`pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-[#16A6A1] text-white border border-white shadow-lg scale-110 z-20'
-                      : 'bg-[#123B5D]/85 text-white border border-white/25 hover:border-[#16A6A1] z-10'
+                      ? 'bg-[#00B0D0] text-white border border-white shadow-lg scale-110 z-20'
+                      : 'bg-[#031B4E]/85 text-white border border-white/25 hover:border-[#00B0D0] z-10'
                   }`}
                 >
                   <span className="opacity-85">{reg.code}</span>
@@ -627,7 +627,7 @@ export const Heart3DViewer: React.FC = () => {
               <span className="w-2 h-2 rounded-full bg-rose-500" /> Arteries & Muscle
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#16A6A1]" /> Venous & Pulmonary
+              <span className="w-2 h-2 rounded-full bg-[#00B0D0]" /> Venous & Pulmonary
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-yellow-400" /> Conduction
@@ -647,11 +647,11 @@ export const Heart3DViewer: React.FC = () => {
               onClick={() => focusRegion(reg)}
               className={`px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold border transition-all cursor-pointer ${
                 reg.id === activeId
-                  ? 'bg-[#123B5D] text-white border-[#123B5D] shadow-sm'
-                  : 'bg-white text-[#123B5D] border-[#DCE6EE] hover:border-[#16A6A1] hover:bg-[#F4F9FC]/50'
+                  ? 'bg-[#031B4E] text-white border-[#031B4E] shadow-sm'
+                  : 'bg-white text-[#031B4E] border-[#E1EBF1] hover:border-[#00B0D0] hover:bg-[#ECF5FB]/50'
               }`}
             >
-              <span className={reg.id === activeId ? 'text-[#16A6A1] mr-1.5' : 'text-[#4E6274] mr-1.5'}>
+              <span className={reg.id === activeId ? 'text-[#00B0D0] mr-1.5' : 'text-[#566593] mr-1.5'}>
                 {reg.code}
               </span>
               {reg.label}
@@ -663,28 +663,28 @@ export const Heart3DViewer: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F4F9FC] text-[#118783] text-[11px] font-semibold">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#ECF5FB] text-[#0097B3] text-[11px] font-semibold">
                   Region {activeRegion.code}
                 </span>
-                <h3 className="text-xl font-bold text-[#123B5D] mt-2">{activeRegion.title}</h3>
+                <h3 className="text-xl font-bold text-[#031B4E] mt-2">{activeRegion.title}</h3>
               </div>
               {activeRegion.statNote && (
-                <span className="px-3 py-1 rounded-full bg-[#123B5D] text-white text-xs font-semibold whitespace-nowrap">
+                <span className="px-3 py-1 rounded-full bg-[#031B4E] text-white text-xs font-semibold whitespace-nowrap">
                   {activeRegion.statNote}
                 </span>
               )}
             </div>
 
-            <p className="text-sm text-[#4E6274] leading-relaxed">{activeRegion.summary}</p>
+            <p className="text-sm text-[#566593] leading-relaxed">{activeRegion.summary}</p>
 
-            <div className="pt-3 border-t border-[#DCE6EE] space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#4E6274]">
+            <div className="pt-3 border-t border-[#E1EBF1] space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#566593]">
                 Clinical Procedures by Dr. Maske
               </div>
               <ul className="space-y-2">
                 {activeRegion.procedures.map((proc) => (
-                  <li key={proc} className="flex items-start gap-2.5 text-sm text-[#123B5D]">
-                    <CheckCircle2 className="w-4 h-4 text-[#16A6A1] shrink-0 mt-0.5" />
+                  <li key={proc} className="flex items-start gap-2.5 text-sm text-[#031B4E]">
+                    <CheckCircle2 className="w-4 h-4 text-[#00B0D0] shrink-0 mt-0.5" />
                     <span>{proc}</span>
                   </li>
                 ))}
@@ -694,7 +694,7 @@ export const Heart3DViewer: React.FC = () => {
 
           <Link
             to={`/treatments/${activeRegion.treatmentSlug}`}
-            className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-[#F4F9FC] hover:bg-[#16A6A1] hover:text-white text-[#123B5D] text-sm font-semibold transition-colors"
+            className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-full bg-[#ECF5FB] hover:bg-[#00B0D0] hover:text-white text-[#031B4E] text-sm font-semibold transition-colors"
           >
             Explore Clinical Protocol <ArrowRight className="w-4 h-4" />
           </Link>
