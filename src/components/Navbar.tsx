@@ -52,15 +52,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
     <header className="sticky top-0 z-40 w-full">
       {/* Top Info Header Bar */}
       <div className="bg-[#123B5D] text-white/85 text-xs border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-1.5 sm:gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-5 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <a
               href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-1 hover:text-[#16A6A1] transition-colors tabular-nums whitespace-nowrap shrink-0 text-[10.5px] sm:text-xs"
+              className="inline-flex items-center gap-1.5 hover:text-[#7EE2DC] transition-colors tabular-nums whitespace-nowrap shrink-0 text-[10.5px] sm:text-xs"
             >
               <Phone className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7EE2DC] shrink-0" />
               <span className="font-semibold text-white">{siteData.primaryPhone}</span>
             </a>
+
+            <span className="hidden lg:inline text-white/20">|</span>
 
             {/* Map Icon + Get Directions right after Mobile Number */}
             <a
@@ -69,18 +71,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
               rel="noreferrer"
               aria-label="Get directions to Infinity Clinics on Google Maps"
               title="Get directions to Infinity Clinics, Nagpur"
-              className="inline-flex items-center gap-1 text-white/90 hover:text-[#7EE2DC] transition-colors shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs font-medium"
+              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#7EE2DC] transition-colors shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs font-medium"
             >
               <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#7EE2DC] shrink-0" />
               <span className="lg:hidden">Get Directions</span>
               <span className="hidden lg:inline">
-                55, Omkar Nagar, Nagpur <span className="text-[#7EE2DC] font-semibold ml-1">• Get Directions</span>
+                Manewada Ring Rd, Nagpur <span className="text-[#7EE2DC] font-semibold">• Get Directions</span>
               </span>
             </a>
 
+            <span className="hidden md:inline text-white/20">|</span>
+
             <a
               href={`mailto:${siteData.primaryEmail}`}
-              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#16A6A1] transition-colors truncate"
+              className="hidden md:inline-flex items-center gap-1.5 hover:text-[#7EE2DC] transition-colors truncate whitespace-nowrap"
             >
               <Mail className="w-3.5 h-3.5 text-[#7EE2DC] shrink-0" />
               <span>{siteData.primaryEmail}</span>
@@ -88,8 +92,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11.5px] shrink-0">
-            <span className="hidden xl:inline text-white/70">
-              MMC Reg. No: <strong className="text-white">{DOCTOR_PROFILE.mmcRegNo}</strong>
+            <span className="hidden xl:inline text-white/75 whitespace-nowrap">
+              MMC: <strong className="text-white tabular-nums">{DOCTOR_PROFILE.mmcRegNo}</strong>
             </span>
             <span
               className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full font-medium whitespace-nowrap ${
@@ -122,8 +126,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
             : 'bg-white border-[#DCE6EE]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2.5 sm:gap-4">
-          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0 group">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3 lg:gap-6">
+          <Link to="/" className="flex items-center gap-3 min-w-0 shrink-0 group">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#123B5D] text-white flex items-center justify-center shadow-sm group-hover:bg-[#16A6A1] transition-colors shrink-0">
               <svg viewBox="0 0 24 24" className="w-4.5 h-4.5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path
@@ -133,21 +137,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
                 />
               </svg>
             </div>
-            <div className="leading-tight min-w-0">
-              <div className="font-display font-extrabold text-[15px] sm:text-xl text-[#123B5D] tracking-tight truncate">
+            <div className="flex flex-col justify-center min-w-0">
+              <span className="font-display font-bold text-[15px] sm:text-[18px] text-[#123B5D] tracking-tight leading-none truncate">
                 Dr. Mahendra Maske
-              </div>
-              <div className="sm:hidden text-[11px] font-semibold text-[#118783] truncate">
+              </span>
+              <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#118783] leading-none mt-1.5 truncate">
                 Infinity Clinics • Nagpur
-              </div>
-              <div className="hidden sm:inline-flex items-center gap-1.5 mt-0.5 px-2 py-0.5 rounded-full bg-[#E6F7F6] border border-[#16A6A1]/25 text-[11px] font-bold text-[#118783] tracking-wide">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E85D75]" />
-                Infinity Clinics • Cardiologist, Nagpur
-              </div>
+              </span>
             </div>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-1 text-[14px] font-medium text-[#123B5D]">
+          <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13.5px] font-medium text-[#123B5D] whitespace-nowrap">
             <Link
               to="/"
               className={`px-3.5 py-2 rounded-full transition-colors ${
