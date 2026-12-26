@@ -29,22 +29,6 @@ const MORE_LINKS = [
   { label: 'Website Disclaimer', to: '/disclaimer' },
 ];
 
-const MOBILE_SCROLL_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'Dr. Maske', to: '/about-doctor' },
-  { label: 'Services', to: '/services' },
-  { label: 'Treatments', to: '/treatments' },
-  { label: 'Expertise', to: '/expertise' },
-  { label: 'Press & Certs', to: '/certificates-awards' },
-  { label: 'Reviews', to: '/patient-reviews' },
-  { label: 'Gallery', to: '/photo-gallery' },
-  { label: 'Videos', to: '/video-gallery' },
-  { label: 'Articles', to: '/articles' },
-  { label: 'FAQ', to: '/faq' },
-  { label: 'Clinic', to: '/infinity-clinics' },
-  { label: 'Contact', to: '/contact' },
-];
-
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
   const { siteData } = useSiteData();
   const [openDropdown, setOpenDropdown] = useState<'about' | 'more' | null>(null);
@@ -308,31 +292,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
               <span className="w-1.5 h-1.5 rounded-full bg-[#E85D75] animate-dot-blink ring-1 ring-white/80" />
               Book
             </button>
-          </div>
-        </div>
-
-        {/* Scrollable Mobile Navigation Strip (No Hamburger Menu Needed) */}
-        <div className="lg:hidden border-t border-[#DCE6EE] bg-[#F4F9FC]/90 backdrop-blur-md">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 snap-x">
-            {MOBILE_SCROLL_LINKS.map((item) => {
-              const active =
-                item.to === '/'
-                  ? isActive('/')
-                  : location.pathname.startsWith(item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className={`shrink-0 snap-start px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-[#123B5D] text-white shadow-xs'
-                      : 'bg-white text-[#123B5D] border border-[#DCE6EE] active:bg-[#E6F7F6]'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
           </div>
         </div>
       </nav>
