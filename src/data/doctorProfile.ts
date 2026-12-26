@@ -23,6 +23,9 @@ export interface PublicationItem {
   journal: string;
   year: string;
   details: string;
+  url: string;
+  doi?: string;
+  sourceLabel: string;
 }
 
 export interface PresentationItem {
@@ -71,6 +74,7 @@ export const DOCTOR_PROFILE = {
   social: {
     facebook: 'https://www.facebook.com/profile.php?id=100084341974280',
     ekaCare: 'https://www.eka.care/doctor/dr-mahendra-maske-cardiologist-nagpur',
+    researchGate: 'https://www.researchgate.net/profile/Mahendra-Maske',
   },
   clinic: {
     name: 'Infinity Clinics',
@@ -203,12 +207,15 @@ export const DOCTOR_PROFILE = {
   ],
   publications: [
     {
-      authors: 'Maske M, Satyabrata M, Siris Patel, Mohanty PK',
+      authors: 'Meher S, Patel S, Das K, Dehury S, Jit BP, Maske MM, Das P, Dash BP, Mohanty PK',
       title:
         'Association of Plasma Homocysteine level with vaso-occlusive crisis in Sickle cell anemia patients of Odisha, India',
       journal: 'Annals of Hematology',
       year: 'October 2019',
-      details: 'Volume 98',
+      details: 'Vol. 98, pp. 2257–2265 • PMID: 31440800',
+      doi: '10.1007/s00277-019-03776-x',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/31440800/',
+      sourceLabel: 'PubMed',
     },
     {
       authors:
@@ -216,7 +223,9 @@ export const DOCTOR_PROFILE = {
       title: 'Evaluation of Bifurcation Stenting techniques at Central India',
       journal: 'International Journal of Scientific Research',
       year: 'January 2018',
-      details: 'Original Clinical Study',
+      details: 'Vol. VII, Issue I • Original Clinical Study',
+      url: 'https://scholar.google.com/scholar?q=%22Evaluation+of+Bifurcation+Stenting+techniques+at+Central+India%22+Maske',
+      sourceLabel: 'Google Scholar',
     },
     {
       authors:
@@ -224,7 +233,10 @@ export const DOCTOR_PROFILE = {
       title: 'Mitral valve disease with acquired palmoplantar keratoderma: p734',
       journal: 'European Heart Journal — Cardiovascular Imaging',
       year: 'December 2017',
-      details: 'Vol. 18, pp. iii171',
+      details: 'Vol. 18, Issue suppl_3, p. iii174',
+      doi: '10.1093/ehjci/jex266',
+      url: 'https://doi.org/10.1093/ehjci/jex266',
+      sourceLabel: 'Oxford Academic',
     },
     {
       authors: 'Maske M, Bhavesh T, Deshmukh PP, Deshpande MA, Washimkar S',
@@ -233,6 +245,8 @@ export const DOCTOR_PROFILE = {
       journal: 'International Journal of Scientific Research',
       year: 'June 2017',
       details: 'Clinical Valvular Study',
+      url: 'https://scholar.google.com/scholar?q=%22Percutaneous+balloon+valvuloplasty+with+Inoue+balloon+catheter+technique%22+Maske',
+      sourceLabel: 'Google Scholar',
     },
     {
       authors:
@@ -241,6 +255,8 @@ export const DOCTOR_PROFILE = {
       journal: 'Vidarbha Journal of Internal Medicine',
       year: 'January 2017',
       details: 'Vol. 22, pp. 99–100',
+      url: 'https://scholar.google.com/scholar?q=%22Ebstein%27s+Anomaly%22+%22Congenital+Rubella+Syndrome%22+Maske',
+      sourceLabel: 'Google Scholar',
     },
     {
       authors:
@@ -249,13 +265,19 @@ export const DOCTOR_PROFILE = {
       journal: 'International Journal of Biomedical and Advance Research',
       year: 'June 2016',
       details: '7(6): 298–299',
+      doi: '10.7439/ijbar.v7i6.3370',
+      url: 'https://doi.org/10.7439/ijbar.v7i6.3370',
+      sourceLabel: 'View DOI',
     },
     {
       authors: 'Maske M, Beedkar A, Pawar P, Pusate A, Washimkar S, Deshmukh P, Deshpande M',
       title: 'Mass here, mass there and mass everywhere',
       journal: 'Journal of Echocardiography',
       year: 'April 2016',
-      details: 'pp. 1–2',
+      details: 'Vol. 14(2), pp. 93–94',
+      doi: '10.1007/s12574-016-0289-1',
+      url: 'https://doi.org/10.1007/s12574-016-0289-1',
+      sourceLabel: 'Springer • DOI',
     },
   ] as PublicationItem[],
   presentations: [

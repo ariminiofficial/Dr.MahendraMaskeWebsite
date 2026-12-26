@@ -3,6 +3,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ExternalLink,
   FileBadge2,
   Newspaper,
   Presentation,
@@ -176,20 +177,64 @@ export const CertificatesAwardsPage: React.FC = () => {
 
           {/* Peer-Reviewed Publications */}
           <div className="card-modern rounded-3xl p-6 sm:p-8">
-            <div className="flex items-center gap-2.5 border-b border-[#DCE6EE] pb-4 mb-5">
-              <BookOpen className="w-5 h-5 text-[#16A6A1]" />
-              <h2 className="font-display text-2xl font-bold text-[#123B5D]">
-                Peer-Reviewed Research Publications ({DOCTOR_PROFILE.publications.length})
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DCE6EE] pb-4 mb-5">
+              <div className="flex items-center gap-2.5">
+                <BookOpen className="w-5 h-5 text-[#16A6A1]" />
+                <h2 className="font-display text-2xl font-bold text-[#123B5D]">
+                  Peer-Reviewed Research Publications ({DOCTOR_PROFILE.publications.length})
+                </h2>
+              </div>
+              <a
+                href={DOCTOR_PROFILE.social.researchGate}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E6F7F6] border border-[#16A6A1]/30 text-xs font-bold text-[#118783] hover:bg-[#16A6A1] hover:text-white transition-colors"
+              >
+                ResearchGate Profile <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
             <div className="divide-y divide-[#DCE6EE]">
               {DOCTOR_PROFILE.publications.map((pub, idx) => (
-                <div key={pub.title} className="py-4 first:pt-0 last:pb-0 space-y-1">
-                  <div className="text-xs font-semibold text-[#118783]">
-                    {idx + 1}. {pub.journal} ({pub.year}) — {pub.details}
+                <div key={pub.title} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-xs font-semibold text-[#118783]">
+                      {idx + 1}. {pub.journal} ({pub.year}) — {pub.details}
+                    </div>
+                    <h3 className="font-bold text-base text-[#123B5D]">
+                      <a
+                        href={pub.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-[#16A6A1] transition-colors"
+                      >
+                        {pub.title}
+                      </a>
+                    </h3>
+                    <p className="text-xs text-[#4E6274]">{pub.authors}</p>
+                    {pub.doi && (
+                      <p className="text-[11px] font-mono text-[#4E6274]/85">DOI: {pub.doi}</p>
+                    )}
                   </div>
-                  <h3 className="font-bold text-base text-[#123B5D]">{pub.title}</h3>
-                  <p className="text-xs text-[#4E6274]">{pub.authors}</p>
+                  <div className="flex items-center gap-2 shrink-0 sm:pt-1">
+                    <a
+                      href={pub.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F9FC] hover:bg-[#16A6A1] hover:text-white border border-[#DCE6EE] text-xs font-bold text-[#123B5D] transition-colors"
+                    >
+                      {pub.sourceLabel} <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    {pub.doi && !pub.url.includes('doi.org') && (
+                      <a
+                        href={`https://doi.org/${pub.doi}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-[#123B5D] hover:text-white border border-[#DCE6EE] text-xs font-semibold text-[#4E6274] transition-colors"
+                      >
+                        DOI <ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
