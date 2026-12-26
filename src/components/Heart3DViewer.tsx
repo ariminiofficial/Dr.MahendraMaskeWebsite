@@ -170,30 +170,50 @@ export const Heart3DViewer: React.FC = () => {
     const container = mountRef.current;
     if (!container) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    } catch {
-      setWebglFailed(true);
+    let cancelled = false;
+    setWebglFailed(false);
+
+    let renderer: THREE.WebGLRenderer | null = null;
+    const attempts: THREE.WebGLRendererParameters[] = [
+      { antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
+      { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
+    ];
+    for (const opts of attempts) {
+      try {
+        renderer = new THREE.WebGLRenderer(opts);
+        break;
+      } catch {
+        renderer = null;
+      }
+    }
+
+    if (!renderer) {
+      if (!cancelled) setWebglFailed(true);
       return;
     }
+
+    const activeRenderer = renderer;
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+    };
+    activeRenderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
     const width = container.clientWidth || 560;
     const height = container.clientHeight || 460;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    activeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    activeRenderer.setSize(width, height);
+    activeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    activeRenderer.toneMappingExposure = 1.18;
     container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+    container.appendChild(activeRenderer.domElement);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
     camera.position.set(0.2, 0.2, 3.85);
     cameraRef.current = camera;
 
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const controls = new OrbitControls(camera, activeRenderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
@@ -469,12 +489,12 @@ export const Heart3DViewer: React.FC = () => {
     heartRoot.add(valveRing);
 
     const handleResize = () => {
-      if (!container) return;
+      if (!container || cancelled) return;
       const w = container.clientWidth || 560;
       const h = container.clientHeight || 460;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      activeRenderer.setSize(w, h);
     };
     window.addEventListener('resize', handleResize);
 
@@ -483,6 +503,7 @@ export const Heart3DViewer: React.FC = () => {
     const projVec = new THREE.Vector3();
 
     const animate = () => {
+      if (cancelled) return;
       frameId = requestAnimationFrame(animate);
       const elapsed = clock.getElapsedTime();
 
@@ -517,7 +538,7 @@ export const Heart3DViewer: React.FC = () => {
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      activeRenderer.render(scene, camera);
 
       const cw = container.clientWidth;
       const ch = container.clientHeight;
@@ -532,16 +553,21 @@ export const Heart3DViewer: React.FC = () => {
           visible: projVec.z < 1,
         };
       }
-      setPins2D(nextPins);
+      if (!cancelled) setPins2D(nextPins);
     };
 
     animate();
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(frameId);
       window.removeEventListener('resize', handleResize);
+      activeRenderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
       controls.dispose();
-      renderer.dispose();
+      activeRenderer.dispose();
+      if (activeRenderer.domElement.parentElement === container) {
+        container.removeChild(activeRenderer.domElement);
+      }
     };
   }, []);
 
