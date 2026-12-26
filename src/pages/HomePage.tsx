@@ -126,9 +126,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FC]/85 via-white to-[#F4F9FC]/50 py-7 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
-            {/* Left Composite Visual (Doctor + Floating Heart Card + Floating Open Hours Widget) */}
-            <div className="order-2 lg:order-1 lg:col-span-6 relative sm:px-8 lg:px-4">
-              <div className="relative max-w-[300px] sm:max-w-md mx-auto lg:mx-0 lg:ml-10">
+            {/* Left Composite Visual (Desktop: Large Doctor Portrait + Floating Heart Card + OPD Widget) */}
+            <div className="hidden lg:block lg:col-span-6 relative px-4">
+              <div className="relative max-w-md ml-10">
                 <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#F4F9FC] aspect-[4/4.35]">
                   <img
                     src={siteData.doctorPhoto}
@@ -137,25 +137,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   />
                 </div>
 
-                {/* Floating Mini 3D Heart Badge — visible on both mobile and desktop */}
+                {/* Floating Left Mini 3D Heart Badge with Vertical Strip */}
                 <a
                   href="#heart-3d"
-                  className="flex sm:hidden absolute -left-3 top-3 bg-white/95 backdrop-blur-xs p-1.5 pr-2.5 rounded-2xl shadow-lg border border-[#DCE6EE] items-center gap-2 animate-float"
-                >
-                  <img
-                    src={assetUrl('images/heart-3d-render.jpg')}
-                    alt="3D Heart Preview"
-                    className="w-10 h-10 rounded-xl object-cover bg-[#0A0F1C]"
-                  />
-                  <div className="leading-tight">
-                    <div className="text-[10px] font-extrabold text-[#123B5D]">3D Heart</div>
-                    <div className="text-[9px] font-semibold text-[#118783]">Explore 360°</div>
-                  </div>
-                </a>
-
-                <a
-                  href="#heart-3d"
-                  className="hidden sm:flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#DCE6EE] items-stretch gap-2 animate-float group"
+                  className="flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#DCE6EE] items-stretch gap-2 animate-float group"
                 >
                   <div
                     className="bg-[#123B5D] text-white text-[10px] font-bold uppercase tracking-widest px-2 py-3 rounded-xl flex items-center justify-center"
@@ -175,9 +160,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   </div>
                 </a>
 
-                {/* Floating Open Hours Cyan Card (ClinicMaster Style) */}
-                <div className="mt-4 sm:mt-0 sm:absolute sm:-right-8 sm:-bottom-6 w-full sm:w-64 rounded-3xl bg-[#16A6A1] text-white p-5 shadow-xl shadow-[#16A6A1]/25 relative">
-                  <div className="hidden sm:flex w-13 h-13 rounded-full bg-[#123B5D] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
+                {/* Floating Open Hours Teal Card */}
+                <div className="absolute -right-8 -bottom-6 w-64 rounded-3xl bg-[#16A6A1] text-white p-5 shadow-xl shadow-[#16A6A1]/25">
+                  <div className="flex w-13 h-13 rounded-full bg-[#123B5D] border-[3px] border-white items-center justify-center absolute -right-4 -top-4 shadow-md">
                     <Clock className="w-6 h-6 text-white" />
                   </div>
                   <h2 className="font-display text-base font-bold mb-1">Infinity Clinics OPD</h2>
@@ -203,23 +188,48 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
 
             {/* Right Narrative & Horizontal CTAs — Clean Editorial Layout */}
-            <div className="order-1 lg:order-2 lg:col-span-6 space-y-4 lg:space-y-5">
-              {/* Eyebrow */}
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#E85D75]">
+            <div className="lg:col-span-6 space-y-4 lg:space-y-5">
+              {/* Mobile First-Glance: Doctor Photo + Name side-by-side above the fold */}
+              <div className="flex lg:hidden items-center gap-4">
+                <div className="w-24 sm:w-32 aspect-[4/4.6] rounded-2xl overflow-hidden border-[3px] border-white shadow-lg bg-[#F4F9FC] shrink-0">
+                  <img
+                    src={siteData.doctorPhoto}
+                    alt={`${siteData.doctorName} — Cardiologist in Nagpur`}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E85D75]">
+                    <HeartPulse className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">Cardiologist • Nagpur</span>
+                  </div>
+                  <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#123B5D] tracking-tight leading-[1.1]">
+                    {siteData.doctorName}
+                  </h1>
+                  <p className="text-xs sm:text-sm font-bold text-[#118783] leading-snug">
+                    MBBS • MD (Medicine) • DM (Cardiology)
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-[#4E6274] font-medium leading-snug">
+                    Director — Infinity Clinics, Nagpur
+                  </p>
+                </div>
+              </div>
+
+              {/* Desktop Eyebrow & Doctor Identity */}
+              <div className="hidden lg:inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#E85D75]">
                 <HeartPulse className="w-4 h-4 shrink-0" />
                 <span>{siteData.heroBadge}</span>
               </div>
 
-              {/* Prominent Doctor Name + Qualifications (directly on canvas, no box) */}
-              <div className="space-y-1.5">
-                <h1 className="font-display text-3xl sm:text-[44px] font-extrabold text-[#123B5D] tracking-tight leading-[1.08]">
+              <div className="hidden lg:block space-y-1.5">
+                <h1 className="font-display text-[44px] font-extrabold text-[#123B5D] tracking-tight leading-[1.08]">
                   {siteData.doctorName}
                 </h1>
-                <p className="text-sm sm:text-base font-bold text-[#118783] tracking-wide">
+                <p className="text-base font-bold text-[#118783] tracking-wide">
                   MBBS <span className="text-[#CBD8E2] mx-1">•</span> MD (General Medicine){' '}
                   <span className="text-[#CBD8E2] mx-1">•</span> DM (Cardiology)
                 </p>
-                <p className="text-xs sm:text-sm text-[#4E6274] font-medium">
+                <p className="text-sm text-[#4E6274] font-medium">
                   Physician, Intensivist &amp; Director — Infinity Clinics, Nagpur
                 </p>
               </div>
@@ -289,8 +299,24 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 </a>
               </div>
 
+              {/* Mobile Compact Availability + 3D Heart Quick Strip */}
+              <div className="flex lg:hidden items-center justify-between gap-2 pt-3 border-t border-[#DCE6EE] text-xs">
+                <div className="flex items-center gap-2 text-[#123B5D] font-semibold">
+                  <Clock className="w-3.5 h-3.5 text-[#16A6A1] shrink-0" />
+                  <span>Mon–Sat Available</span>
+                  <span className="text-[#CBD8E2]">•</span>
+                  <span className="text-[#118783]">24×7 Emergency</span>
+                </div>
+                <a
+                  href="#heart-3d"
+                  className="inline-flex items-center gap-1 text-[#16A6A1] font-bold shrink-0"
+                >
+                  3D Heart <ArrowRight className="w-3 h-3" />
+                </a>
+              </div>
+
               {/* Clean Single-Line Trust Metadata (no pill boxes) */}
-              <div className="pt-4 border-t border-[#DCE6EE] flex items-center justify-between gap-4">
+              <div className="pt-3 lg:pt-4 border-t border-[#DCE6EE] flex items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4E6274]">
                   <span className="inline-flex items-center gap-1.5 font-bold text-[#123B5D] tabular-nums">
                     <ShieldCheck className="w-4 h-4 text-[#16A6A1] shrink-0" />
