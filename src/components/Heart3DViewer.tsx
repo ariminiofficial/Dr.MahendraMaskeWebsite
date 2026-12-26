@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ArrowRight, CheckCircle2, Pause, Play, RotateCcw, Activity } from 'lucide-react';
-import { HeartAnatomyDiagram } from './HeartAnatomyDiagram';
 
 export interface HeartRegion3D {
   id: string;
@@ -138,6 +137,8 @@ export const Heart3DViewer: React.FC = () => {
   const [isBeating, setIsBeating] = useState<boolean>(true);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
+  const [webglError, setWebglError] = useState<string>('');
+  const [retryCount, setRetryCount] = useState<number>(0);
   const [pins2D, setPins2D] = useState<
     Record<string, { x: number; y: number; visible: boolean }>
   >({});
@@ -172,23 +173,55 @@ export const Heart3DViewer: React.FC = () => {
 
     let cancelled = false;
     setWebglFailed(false);
+    setWebglError('');
 
     let renderer: THREE.WebGLRenderer | null = null;
-    const attempts: THREE.WebGLRendererParameters[] = [
-      { antialias: true, alpha: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false },
-      { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
-    ];
-    for (const opts of attempts) {
+    let lastError = '';
+
+    const probeCanvas = document.createElement('canvas');
+    const gl =
+      probeCanvas.getContext('webgl2', { antialias: true, alpha: true, failIfMajorPerformanceCaveat: false }) ||
+      probeCanvas.getContext('webgl', { antialias: true, alpha: true, failIfMajorPerformanceCaveat: false }) ||
+      probeCanvas.getContext('webgl', { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false }) ||
+      (probeCanvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
+
+    if (gl) {
       try {
-        renderer = new THREE.WebGLRenderer(opts);
-        break;
-      } catch {
+        renderer = new THREE.WebGLRenderer({
+          canvas: probeCanvas,
+          context: gl as WebGLRenderingContext,
+          antialias: true,
+          alpha: true,
+        });
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
         renderer = null;
+      }
+    } else {
+      lastError = 'WebGL context returned null (graphics acceleration or browser shield disabled WebGL).';
+    }
+
+    if (!renderer) {
+      const attempts: THREE.WebGLRendererParameters[] = [
+        { antialias: false, alpha: true, failIfMajorPerformanceCaveat: false },
+      ];
+      for (const opts of attempts) {
+        try {
+          renderer = new THREE.WebGLRenderer(opts);
+          break;
+        } catch (err) {
+          lastError = err instanceof Error ? err.message : String(err);
+          renderer = null;
+        }
       }
     }
 
     if (!renderer) {
-      if (!cancelled) setWebglFailed(true);
+      console.warn('[Heart3DViewer] WebGL unavailable:', lastError);
+      if (!cancelled) {
+        setWebglError(lastError);
+        setWebglFailed(true);
+      }
       return;
     }
 
@@ -569,11 +602,7 @@ export const Heart3DViewer: React.FC = () => {
         container.removeChild(activeRenderer.domElement);
       }
     };
-  }, []);
-
-  if (webglFailed) {
-    return <HeartAnatomyDiagram />;
-  }
+  }, [retryCount]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
@@ -621,6 +650,24 @@ export const Heart3DViewer: React.FC = () => {
 
         <div className="relative h-[390px] sm:h-[450px] w-full">
           <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
+
+          {webglFailed && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 gap-3 bg-[#031B4E]/95">
+              <p className="text-sm font-semibold text-white">
+                WebGL 3D rendering is paused in this browser.
+              </p>
+              <p className="text-xs text-white/70 max-w-sm">
+                {webglError || 'Enable hardware acceleration or relax browser shields to load the interactive 360° beating heart.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setRetryCount((c) => c + 1)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Retry 3D Heart
+              </button>
+            </div>
+          )}
 
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             {HEART_REGIONS.map((reg) => {
