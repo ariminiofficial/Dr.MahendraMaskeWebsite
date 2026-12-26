@@ -123,12 +123,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
         </div>
       )}
       {/* 1. CLINICMASTER SIGNATURE HERO WITH FLOATING CARDS */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FC]/85 via-white to-[#F4F9FC]/50 py-12 lg:py-20">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F4F9FC]/85 via-white to-[#F4F9FC]/50 py-7 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
             {/* Left Composite Visual (Doctor + Floating Heart Card + Floating Open Hours Widget) */}
-            <div className="lg:col-span-6 relative sm:px-8 lg:px-4">
-              <div className="relative max-w-md mx-auto lg:mx-0 lg:ml-10">
+            <div className="order-2 lg:order-1 lg:col-span-6 relative sm:px-8 lg:px-4">
+              <div className="relative max-w-[300px] sm:max-w-md mx-auto lg:mx-0 lg:ml-10">
                 <div className="rounded-3xl overflow-hidden border-4 border-white shadow-2xl bg-[#F4F9FC] aspect-[4/4.35]">
                   <img
                     src={siteData.doctorPhoto}
@@ -175,12 +175,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   </div>
                   <ul className="space-y-1.5 text-xs">
                     <li className="flex justify-between border-b border-white/20 pb-1">
-                      <span>Mon – Fri</span>
-                      <strong className="font-semibold">OPD & Echo</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-white/20 pb-1">
-                      <span>Saturday</span>
-                      <strong className="font-semibold">OPD & TMT</strong>
+                      <span>Mon – Sat</span>
+                      <strong className="font-semibold">Available</strong>
                     </li>
                     <li className="flex justify-between pt-0.5">
                       <span>Emergency</span>
@@ -192,7 +188,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
 
             {/* Right Narrative & Horizontal CTAs — Clean Editorial Layout */}
-            <div className="lg:col-span-6 space-y-5">
+            <div className="order-1 lg:order-2 lg:col-span-6 space-y-4 lg:space-y-5">
               {/* Eyebrow */}
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#E85D75]">
                 <HeartPulse className="w-4 h-4 shrink-0" />
