@@ -163,7 +163,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                       alt="3D Heart Preview"
                       className="w-full h-28 object-cover group-hover:scale-105 transition-transform"
                     />
-                    <div className="absolute inset-x-1.5 bottom-1.5 bg-[#123B5D]/80 backdrop-blur-xs text-white text-[9px] font-semibold px-2 py-1 rounded-full text-center">
+                    <div className="absolute inset-x-1.5 bottom-1.5 bg-[#123B5D]/80 backdrop-blur-xs text-white text-[10.5px] font-semibold px-2 py-1 rounded-full text-center">
                       Interactive 360°
                     </div>
                   </div>
@@ -208,7 +208,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   />
                 </div>
                 <div className="min-w-0 space-y-1">
-                  <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E85D75]">
+                  <div className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#E85D75]">
                     <HeartPulse className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">Cardiologist • Nagpur</span>
                   </div>
@@ -707,7 +707,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                           alt={item.title}
                           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                         />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#123B5D]/88 text-white text-[10px] font-bold">
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#123B5D]/88 text-white text-[11px] font-bold">
                           {item.badge}
                         </span>
                       </div>
@@ -1185,7 +1185,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                     </div>
                   )}
                   <div className="p-3.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#16A6A1]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#16A6A1]">
                       {photo.tag}
                     </div>
                     <div className="text-xs font-bold text-[#123B5D] mt-0.5 line-clamp-1">

@@ -207,7 +207,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                   >
                     <div className="flex items-center justify-between font-bold text-[#123B5D]">
                       <span>{item.service}</span>
-                      <span className="text-[10px] font-normal text-[#4E6274]">{item.savedAt}</span>
+                      <span className="text-[11px] font-normal text-[#4E6274]">{item.savedAt}</span>
                     </div>
                     <div className="text-[#4E6274]">
                       {item.name} • {item.preferredDate} • {item.timeSlot}

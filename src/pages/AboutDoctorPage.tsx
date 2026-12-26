@@ -63,7 +63,7 @@ export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointm
                     />
                   </div>
                   <div className="rounded-2xl bg-[#123B5D] text-white p-3.5 text-center">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#7EE2DC]">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#7EE2DC]">
                       Verified Experience
                     </div>
                     <div className="font-display text-2xl font-extrabold mt-0.5 tabular-nums">

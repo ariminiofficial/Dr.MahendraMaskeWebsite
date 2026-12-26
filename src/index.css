@@ -20,8 +20,8 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 16.5px;
+    line-height: 1.65;
     background-color: #F4F9FC;
     color: #123B5D;
     -webkit-font-smoothing: antialiased;
@@ -30,13 +30,13 @@
 
   @media (min-width: 1024px) {
     html {
-      font-size: 16.5px;
+      font-size: 17.5px;
     }
   }
 
   body {
     font-size: 1rem;
-    line-height: 1.65;
+    line-height: 1.68;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -47,6 +47,14 @@
   /* Better baseline legibility for compact metadata/body copy across components */
   p {
     line-height: 1.65;
+  }
+}
+
+/* Lift compact text slightly for older patients & daylight mobile readability */
+@layer utilities {
+  .text-xs {
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 }
 
