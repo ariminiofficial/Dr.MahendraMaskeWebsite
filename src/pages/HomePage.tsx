@@ -74,9 +74,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const [heroLang, setHeroLang] = useState<'EN' | 'HI' | 'MR'>('EN');
   const [expandedServiceIds, setExpandedServiceIds] = useState<string[]>([]);
   const [showDiagrams, setShowDiagrams] = useState(false);
-  const [showAllTreatments, setShowAllTreatments] = useState(false);
-  const [showAllFaqs, setShowAllFaqs] = useState(false);
-  const [showAllHomeAchievements, setShowAllHomeAchievements] = useState(false);
   const [activeAchievement, setActiveAchievement] = useState<{
     title: string;
     subtitle: string;
@@ -382,7 +379,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
+          <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-4 pb-2 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:pb-0 md:overflow-visible">
             {SERVICE_PILLARS.map((pillar, i) => {
               const isExpanded = expandedServiceIds.includes(pillar.id);
               const visibleItems = isExpanded ? pillar.items : pillar.items.slice(0, 2);
@@ -610,25 +607,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setShowAllHomeAchievements((p) => !p)}
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer"
-              >
-                {showAllHomeAchievements ? 'Show Less' : 'View More'}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#16A6A1] transition-transform ${showAllHomeAchievements ? 'rotate-180' : ''
-                    }`}
-                />
-              </button>
-              <Link
-                to="/certificates-awards"
-                className="text-xs font-bold text-[#118783] hover:text-[#123B5D] whitespace-nowrap"
-              >
-                View All →
-              </Link>
-            </div>
+            <Link
+              to="/certificates-awards"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#118783] hover:text-[#123B5D] whitespace-nowrap transition-colors"
+            >
+              View All <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {(() => {
@@ -648,10 +632,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 image: c.image,
               })),
             ];
-            const visible = showAllHomeAchievements ? highlights : highlights.slice(0, 4);
             return (
-              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-1 no-scrollbar lg:grid lg:grid-cols-4 lg:mx-0 lg:px-0 lg:pb-0 lg:overflow-visible">
-                {visible.map((item) => (
+              <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-3.5 pb-2 no-scrollbar lg:grid lg:grid-cols-4 lg:pb-0 lg:overflow-visible">
+                {highlights.slice(0, 4).map((item) => (
                   <button
                     key={item.title}
                     type="button"
@@ -664,7 +647,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                         description: item.description,
                       })
                     }
-                    className="w-[68vw] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none group text-left bg-white rounded-2xl border border-[#DCE6EE] hover:border-[#16A6A1] overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                    className="w-[72vw] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none group text-left bg-white rounded-2xl border border-[#DCE6EE] hover:border-[#16A6A1] overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                   >
                     {item.image && (
                       <div className="relative aspect-[16/9] bg-[#F4F9FC] overflow-hidden border-b border-[#DCE6EE]">
@@ -762,7 +745,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
+          <div className="lg:col-span-7 min-w-0 w-full flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-3.5 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:pb-0 sm:overflow-visible">
             {[
               {
                 img: assetUrl('images/clinic-consultation.jpg'),
@@ -896,8 +879,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
-                {(showAllTreatments ? filteredTreatments.slice(0, 15) : filteredTreatments.slice(0, 6)).map((item) => (
+              <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-3.5 pb-2 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:pb-0 sm:overflow-visible">
+                {filteredTreatments.slice(0, 6).map((item) => (
                   <Link
                     key={item.slug}
                     to={`/treatments/${item.slug}`}
@@ -921,29 +904,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 ))}
               </div>
 
-              {filteredTreatments.length > 6 && (
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setShowAllTreatments((p) => !p)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer shadow-xs"
-                  >
-                    {showAllTreatments
-                      ? 'Show Fewer Treatments'
-                      : `View More Treatments (${Math.min(filteredTreatments.length, 15) - 6} more)`}
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#16A6A1] transition-transform ${showAllTreatments ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </button>
-                  <Link
-                    to="/treatments"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#118783] hover:text-[#123B5D]"
-                  >
-                    Full Directory ({TREATMENTS_LIST.length}) <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              )}
+              <div className="flex justify-center">
+                <Link
+                  to="/treatments"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] shadow-xs transition-colors"
+                >
+                  View All {TREATMENTS_LIST.length} Treatments <ArrowRight className="w-3.5 h-3.5 text-[#16A6A1]" />
+                </Link>
+              </div>
             </div>
           )}
         </div>
@@ -1057,7 +1025,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
+          <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-4 pb-2 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:pb-0 md:overflow-visible">
             {siteData.articles.slice(0, 3).map((post) => (
               <Link
                 key={post.slug}
@@ -1097,7 +1065,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
       {/* 10. INFORMATIVE VIDEOS & PHOTO GALLERY */}
       <section className="py-16 lg:py-22 bg-[#F4F9FC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#118783]">
@@ -1135,7 +1103,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#118783]">
@@ -1146,10 +1114,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 </h2>
               </div>
               <Link to="/photo-gallery" className="text-xs font-semibold text-[#118783] hover:underline">
-                View More →
+                View All →
               </Link>
             </div>
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
+            <div className="flex overflow-x-auto overflow-y-hidden touch-pan-x snap-x snap-mandatory gap-3.5 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:pb-0 sm:overflow-visible">
               {siteData.photos.slice(0, 4).map((photo) => (
                 <Link
                   key={photo.id}
@@ -1193,7 +1161,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
           </div>
 
           <div className="space-y-3">
-            {(showAllFaqs ? siteData.faqs.slice(0, 10) : siteData.faqs.slice(0, 4)).map((faq) => {
+            {siteData.faqs.slice(0, 4).map((faq) => {
               const isOpen = openFaqId === faq.id;
               return (
                 <div
@@ -1234,25 +1202,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             })}
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            {siteData.faqs.length > 4 && (
-              <button
-                type="button"
-                onClick={() => setShowAllFaqs((p) => !p)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] cursor-pointer"
-              >
-                {showAllFaqs ? 'Show Fewer FAQs' : `View More FAQs (${Math.min(siteData.faqs.length, 10) - 4} more)`}
-                <ChevronDown
-                  className={`w-4 h-4 text-[#16A6A1] transition-transform ${showAllFaqs ? 'rotate-180' : ''
-                    }`}
-                />
-              </button>
-            )}
+          <div className="mt-7 flex justify-center">
             <Link
               to="/faq"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-xs font-semibold text-[#118783]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#DCE6EE] hover:border-[#16A6A1] text-xs font-bold text-[#123B5D] transition-colors"
             >
-              Read All FAQs <ArrowRight className="w-4 h-4" />
+              View All FAQs <ArrowRight className="w-3.5 h-3.5 text-[#16A6A1]" />
             </Link>
           </div>
         </div>

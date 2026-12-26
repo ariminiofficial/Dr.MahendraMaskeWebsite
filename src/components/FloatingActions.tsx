@@ -12,7 +12,7 @@ export const FloatingActions: React.FC<FloatingActionsProps> = ({ onOpenAppointm
   return (
     <div
       aria-label="Quick Contact Actions"
-      className="fixed right-3 sm:right-5 bottom-5 sm:bottom-8 z-30 flex flex-col items-stretch gap-2 p-2 rounded-2xl bg-[#123B5D]/95 backdrop-blur-lg border border-white/15 shadow-2xl"
+      className="hidden md:flex fixed right-5 bottom-8 z-30 flex-col items-stretch gap-2 p-2 rounded-2xl bg-[#123B5D]/95 backdrop-blur-lg border border-white/15 shadow-2xl"
     >
       <button
         type="button"
