@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ArrowRight, CheckCircle2, Pause, Play, RotateCcw, Activity } from 'lucide-react';
+import { HeartAnatomyDiagram } from './HeartAnatomyDiagram';
 
 export interface HeartRegion3D {
   id: string;
@@ -137,7 +138,6 @@ export const Heart3DViewer: React.FC = () => {
   const [isBeating, setIsBeating] = useState<boolean>(true);
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
   const [webglFailed, setWebglFailed] = useState<boolean>(false);
-  const [webglError, setWebglError] = useState<string>('');
   const [retryCount, setRetryCount] = useState<number>(0);
   const [pins2D, setPins2D] = useState<
     Record<string, { x: number; y: number; visible: boolean }>
@@ -173,7 +173,6 @@ export const Heart3DViewer: React.FC = () => {
 
     let cancelled = false;
     setWebglFailed(false);
-    setWebglError('');
 
     let renderer: THREE.WebGLRenderer | null = null;
     let lastError = '';
@@ -195,7 +194,6 @@ export const Heart3DViewer: React.FC = () => {
     if (!renderer) {
       console.warn('[Heart3DViewer] WebGL unavailable:', lastError);
       if (!cancelled) {
-        setWebglError(lastError);
         setWebglFailed(true);
       }
       return;
@@ -581,6 +579,23 @@ export const Heart3DViewer: React.FC = () => {
     };
   }, [retryCount]);
 
+  if (webglFailed) {
+    return (
+      <div className="space-y-3">
+        <HeartAnatomyDiagram />
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setRetryCount((c) => c + 1)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F4F9FC] hover:bg-[#16A6A1] hover:text-white border border-[#DCE6EE] text-[11px] font-semibold text-[#123B5D] transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" /> Try 3D View Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
       {/* ClinicMaster Deep Navy 3D Studio Viewport */}
@@ -627,24 +642,6 @@ export const Heart3DViewer: React.FC = () => {
 
         <div className="relative h-[390px] sm:h-[450px] w-full">
           <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
-
-          {webglFailed && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 gap-3 bg-[#031B4E]/95">
-              <p className="text-sm font-semibold text-white">
-                WebGL 3D rendering is paused in this browser.
-              </p>
-              <p className="text-xs text-white/70 max-w-sm">
-                {webglError || 'Enable hardware acceleration or relax browser shields to load the interactive 360° beating heart.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => setRetryCount((c) => c + 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00B0D0] hover:bg-[#0097B3] text-white text-xs font-semibold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Retry 3D Heart
-              </button>
-            </div>
-          )}
 
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             {HEART_REGIONS.map((reg) => {
