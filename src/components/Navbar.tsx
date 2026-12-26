@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Phone, MapPin, ChevronDown, Menu, X, ArrowRight, Mail } from 'lucide-react';
+import { Phone, MapPin, ChevronDown, ArrowRight, Mail } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
 import { useClinicStatus } from '../utils/clinicClock';
@@ -29,16 +29,30 @@ const MORE_LINKS = [
   { label: 'Website Disclaimer', to: '/disclaimer' },
 ];
 
+const MOBILE_SCROLL_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Dr. Maske', to: '/about-doctor' },
+  { label: 'Services', to: '/services' },
+  { label: 'Treatments', to: '/treatments' },
+  { label: 'Expertise', to: '/expertise' },
+  { label: 'Press & Certs', to: '/certificates-awards' },
+  { label: 'Reviews', to: '/patient-reviews' },
+  { label: 'Gallery', to: '/photo-gallery' },
+  { label: 'Videos', to: '/video-gallery' },
+  { label: 'Articles', to: '/articles' },
+  { label: 'FAQ', to: '/faq' },
+  { label: 'Clinic', to: '/infinity-clinics' },
+  { label: 'Contact', to: '/contact' },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
   const { siteData } = useSiteData();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'about' | 'more' | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const clinicStatus = useClinicStatus();
 
   useEffect(() => {
-    setMobileOpen(false);
     setOpenDropdown(null);
   }, [location.pathname]);
 
@@ -271,8 +285,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Blinking Appointment CTA */}
+          <div className="flex items-center gap-2">
+            {/* Blinking Appointment CTA (Desktop) */}
             <button
               type="button"
               onClick={() => onOpenAppointment()}
@@ -285,76 +299,42 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAppointment }) => {
               </span>
             </button>
 
+            {/* Compact Mobile Book Button */}
             <button
               type="button"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle Menu"
-              className="lg:hidden p-2 rounded-xl border border-[#DCE6EE] text-[#123B5D] hover:bg-[#F4F9FC]"
+              onClick={() => onOpenAppointment()}
+              className="appointment-blink sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16A6A1] text-white text-xs font-bold cursor-pointer"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E85D75] animate-dot-blink ring-1 ring-white/80" />
+              Book
             </button>
           </div>
         </div>
 
-        {mobileOpen && (
-          <div className="lg:hidden bg-white border-t border-[#DCE6EE] max-h-[80vh] overflow-y-auto px-4 py-4 space-y-3">
-            <div className="grid grid-cols-1 gap-1 text-sm">
-              <Link to="/" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Home
-              </Link>
-              <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#4E6274]">
-                About
-              </div>
-              {ABOUT_LINKS.map((item) => (
+        {/* Scrollable Mobile Navigation Strip (No Hamburger Menu Needed) */}
+        <div className="lg:hidden border-t border-[#DCE6EE] bg-[#F4F9FC]/90 backdrop-blur-md">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3 py-2 snap-x">
+            {MOBILE_SCROLL_LINKS.map((item) => {
+              const active =
+                item.to === '/'
+                  ? isActive('/')
+                  : location.pathname.startsWith(item.to);
+              return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="px-4 py-2 rounded-xl text-[#123B5D] hover:bg-[#F4F9FC]"
+                  className={`shrink-0 snap-start px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                    active
+                      ? 'bg-[#123B5D] text-white shadow-xs'
+                      : 'bg-white text-[#123B5D] border border-[#DCE6EE] active:bg-[#E6F7F6]'
+                  }`}
                 >
                   {item.label}
                 </Link>
-              ))}
-              <Link to="/services" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Services
-              </Link>
-              <Link to="/treatments" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Treatments & Conditions
-              </Link>
-              <Link to="/expertise" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Expertise
-              </Link>
-              <Link to="/patient-reviews" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Testimonials
-              </Link>
-              <div className="pt-2 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#4E6274]">
-                Resources
-              </div>
-              {MORE_LINKS.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  className="px-4 py-2 rounded-xl text-[#123B5D] hover:bg-[#F4F9FC]"
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <Link to="/contact" className="px-3 py-2 rounded-xl font-medium text-[#123B5D] hover:bg-[#F4F9FC]">
-                Contact
-              </Link>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAppointment();
-              }}
-              className="appointment-blink w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#16A6A1] text-white text-sm font-bold"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#E85D75] animate-dot-blink ring-2 ring-white/80" />
-              Book Appointment <ArrowRight className="w-4 h-4" />
-            </button>
+              );
+            })}
           </div>
-        )}
+        </div>
       </nav>
     </header>
   );

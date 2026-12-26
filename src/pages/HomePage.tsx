@@ -119,7 +119,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
   const spotlightReview = reviewsList[safeReviewIdx];
 
   return (
-    <div className="bg-white text-[#123B5D]">
+    <div className="bg-white text-[#123B5D] overflow-x-clip">
       {siteData.announcementEnabled && siteData.announcementText && (
         <div className="bg-[#16A6A1] text-white text-xs font-semibold py-2 px-4 text-center">
           {siteData.announcementText}
@@ -382,14 +382,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
             {SERVICE_PILLARS.map((pillar, i) => {
               const isExpanded = expandedServiceIds.includes(pillar.id);
               const visibleItems = isExpanded ? pillar.items : pillar.items.slice(0, 2);
               return (
                 <div
                   key={pillar.id}
-                  className="group bg-white rounded-3xl overflow-hidden border border-[#DCE6EE] hover:border-[#16A6A1] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                  className="w-[82vw] max-w-[320px] shrink-0 snap-start md:w-auto md:max-w-none group bg-white rounded-3xl overflow-hidden border border-[#DCE6EE] hover:border-[#16A6A1] shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative aspect-[16/9] overflow-hidden bg-[#F4F9FC]">
@@ -650,7 +650,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             ];
             const visible = showAllHomeAchievements ? highlights : highlights.slice(0, 4);
             return (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-1 no-scrollbar lg:grid lg:grid-cols-4 lg:mx-0 lg:px-0 lg:pb-0 lg:overflow-visible">
                 {visible.map((item) => (
                   <button
                     key={item.title}
@@ -664,7 +664,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                         description: item.description,
                       })
                     }
-                    className="group text-left bg-white rounded-2xl border border-[#DCE6EE] hover:border-[#16A6A1] overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                    className="w-[68vw] max-w-[260px] shrink-0 snap-start lg:w-auto lg:max-w-none group text-left bg-white rounded-2xl border border-[#DCE6EE] hover:border-[#16A6A1] overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                   >
                     {item.image && (
                       <div className="relative aspect-[16/9] bg-[#F4F9FC] overflow-hidden border-b border-[#DCE6EE]">
@@ -762,7 +762,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-2 gap-4">
+          <div className="lg:col-span-7 flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
             {[
               {
                 img: assetUrl('images/clinic-consultation.jpg'),
@@ -787,7 +787,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             ].map((card) => (
               <div
                 key={card.title}
-                className="group card-modern rounded-3xl overflow-hidden bg-white"
+                className="w-[72vw] max-w-[260px] shrink-0 snap-start sm:w-auto sm:max-w-none group card-modern rounded-3xl overflow-hidden bg-white"
               >
                 <div className="overflow-hidden aspect-[4/3]">
                   <img
@@ -896,12 +896,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
                 {(showAllTreatments ? filteredTreatments.slice(0, 15) : filteredTreatments.slice(0, 6)).map((item) => (
                   <Link
                     key={item.slug}
                     to={`/treatments/${item.slug}`}
-                    className="group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
+                    className="w-[78vw] max-w-[290px] shrink-0 snap-start sm:w-auto sm:max-w-none group card-modern rounded-2xl p-5 flex flex-col justify-between hover:-translate-y-0.5"
                   >
                     <div>
                       <span className="inline-block text-[11px] font-semibold text-[#118783] bg-[#F4F9FC] px-2.5 py-0.5 rounded-full">
@@ -1057,12 +1057,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 -mx-4 px-4 pb-2 no-scrollbar md:grid md:grid-cols-3 md:gap-6 md:mx-0 md:px-0 md:pb-0 md:overflow-visible">
             {siteData.articles.slice(0, 3).map((post) => (
               <Link
                 key={post.slug}
                 to={`/articles?post=${post.slug}`}
-                className="group card-modern rounded-3xl overflow-hidden flex flex-col justify-between hover:-translate-y-0.5"
+                className="w-[82vw] max-w-[320px] shrink-0 snap-start md:w-auto md:max-w-none group card-modern rounded-3xl overflow-hidden flex flex-col justify-between hover:-translate-y-0.5"
               >
                 <div>
                   {post.image && (
@@ -1149,12 +1149,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                 View More →
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 -mx-4 px-4 pb-2 no-scrollbar sm:grid sm:grid-cols-2 sm:gap-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible">
               {siteData.photos.slice(0, 4).map((photo) => (
                 <Link
                   key={photo.id}
                   to="/photo-gallery"
-                  className="group card-modern rounded-2xl overflow-hidden"
+                  className="w-[70vw] max-w-[260px] shrink-0 snap-start sm:w-auto sm:max-w-none group card-modern rounded-2xl overflow-hidden"
                 >
                   {photo.image && (
                     <div className="overflow-hidden aspect-[4/2.9] bg-white">
