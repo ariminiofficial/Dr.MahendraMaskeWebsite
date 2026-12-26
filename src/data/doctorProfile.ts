@@ -102,17 +102,17 @@ export const DOCTOR_PROFILE = {
   },
   stats: [
     {
-      value: '500+',
+      value: '10000+',
       label: 'Angioplasties & Angiographies',
       detail: 'Simple to complex coronary interventions performed and assisted independently',
     },
     {
-      value: '100+',
+      value: '300+',
       label: 'Balloon Valvuloplasties',
       detail: 'Combined mitral, aortic, and pulmonary valvular interventions',
     },
     {
-      value: '50+',
+      value: '300+',
       label: 'Permanent Pacemakers',
       detail: 'Permanent & temporary pacemaker implantations for rhythm disorders',
     },
