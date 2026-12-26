@@ -137,7 +137,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
                   />
                 </div>
 
-                {/* Floating Left Mini 3D Heart Badge with Vertical Strip */}
+                {/* Floating Mini 3D Heart Badge — visible on both mobile and desktop */}
+                <a
+                  href="#heart-3d"
+                  className="flex sm:hidden absolute -left-3 top-3 bg-white/95 backdrop-blur-xs p-1.5 pr-2.5 rounded-2xl shadow-lg border border-[#DCE6EE] items-center gap-2 animate-float"
+                >
+                  <img
+                    src={assetUrl('images/heart-3d-render.jpg')}
+                    alt="3D Heart Preview"
+                    className="w-10 h-10 rounded-xl object-cover bg-[#0A0F1C]"
+                  />
+                  <div className="leading-tight">
+                    <div className="text-[10px] font-extrabold text-[#123B5D]">3D Heart</div>
+                    <div className="text-[9px] font-semibold text-[#118783]">Explore 360°</div>
+                  </div>
+                </a>
+
                 <a
                   href="#heart-3d"
                   className="hidden sm:flex absolute -left-10 top-8 bg-white p-2.5 rounded-2xl shadow-xl border border-[#DCE6EE] items-stretch gap-2 animate-float group"
