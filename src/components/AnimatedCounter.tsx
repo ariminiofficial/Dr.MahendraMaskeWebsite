@@ -7,12 +7,18 @@ interface AnimatedCounterProps {
 
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({ value, durationMs = 1100 }) => {
   const match = value.match(/^(\d+)(.*)$/);
+  const hasMatch = Boolean(match);
   const targetNumber = match ? parseInt(match[1], 10) : 0;
   const suffix = match ? match[2] : '';
 
   const [displayNum, setDisplayNum] = useState(targetNumber);
   const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!hasMatch) return;
+    setDisplayNum(targetNumber);
+  }, [targetNumber, hasMatch]);
 
   useEffect(() => {
     if (!match) return;
