@@ -68,17 +68,33 @@ export const DEFAULT_SITE_DATA: SiteConfigData = {
   videos: VIDEO_GALLERY_ITEMS,
 };
 
-const STORAGE_KEY = 'infinity_admin_site_data_v1';
+const LEGACY_STORAGE_KEY = 'infinity_admin_site_data_v1';
+const STORAGE_KEY = 'infinity_admin_site_data_v2';
+
+function isLegacyDefaultStats(stats: SiteConfigData['stats'] | undefined): boolean {
+  if (!Array.isArray(stats) || stats.length < 3) return false;
+  return (
+    stats[0]?.value?.trim() === '500+' &&
+    stats[1]?.value?.trim() === '100+' &&
+    stats[2]?.value?.trim() === '50+'
+  );
+}
 
 function mergeSiteData(
   base: SiteConfigData,
   overrides: Partial<SiteConfigData> | null | undefined
 ): SiteConfigData {
   if (!overrides || typeof overrides !== 'object') return base;
+  const nextStats =
+    Array.isArray(overrides.stats) &&
+    overrides.stats.length > 0 &&
+    !isLegacyDefaultStats(overrides.stats)
+      ? overrides.stats
+      : base.stats;
   return {
     ...base,
     ...overrides,
-    stats: Array.isArray(overrides.stats) && overrides.stats.length > 0 ? overrides.stats : base.stats,
+    stats: nextStats,
     reviews: Array.isArray(overrides.reviews) ? overrides.reviews : base.reviews,
     faqs: Array.isArray(overrides.faqs) ? overrides.faqs : base.faqs,
     articles: Array.isArray(overrides.articles) ? overrides.articles : base.articles,
@@ -111,6 +127,7 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const [localOverrides, setLocalOverrides] = useState<Partial<SiteConfigData> | null>(() => {
     try {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       const raw = window.localStorage.getItem(STORAGE_KEY);
       return raw ? (JSON.parse(raw) as Partial<SiteConfigData>) : null;
     } catch {
