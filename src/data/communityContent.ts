@@ -286,9 +286,64 @@ export const ARTICLES_AND_POSTS: ArticlePost[] = [
     ],
   },
   {
+    slug: 'indialive-2025-panellist-drug-coated-balloon-mumbai',
+    category: 'News & Events',
+    title: '14th IndiaLive 2025 — Panellist on Drug Coated Balloon (Session 10), Mumbai',
+    date: '21 Mar 2025',
+    readTime: '2 min read',
+    image: assetUrl('images/indialive-2025-panel.jpg'),
+    excerpt:
+      'Dr. Mahendra Motiram Maske served as an invited panellist for Session 10 — "Drug Coated Balloon: Strength without Metal" — in Main Arena 1 at the 14th IndiaLive 2025, Mumbai.',
+    content: [
+      'At the 14th IndiaLive 2025 interventional cardiology conference (20–23 March 2025, Jio World Convention Centre, Mumbai), Dr. Mahendra Motiram Maske joined a national and international faculty panel for Session 10: "Drug Coated Balloon: Strength without Metal".',
+      'Held on Friday, 21 March 2025 in Main Arena 1 alongside moderators Bernardo Cortese and Devkishin Pahlajani, the session examined outcomes of DCB in diffuse/calcified lesions, in-stent restenosis, and de-novo coronary lesions.',
+    ],
+    keyTakeaways: [
+      'Invited faculty panellist at the 14th IndiaLive 2025 (ICFI), Mumbai.',
+      'Session focused on stent-less drug-coated balloon angioplasty for complex coronary lesions.',
+      'Featured faculty discussions on diffuse/calcified disease and in-stent restenosis.',
+    ],
+  },
+  {
+    slug: 'indialive-2025-jio-world-convention-centre-mumbai',
+    category: 'News & Events',
+    title: '14th IndiaLive 2025 Highlights — Representing Nagpur at Mumbai’s Flagship Cardiology Meet',
+    date: 'Mar 2025',
+    readTime: '2 min read',
+    image: assetUrl('images/indialive-2025-jio-world.jpg'),
+    excerpt:
+      'Dr. Mahendra Maske represented Nagpur at the 14th IndiaLive 2025 hosted by the Interventional Cardiology Foundation of India (ICFI) in Mumbai.',
+    content: [
+      'Held from 20th to 23rd March 2025 at the Jio World Convention Centre in Mumbai, the 14th IndiaLive conference brought together leading interventional cardiologists from India and abroad in partnership with SCAI and APSIC.',
+      'Dr. Mahendra Maske participated in live-case reviews and academic panel discussions to bring the latest evidence-based coronary and structural heart protocols back to patients in Nagpur and Central India.',
+    ],
+    keyTakeaways: [
+      'Venue: Jio World Convention Centre, Mumbai (20–23 March 2025).',
+      'Partner organisations included ICFI, SCAI, and Asian Pacific Society of Interventional Cardiology.',
+    ],
+  },
+  {
+    slug: 'pulmonary-hypertension-awareness-month-fullpage-feature',
+    category: 'News & Events',
+    title: 'Pulmonary Hypertension Awareness Month — Full-Page Expert Feature (Nagpur)',
+    date: 'Awareness Edition',
+    readTime: '3 min read',
+    image: assetUrl('images/news-ph-awareness-fullpage.jpg'),
+    excerpt:
+      'Featured lead article by Dr. Mahendra Maske in the MSN Pulmonary Hypertension Awareness Month full-page newspaper edition alongside leading Nagpur specialists.',
+    content: [
+      'As part of the MSN Public Awareness Initiative for Pulmonary Hypertension Awareness Month, Dr. Mahendra Maske authored the lead feature "Beyond Breathlessness: Understanding PH", highlighting why persistent exertional breathlessness should be evaluated beyond routine asthma or ageing.',
+      'The full-page awareness spread brought together cardiologists, paediatric cardiologists, and rheumatologists across Nagpur to educate the public on right heart catheterization, congenital heart disease, genetic PAH, diet/exercise, and early diagnosis.',
+    ],
+    keyTakeaways: [
+      'Dr. Mahendra Maske authored the lead top-left column "Beyond Breathlessness: Understanding PH".',
+      'Public awareness initiative covering early PH warning signs and echocardiography.',
+    ],
+  },
+  {
     slug: 'central-india-first-non-surgical-mitral-valve-replacement',
     category: 'News & Events',
-    title: 'Central India’s First Non-Surgical Mitral Valve Replacement — Nagpur Press Feature',
+    title: 'Central India’s First Non-Surgical Mitral Valve Replacement — Navabharat Feature',
     date: 'Feb 2020',
     readTime: '3 min read',
     image: assetUrl('images/news-mitral-valve-2020.jpg'),
@@ -296,12 +351,66 @@ export const ARTICLES_AND_POSTS: ArticlePost[] = [
       'Featured in Navabharat Nagpur Metro Edition (21 Feb 2020): the interventional team including Dr. Mahendra Maske replaced a failing mitral valve via catheter without open-heart surgery.',
     content: [
       'A 70-year-old patient with a prior open-heart mitral valve replacement developed valve failure, making repeat open-chest surgery high risk. Using minimally invasive angiography-guided catheter technology, the Nagpur interventional cardiology team performed Central India’s first Made-in-India transcatheter mitral valve replacement.',
-      'Featured across Navabharat Nagpur Metro Edition and regional Hindi press, the milestone demonstrated how structural heart interventions bring safer recovery options to elderly patients across Vidarbha and Central India.',
+      'Featured across Navabharat Nagpur Metro Edition (21 Feb 2020, Page 2), the milestone demonstrated how structural heart interventions bring safer recovery options to elderly patients across Vidarbha and Central India.',
     ],
     keyTakeaways: [
       'Covered in Navabharat Nagpur Metro Edition (21 Feb 2020, Page 2).',
       'Dr. Mahendra Maske served as part of the interventional cardiology team.',
       'Catheter-based valve replacement avoids repeat open-chest surgery in high-risk elderly patients.',
+    ],
+  },
+  {
+    slug: 'hindi-press-made-in-india-mitral-valve-transplant-nagpur',
+    category: 'News & Events',
+    title: 'शहर में बिना ऑपरेशन माइट्रल वॉल्व का प्रत्यारोपण — Hindi Press Coverage',
+    date: 'Feb 2020',
+    readTime: '2 min read',
+    image: assetUrl('images/news-mitral-valve-hindi.jpg'),
+    excerpt:
+      'Regional Hindi newspaper coverage spotlighting Central India’s first Made-in-India non-surgical mitral valve replacement team in Nagpur, featuring Cardiologist Dr. Mahendra Maske.',
+    content: [
+      'Published in Nagpur’s regional Hindi press, this article details how a 70-year-old patient who had undergone open-heart valve surgery in 2012 safely received a replacement mitral valve via angiography-guided catheter procedure without repeat open-chest surgery.',
+      'The report notes the use of a Made-in-India valve manufactured by Meril and names Cardiologist Dr. Mahendra Maske as part of the multidisciplinary Nagpur cardiac team.',
+    ],
+    keyTakeaways: [
+      'Regional press coverage of the Made-in-India transcatheter mitral valve procedure.',
+      'Names Cardiologist Dr. Mahendra Maske among the multidisciplinary heart team.',
+    ],
+  },
+  {
+    slug: 'transcatheter-mitral-valve-cath-lab-milestone',
+    category: 'News & Events',
+    title: 'Inside the Cath Lab: Non-Surgical Mitral Valve Procedure Milestone',
+    date: 'Feb 2020',
+    readTime: '2 min read',
+    image: assetUrl('images/cathlab-valve-procedure.jpg'),
+    excerpt:
+      'On-site cath lab photograph documenting the Nagpur interventional team during Central India’s landmark transcatheter mitral valve implantation.',
+    content: [
+      'Captured inside the cardiac catheterization laboratory during the landmark Made-in-India transcatheter mitral valve implantation in Nagpur, this visual highlights the coordinated work of interventional cardiologists, heart surgeons, and cardiac support staff.',
+      'Minimally invasive valve procedures allow elderly and high-risk surgical patients to avoid sternotomy and benefit from faster hemodynamic recovery.',
+    ],
+    keyTakeaways: [
+      'Real cath-lab team documentation from Central India’s landmark procedure.',
+      'Multidisciplinary coordination improves safety in complex structural interventions.',
+    ],
+  },
+  {
+    slug: 'world-nutrition-day-certificate-2021',
+    category: 'News & Events',
+    title: 'World Nutrition Day Delegate Certificate — “Nutrition and Immunity” (May 2021)',
+    date: '28 May 2021',
+    readTime: '1 min read',
+    image: assetUrl('images/cert-world-nutrition-day-2021.jpg'),
+    excerpt:
+      'Certificate of participation awarded to Dr. Mahendra Maske for the World Nutrition Day webinar on "Nutrition and Immunity" (28 May 2021).',
+    content: [
+      'On 28th May 2021, Dr. Mahendra Maske participated as a delegate in the World Nutrition Day academic webinar titled "Nutrition and Immunity", organized under ACE / Alkem Laboratories.',
+      'The certificate is signed by Shilpa Joshi (RD, Director, Mumbai Diet and Health Centre) and Dr. Akhilesh Sharma (President & Chief Medical Officer, Alkem Laboratories).',
+    ],
+    keyTakeaways: [
+      'Awarded 28th May 2021 for delegate participation in "Nutrition and Immunity".',
+      'Reflects ongoing focus on preventive nutrition and immunity alongside cardiac care.',
     ],
   },
   {

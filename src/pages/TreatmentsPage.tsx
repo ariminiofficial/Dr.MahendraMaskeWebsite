@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Search, ArrowRight } from 'lucide-react';
 import { TREATMENTS_LIST, TreatmentCategory } from '../data/servicesAndTreatments';
 import { PageHeader } from '../components/PageHeader';
+import { TreatmentVisual } from '../components/TreatmentVisual';
+import { assetUrl } from '../utils/asset';
 
 const CATEGORIES: ('All' | TreatmentCategory)[] = [
   'All',
@@ -11,6 +13,46 @@ const CATEGORIES: ('All' | TreatmentCategory)[] = [
   'Cardiac Condition',
   'Symptom Care',
   'Preventive & Paediatric',
+];
+
+const CATEGORY_SHOWCASE: {
+  category: TreatmentCategory;
+  shortLabel: string;
+  tagline: string;
+  image: string;
+  pos?: string;
+}[] = [
+  {
+    category: 'Interventional Procedure',
+    shortLabel: 'Interventional',
+    tagline: 'Angioplasty, Valves & Devices',
+    image: assetUrl('images/cath-lab.jpg'),
+  },
+  {
+    category: 'Diagnostic Test',
+    shortLabel: 'Diagnostics',
+    tagline: 'Echo, ECG, TMT & Holter',
+    image: assetUrl('images/echo-diagnostics.jpg'),
+  },
+  {
+    category: 'Cardiac Condition',
+    shortLabel: 'Conditions',
+    tagline: 'CAD, BP, Heart Failure & Valves',
+    image: assetUrl('images/coronary-stent-model.jpg'),
+  },
+  {
+    category: 'Symptom Care',
+    shortLabel: 'Symptom Care',
+    tagline: 'Chest Pain, Syncope & Edema',
+    image: assetUrl('images/cardiology-consult-patient.jpg'),
+    pos: 'object-top',
+  },
+  {
+    category: 'Preventive & Paediatric',
+    shortLabel: 'Preventive',
+    tagline: 'Check-Ups & Paediatric Echo',
+    image: assetUrl('images/tmt-stress-lab.jpg'),
+  },
 ];
 
 export const TreatmentsPage: React.FC = () => {
@@ -37,8 +79,46 @@ export const TreatmentsPage: React.FC = () => {
         breadcrumbLabel="Treatments"
       />
 
-      <section className="py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <section className="py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* 5 unique real clinic photos — each used once */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {CATEGORY_SHOWCASE.map((item) => {
+              const count = TREATMENTS_LIST.filter((t) => t.category === item.category).length;
+              const isSelected = category === item.category;
+              return (
+                <button
+                  key={item.category}
+                  type="button"
+                  onClick={() => setCategory(isSelected ? 'All' : item.category)}
+                  className={`group relative rounded-2xl overflow-hidden text-left aspect-[4/3] cursor-pointer transition-all ${
+                    isSelected
+                      ? 'ring-2 ring-[#16A6A1] ring-offset-2 shadow-md'
+                      : 'hover:shadow-md'
+                  }`}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.category}
+                    className={`w-full h-full object-cover ${item.pos || 'object-center'} group-hover:scale-105 transition-transform duration-300`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#123B5D]/90 via-[#123B5D]/35 to-transparent" />
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-white/90 text-[#123B5D] text-[11px] font-bold">
+                    {count}
+                  </span>
+                  <div className="absolute inset-x-0 bottom-0 p-3 text-white">
+                    <div className="font-display text-sm font-bold leading-tight">
+                      {item.shortLabel}
+                    </div>
+                    <div className="text-[11px] text-white/80 leading-tight mt-0.5 truncate">
+                      {item.tagline}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#F4F9FC]">
               {CATEGORIES.map((cat) => (
@@ -69,24 +149,52 @@ export const TreatmentsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="flex items-center justify-between text-xs text-[#4E6274]">
+            <span>
+              Showing <strong className="text-[#123B5D]">{filtered.length}</strong>{' '}
+              {filtered.length === 1 ? 'treatment' : 'treatments'}
+              {category !== 'All' ? ` in ${category}` : ''}
+            </span>
+            {(category !== 'All' || query.trim()) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory('All');
+                  setQuery('');
+                }}
+                className="font-semibold text-[#118783] hover:text-[#123B5D] cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((item) => (
               <Link
                 key={item.slug}
                 to={`/treatments/${item.slug}`}
-                className="group card-modern rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-0.5"
+                className="group card-modern rounded-2xl overflow-hidden flex flex-col hover:-translate-y-0.5 transition-all"
               >
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F4F9FC] text-[#118783] text-[11px] font-semibold">
+                <div className="relative">
+                  <TreatmentVisual slug={item.slug} category={item.category} />
+                  <span className="absolute top-3 left-3 inline-block px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[#123B5D] text-[11px] font-semibold shadow-xs">
                     {item.category}
                   </span>
-                  <h2 className="font-display text-lg font-bold text-[#123B5D] mt-3 group-hover:text-[#16A6A1] transition-colors">
-                    {item.title}
-                  </h2>
-                  <p className="text-xs text-[#4E6274] mt-2 leading-relaxed">{item.shortDesc}</p>
                 </div>
-                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#123B5D] group-hover:text-[#16A6A1]">
-                  Read Clinical Guide <ArrowRight className="w-3.5 h-3.5" />
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h2 className="font-display text-base sm:text-lg font-bold text-[#123B5D] group-hover:text-[#16A6A1] transition-colors leading-snug line-clamp-2">
+                      {item.title}
+                    </h2>
+                    <p className="text-xs text-[#4E6274] mt-2 leading-relaxed line-clamp-2">
+                      {item.shortDesc}
+                    </p>
+                  </div>
+                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#118783] group-hover:text-[#123B5D]">
+                    Read Clinical Guide{' '}
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
                 </div>
               </Link>
             ))}
