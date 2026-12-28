@@ -1273,7 +1273,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenAppointment }) => {
             <div className="relative flex-1 min-h-[260px]">
               <iframe
                 title="Infinity Clinics Manewada Ring Road Nagpur Map"
-                src="https://maps.google.com/maps?q=21.1050899,79.0963607&z=16&output=embed"
+                src={DOCTOR_PROFILE.clinic.googleMapsEmbedUrl}
                 className="w-full h-full min-h-[260px] border-0"
                 loading="lazy"
               />

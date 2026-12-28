@@ -288,7 +288,7 @@ export const ContactPage: React.FC = () => {
           <div className="card-modern rounded-2xl overflow-hidden p-2">
             <iframe
               title="Infinity Clinics Nagpur Map"
-              src="https://maps.google.com/maps?q=21.1050899,79.0963607&z=16&output=embed"
+              src={DOCTOR_PROFILE.clinic.googleMapsEmbedUrl}
               className="w-full h-80 rounded-xl border-0"
               loading="lazy"
             />

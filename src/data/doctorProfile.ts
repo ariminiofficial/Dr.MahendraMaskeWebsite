@@ -84,9 +84,10 @@ export const DOCTOR_PROFILE = {
     stateCountry: 'Maharashtra, India',
     fullAddress:
       '55, Omkar Nagar, Besides South Point School, Ring Road, Manewada Layout, Nagpur – 440027, Maharashtra',
-    coordinates: { lat: 21.1050899, lng: 79.0963607 },
-    googleMapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=21.1050899,79.0963607',
+    coordinates: { lat: 21.1050835, lng: 79.0965655 },
+    googleMapsUrl: 'https://maps.app.goo.gl/af9UgPJPhsFoGipq9',
+    googleMapsEmbedUrl:
+      'https://maps.google.com/maps?q=INFINITY+CLINICS,+21.1050835,79.0965655&z=17&output=embed',
     opdHours: [
       { days: 'Monday – Friday', time: 'Morning & Evening OPD (By Appointment & Walk-in)' },
       { days: 'Saturday', time: 'OPD Consultation & Diagnostics' },

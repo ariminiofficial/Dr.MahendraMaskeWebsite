@@ -583,7 +583,7 @@ export const AboutDoctorPage: React.FC<AboutDoctorPageProps> = ({ onOpenAppointm
             <div className="lg:col-span-7 min-h-[300px]">
               <iframe
                 title="Infinity Clinics Nagpur Google Map"
-                src="https://maps.google.com/maps?q=21.1050899,79.0963607&z=16&output=embed"
+                src={DOCTOR_PROFILE.clinic.googleMapsEmbedUrl}
                 className="w-full h-full min-h-[300px] border-0"
                 loading="lazy"
               />
