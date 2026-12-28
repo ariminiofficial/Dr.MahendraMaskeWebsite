@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Calendar, Phone, CheckCircle2, Clock, Trash2 } from 'lucide-react';
+import { X, Phone, CheckCircle2, Clock, Trash2 } from 'lucide-react';
 import { WhatsAppIcon } from './WhatsAppIcon';
-import { DOCTOR_PROFILE } from '../data/doctorProfile';
 import { useSiteData } from '../context/SiteDataContext';
 import { submitAppointmentToSupabase } from '../lib/supabaseData';
 
@@ -95,9 +94,24 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
     }
   };
 
+  const whatsappText = encodeURIComponent(
+    `Hello Infinity Clinics, I would like to book an appointment with Dr. Mahendra Maske.\n` +
+      `Name: ${name.trim() || 'Patient'}\n` +
+      `Phone: ${phone.trim() || 'Not specified'}\n` +
+      `Service: ${service}\n` +
+      `Preferred Date: ${preferredDate || 'Earliest available'}\n` +
+      `Preferred Slot: ${timeSlot}\n` +
+      `Notes: ${notes.trim() || 'None'}`
+  );
+  const whatsappUrl = `https://wa.me/${siteData.whatsappNumber}?text=${whatsappText}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+
+    // Open WhatsApp synchronously inside the click gesture so browsers don't block the tab.
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+
     const entry: SavedAppointment = {
       id: `${Date.now()}`,
       name: name.trim() || 'Patient',
@@ -128,14 +142,6 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
       setSubmitted(true);
     }
   };
-
-  const whatsappText = encodeURIComponent(
-    `Hello Infinity Clinics, I would like to book an appointment with Dr. Mahendra Maske.\nName: ${
-      name || 'Patient'
-    }\nPhone: ${phone || 'Not specified'}\nService: ${service}\nPreferred Date: ${
-      preferredDate || 'Earliest available'
-    }\nPreferred Slot: ${timeSlot}\nNotes: ${notes || 'None'}`
-  );
 
   return (
     <div
@@ -241,13 +247,13 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
-                  href={`https://wa.me/${siteData.whatsappNumber}?text=${whatsappText}`}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm"
                 >
                   <WhatsAppIcon className="w-4 h-4" />
-                  Confirm via WhatsApp
+                  Open WhatsApp Again
                 </a>
                 <a
                   href={`tel:${siteData.primaryPhone.replace(/\s+/g, '')}`}
@@ -381,23 +387,15 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
                 </span>
               </label>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <div className="pt-1">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#16A6A1] hover:bg-[#118783] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4" />
-                  {submitting ? 'Submitting...' : 'Book Appointment'}
+                  <WhatsAppIcon className="w-4 h-4" />
+                  {submitting ? 'Opening WhatsApp...' : 'Book Appointment'}
                 </button>
-                <a
-                  href={DOCTOR_PROFILE.social.ekaCare}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#DCE6EE] hover:bg-[#F4F9FC] text-[#123B5D] font-semibold text-sm"
-                >
-                  Eka Care
-                </a>
               </div>
             </form>
           )}
